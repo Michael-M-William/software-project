@@ -1,0 +1,17 @@
+# Build directories
+build/
+bin/
+obj/
+
+# Compiled files
+*.exe
+*.obj
+*.o
+*.lib
+*.a
+
+# IDE specific files
+.vscode/
+.vs/
+*.suo
+*.user
