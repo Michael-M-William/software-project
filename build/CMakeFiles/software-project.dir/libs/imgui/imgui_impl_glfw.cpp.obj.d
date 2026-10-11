@@ -36,10 +36,10 @@ CMakeFiles/software-project.dir/libs/imgui/imgui_impl_glfw.cpp.obj: \
  D:/org/msys2/ucrt64/include/errno.h \
  D:/org/msys2/ucrt64/include/c++/16.2.0/bits/std_abs.h \
  D:\org\GETHUB\software-project\libs\imgui\imgui_impl_glfw.h \
- D:/org/msys2/ucrt64/include/GLFW/glfw3.h \
+ D:/org/GETHUB/software-project/libs/glfw-3.5.1/include/GLFW/glfw3.h \
  D:/org/msys2/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdint.h \
  D:/org/msys2/ucrt64/include/stdint.h D:/org/msys2/ucrt64/include/GL/gl.h \
- D:/org/msys2/ucrt64/include/GLFW/glfw3native.h \
+ D:/org/GETHUB/software-project/libs/glfw-3.5.1/include/GLFW/glfw3native.h \
  D:/org/msys2/ucrt64/include/windows.h \
  D:/org/msys2/ucrt64/include/sdkddkver.h \
  D:/org/msys2/ucrt64/include/excpt.h D:/org/msys2/ucrt64/include/windef.h \

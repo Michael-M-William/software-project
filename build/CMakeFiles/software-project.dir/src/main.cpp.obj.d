@@ -168,7 +168,7 @@ CMakeFiles/software-project.dir/src/main.cpp.obj: \
  D:/org/msys2/ucrt64/include/assert.h \
  D:/org/GETHUB/software-project/libs/imgui/imgui_impl_glfw.h \
  D:/org/GETHUB/software-project/libs/imgui/imgui_impl_opengl3.h \
- D:/org/msys2/ucrt64/include/GLFW/glfw3.h \
+ D:/org/GETHUB/software-project/libs/glfw-3.5.1/include/GLFW/glfw3.h \
  D:/org/msys2/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include/stdint.h \
  D:/org/msys2/ucrt64/include/stdint.h D:/org/msys2/ucrt64/include/GL/gl.h \
  D:/org/GETHUB/software-project/include/stb_image.h

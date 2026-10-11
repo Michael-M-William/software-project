@@ -1,7 +1,9 @@
 {
 	"InstallScripts" : 
 	[
-		"D:/org/GETHUB/software-project/build/cmake_install.cmake"
+		"D:/org/GETHUB/software-project/build/cmake_install.cmake",
+		"D:/org/GETHUB/software-project/build/libs/glfw-3.5.1/cmake_install.cmake",
+		"D:/org/GETHUB/software-project/build/libs/glfw-3.5.1/src/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

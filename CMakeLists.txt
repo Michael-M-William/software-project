@@ -3,8 +3,13 @@ project(software-project CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 
-# Find the GLFW package cross-platform
-find_package(glfw3 REQUIRED)
+# Disable unnecessary GLFW options to make building faster
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+
+# Tell CMake to build GLFW from your local libs folder
+add_subdirectory(libs/glfw-3.5.1)
 
 # Collect core ImGui sources + backend files
 file(GLOB IMGUI_SOURCES 
@@ -24,20 +29,20 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 # Platform-specific libraries linking
 if(WIN32)
-    # Windows (MSYS2 / MinGW) linking
+    # Link local glfw target and Windows OpenGL
     target_link_libraries(${PROJECT_NAME} PRIVATE 
-        glfw3
+        glfw
         opengl32
     )
 elseif(APPLE)
-    # macOS linking (requires OpenGL and Apple system frameworks)
+    # Link local glfw target and macOS frameworks
     find_package(OpenGL REQUIRED)
     find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
     find_library(IOKIT_FRAMEWORK IOKit REQUIRED)
     find_library(COREVIDEO_FRAMEWORK CoreVideo REQUIRED)
 
     target_link_libraries(${PROJECT_NAME} PRIVATE 
-        glfw3
+        glfw
         OpenGL::GL
         ${COCOA_FRAMEWORK}
         ${IOKIT_FRAMEWORK}

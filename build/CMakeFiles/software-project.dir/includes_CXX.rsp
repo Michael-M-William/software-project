@@ -1,1 +1,1 @@
--I"D:/org/GETHUB/software-project/include" -I"D:/org/GETHUB/software-project/libs/imgui"
+-I"D:/org/GETHUB/software-project/include" -I"D:/org/GETHUB/software-project/libs/imgui" -I"D:/org/GETHUB/software-project/libs/glfw-3.5.1/include"

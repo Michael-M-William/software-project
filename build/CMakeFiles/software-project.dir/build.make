@@ -197,6 +197,7 @@ software-project.exe: CMakeFiles/software-project.dir/libs/imgui/imgui_impl_open
 software-project.exe: CMakeFiles/software-project.dir/libs/imgui/imgui_tables.cpp.obj
 software-project.exe: CMakeFiles/software-project.dir/libs/imgui/imgui_widgets.cpp.obj
 software-project.exe: CMakeFiles/software-project.dir/build.make
+software-project.exe: libs/glfw-3.5.1/src/libglfw3.a
 software-project.exe: CMakeFiles/software-project.dir/linkLibs.rsp
 software-project.exe: CMakeFiles/software-project.dir/objects1.rsp
 software-project.exe: CMakeFiles/software-project.dir/link.txt
