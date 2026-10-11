@@ -57,8 +57,9 @@ add_executable(PhotoEditor
 )
 
 target_include_directories(PhotoEditor PRIVATE
-    ${IMGUI_DIR}
-    ${IMGUI_DIR}/backends
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${IMGUI_DIR}"
+    "${IMGUI_DIR}/backends"
 )
 
 # ---------------------------------
