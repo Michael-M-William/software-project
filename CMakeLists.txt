@@ -16,14 +16,21 @@ file(GLOB IMGUI_SOURCES
     libs/imgui/*.cpp
     libs/imgui/*.h
 )
+# Collect custom source files from include/cust_h/
+file(GLOB CUST_SOURCES 
+    include/cust_h/*.cpp
+    include/cust_h/*.h
+)
 
 add_executable(${PROJECT_NAME} 
     src/main.cpp 
     ${IMGUI_SOURCES}
+    ${CUST_SOURCES}
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE 
     include
+    include/cust_h
     libs/imgui
 )
 
