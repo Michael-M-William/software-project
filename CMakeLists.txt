@@ -22,16 +22,23 @@ file(GLOB CUST_SOURCES
     include/cust_h/*.h
 )
 
+file(GLOB CUST_classes 
+    include/classes/*.cpp
+    include/classes/*.h
+)
+
 add_executable(${PROJECT_NAME} 
     src/main.cpp 
     ${IMGUI_SOURCES}
     ${CUST_SOURCES}
+    ${CUST_classes}
 )
 
 <<<<<<< HEAD
 target_include_directories(${PROJECT_NAME} PRIVATE 
     include
     include/cust_h
+    include/classes
     libs/imgui
 =======
 target_include_directories(PhotoEditor PRIVATE

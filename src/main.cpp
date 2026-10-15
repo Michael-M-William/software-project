@@ -1,7 +1,9 @@
 #include <iostream>
 #include <GLFW/glfw3.h>
 #include "stb_image.h"
+//custum libs
 #include "enviro.h"
+#include "image.h"
 using namespace std;
 
 int main() {
@@ -15,6 +17,8 @@ int main() {
         return 1;
     }
     
+    
+
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1); // Enable vsync
 
