@@ -2,7 +2,6 @@
 build/
 bin/
 obj/
-cmake-build-*/
 
 # Compiled files
 *.exe
@@ -16,12 +15,3 @@ cmake-build-*/
 .vs/
 *.suo
 *.user
-
-# macOS files
-.DS_Store
-
-# Local ImGui state
-imgui.ini
-
-# Local build logs
-build_errors.txt

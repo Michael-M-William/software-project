@@ -1,0 +1,3 @@
+D:/org/GETHUB/software-project/build/CMakeFiles/software-project.dir
+D:/org/GETHUB/software-project/build/CMakeFiles/edit_cache.dir
+D:/org/GETHUB/software-project/build/CMakeFiles/rebuild_cache.dir
