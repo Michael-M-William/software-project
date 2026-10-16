@@ -38,18 +38,14 @@ add_executable(${PROJECT_NAME}
     ${SRC_FILES}
     ${IMGUI_SOURCES}
     ${CUST_SOURCES}
+    ${CUST_classes}
 )
 
-<<<<<<< HEAD
 target_include_directories(${PROJECT_NAME} PRIVATE 
     include
     include/cust_h
+    include/classes
     libs/imgui
-=======
-target_include_directories(PhotoEditor PRIVATE
-    ${IMGUI_DIR}
-    ${IMGUI_DIR}/backends
->>>>>>> parent of b15c695 (Configure cross-platform Dear ImGui build)
 )
 
 # Platform-specific libraries linking
