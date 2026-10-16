@@ -28,15 +28,12 @@ file(GLOB CUST_SOURCES
     include/cust_h/*.h
 )
 
-<<<<<<< HEAD
-=======
 # Collect custom source files from include/classes/
 file(GLOB CUST_classes 
     include/classes/*.cpp
     include/classes/*.h
 )
 
->>>>>>> efd7e33696c8066d9a0ec56bb969b203767b423c
 add_executable(${PROJECT_NAME} 
     ${SRC_FILES}
     ${IMGUI_SOURCES}
