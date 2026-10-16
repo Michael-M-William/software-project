@@ -7,6 +7,7 @@ class image{
         int height ;
         int channels;
         char* URL;
+        int total;
         //enum{R=0,G=1,B=2};
         //strcture RGB
         //RGB** pix

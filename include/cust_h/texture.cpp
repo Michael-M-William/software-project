@@ -2,10 +2,12 @@
 #include <GLFW/glfw3.h>
 #include "stb_image.h"      // من غير #define، التعريف موجود في image.cpp
 
-bool load_texture(const char* path, Texture& out) {
-    int w, h, ch;
-    unsigned char* data = stbi_load(path, &w, &h, &ch, 4);   // 4 = RGBA
-    if (!data) return false;
+bool load_texture(const char* path, Texture& out) { //! Add it to image class 
+    int w, h, ch;  //!delete
+    unsigned char* data = stbi_load(path, &w, &h, &ch, 4);//!delete   // 4 = RGBA
+    if (!data) return false;//!delete
+    //unsigned char* i;
+    // conv_to_1d(pix,i,w,h,ch);
 
     if (out.id) glDeleteTextures(1, &out.id);                // امسح الصورة القديمة
     glGenTextures(1, &out.id);

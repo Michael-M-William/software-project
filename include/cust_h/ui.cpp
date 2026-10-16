@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <string>
+#include <iosteam>
 
 // ---------- Globals ----------
 static Texture     g_tex;                         // الصورة المفتوحة حالياً
@@ -34,8 +35,8 @@ static void init_ui()
 // ---------- Actions ----------
 static void open_image()
 {
-    std::string path = open_file_dialog();
-    if (path.empty()) return;                      // المستخدم لغى
+    st d::string path = open_file_dialog();
+    if (path.empty()){std::cout<<"error in path"<<std::endl; return;}                     // المستخدم لغى
 
     if (load_texture(path.c_str(), g_tex))
         g_status = path;
