@@ -1,5 +1,4 @@
 #pragma once
-#define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
 class image{
@@ -7,20 +6,25 @@ class image{
         int width;
         int height ;
         int channels;
+        char* URL;
         //enum{R=0,G=1,B=2};
         //strcture RGB
         //RGB** pix
         //pix[x][y].r;   //strcut  
         //pix[x][y][r];  //3d      
-        unsigned char*** pixel;//3d arr of rgb
+        unsigned char*** pix;//3d arr of rgb
         unsigned char* img;
         unsigned char** flow; // stake of img for undo and redo
-    
+        
+        void copy_URL(char[]);
+        void get_URL();
+        bool change_URL();//only chang URL
     public:
     //constructors
     
     image(char*);
     image();
+    void change_image();
     
     //show
     // RGB

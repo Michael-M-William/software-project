@@ -1,6 +1,6 @@
+#include "stb_image.h"
 #include <iostream>
 #include <GLFW/glfw3.h>
-#include "stb_image.h"
 //custum libs
 #include "enviro.h"
 #include "image.h"
@@ -17,6 +17,7 @@ int main() {
         return 1;
     }
     
+    //image i1;
     
 
     glfwMakeContextCurrent(window);
