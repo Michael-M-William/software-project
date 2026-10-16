@@ -17,7 +17,11 @@ int main() {
         return 1;
     }
     
+
     image i1("eeeim.jpg");
+
+    //image i1;
+
     
 
     glfwMakeContextCurrent(window);

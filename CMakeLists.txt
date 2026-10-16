@@ -40,10 +40,16 @@ add_executable(${PROJECT_NAME}
     ${CUST_SOURCES}
 )
 
+<<<<<<< HEAD
 target_include_directories(${PROJECT_NAME} PRIVATE 
     include
     include/cust_h
     libs/imgui
+=======
+target_include_directories(PhotoEditor PRIVATE
+    ${IMGUI_DIR}
+    ${IMGUI_DIR}/backends
+>>>>>>> parent of b15c695 (Configure cross-platform Dear ImGui build)
 )
 
 # Platform-specific libraries linking
@@ -52,7 +58,7 @@ if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE 
         glfw
         opengl32
-          comdlg32
+        comdlg32
     )
 elseif(APPLE)
     # Link local glfw target and macOS frameworks
