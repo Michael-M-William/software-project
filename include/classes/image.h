@@ -36,7 +36,7 @@ class image{
     //YUV / YCbCr
     //ALFA chanel
     //binary
-    void Brightness();
+    void Brightness(int beta);
     void contrast();
 
 
