@@ -30,9 +30,24 @@
 
     void image::Sharpen()
     {
-
+        
     }
-    void image::Brightness()
+    void image::Brightness(int beta)
     {
-
+        //   beta>0      Increase brightness
+        //   beta<0      Decrease brightness
+        //   beta=0      No change
+      for(int i=0;i<height;i++)
+            {
+                for(int j=0;j<width;j++)
+                    {
+                        for(int color=0;color<3;color++)
+                            {
+                                int NewValue=pix[i][j][color]+beta;
+                                if(NewValue<0)NewValue=0;
+                                if(NewValue>255)NewValue=255;
+                                pix[i][j][color]=static_cast<unsigned char>(NewValue);
+                            }
+                    }
+            }
     }
