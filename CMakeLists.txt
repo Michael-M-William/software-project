@@ -61,6 +61,7 @@ if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE 
         glfw
         opengl32
+        comdlg32
     )
 elseif(APPLE)
     # Link local glfw target and macOS frameworks
