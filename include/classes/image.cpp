@@ -27,6 +27,23 @@ void conv_1d_3d(unsigned char*** pix,unsigned char* img,int w, int h,int ch=4)
         }     
     }
 }
+
+void conv_to_1d(unsigned char*** pix,unsigned char* img,int w, int h,int ch=4)
+{
+    img=new unsigned char [w*h*ch];
+
+    int i=0,j=0,k=0;
+    pix=new unsigned char** [h];
+    for(i=0;i<h;i++){
+        pix[i]=new unsigned char* [w];
+        for(j=0;j<w;j++){
+            pix[i][j]=new unsigned char [ch];
+            for(k=0;k<ch;k++){
+                img[k+(j*ch)+(i*w*ch)]=pix[i][j][k];//fill
+            }   
+        }     
+    }
+}
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
@@ -99,6 +116,4 @@ void image::copy_URL(char url[])
 
     return;
 }
-
-
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
