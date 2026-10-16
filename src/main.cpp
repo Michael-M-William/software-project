@@ -1,11 +1,6 @@
-#include "stb_image.h"
 #include <iostream>
 #include <GLFW/glfw3.h>
-<<<<<<< HEAD
 #include "stb_image.h"
-=======
-//custum libs
->>>>>>> efd7e33696c8066d9a0ec56bb969b203767b423c
 #include "enviro.h"
 using namespace std;
 
@@ -20,12 +15,6 @@ int main() {
         return 1;
     }
     
-<<<<<<< HEAD
-=======
-    image i1("eeeim.jpg");
-    
-
->>>>>>> efd7e33696c8066d9a0ec56bb969b203767b423c
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1); // Enable vsync
 
