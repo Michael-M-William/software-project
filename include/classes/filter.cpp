@@ -21,7 +21,16 @@
     }
     void image::Color_inversion()
     {
-
+      for(int i=0;i<height;i++)
+            {
+                for(int j=0;j<width;j++)
+                    {
+                        for(int color=0;color<3;color++)
+                            {
+                                pix[i][j][color]=255-pix[i][j][color]; 
+                            }
+                    }
+            }
     }
     void image::Blur()
     {
