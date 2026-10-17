@@ -14,8 +14,8 @@ class image{
         //pix[x][y][r];  //3d      
         unsigned char*** pix;//3d arr of rgb
         unsigned char* img;
-        unsigned char** flow; // stake of img for undo and redo
-        
+        unsigned char** undo; // stake of img for undo
+        unsigned char** redo;//!adsbor
         void copy_URL(char[]);
         void get_URL();
         bool change_URL();//only chang URL
