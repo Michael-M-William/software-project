@@ -11,38 +11,41 @@ bool check_image(unsigned char* img)
     else             {cout << "Image loaded successfully!" << endl;return 0;}
 
 }
-
+/////////////////////////////////////////////////pixel handeling///////////////////////////////////
 //make pixel materix
-void conv_1d_3d(unsigned char*** pix,unsigned char* img,int w, int h,int ch=4)
+void image::construct_pix()
 {
     int i=0,j=0,k=0;
-    pix=new unsigned char** [h];
-    for(i=0;i<h;i++){
-        pix[i]=new unsigned char* [w];
-        for(j=0;j<w;j++){
-            pix[i][j]=new unsigned char [ch];
-            for(k=0;k<ch;k++){
-                pix[i][j][k]=img[k+(j*ch)+(i*w*ch)];//fill
-            }   
+    pix=new unsigned char** [height];
+    for(i=0;i<height;i++){
+        pix[i]=new unsigned char* [width];
+        for(j=0;j<width;j++){
+            pix[i][j]=new unsigned char [channels]; 
         }     
     }
 }
 
-void conv_to_1d(unsigned char*** pix,unsigned char* img,int w, int h,int ch=4)
+
+//fill pix
+void image::conv_1d_3d()
 {
-    img=new unsigned char [w*h*ch];
+    int i=0,j=0,k=0;
+    for(i=0;i<height;i++)
+        for(j=0;j<width;j++)
+            for(k=0;k<channels;k++)
+                pix[i][j][k]=img[k+(j*channels)+(i*width*channels)];//fill
+}
+//refill img
+void image::conv_to_1d()//over wrire over img
+{
+    if(state!=RGB)convert_to_RGB();
+    //img=new unsigned char [total];
 
     int i=0,j=0,k=0;
-    pix=new unsigned char** [h];
-    for(i=0;i<h;i++){
-        pix[i]=new unsigned char* [w];
-        for(j=0;j<w;j++){
-            pix[i][j]=new unsigned char [ch];
-            for(k=0;k<ch;k++){
-                img[k+(j*ch)+(i*w*ch)]=pix[i][j][k];//fill
-            }   
-        }     
-    }
+    for(i=0;i<height;i++)
+        for(j=0;j<width;j++)
+            for(k=0;k<channels;k++)
+                img[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
 }
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
@@ -54,9 +57,10 @@ image::image(char* url)//:URL(url)                       //will it copy right //
     bool test;
     test=check_image(img);
     if (test==1)return;
-
-    conv_1d_3d(pix, img ,width, height, channels);
-    delete[]img;
+    total=height*width*channels;
+    if (pix==NULL)construct_pix();
+    conv_1d_3d();
+    //delete[]img;
 
 }
 
