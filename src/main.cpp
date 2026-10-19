@@ -2,9 +2,8 @@
 #include <iostream>
 #include <GLFW/glfw3.h>
 #include "stb_image.h"
-#include "image.h"
-//custum libs
 #include "enviro.h"
+#include "image.h"
 using namespace std;
 
 int main() {
@@ -18,12 +17,8 @@ int main() {
         return 1;
     }
     
-
     image i1("eeeim.jpg");
-
     //image i1;
-
-    
 
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1); // Enable vsync
