@@ -97,6 +97,32 @@
                      }
              }
      }
+    void saturation(float k)
+     {
+          for(int i=0;i<height;i++)
+           {
+               for(int j=0;j<width;j++)
+                   {
+                       int R,G,B;
+                       R=pix[i][j][0];
+                       G=pix[i][j][1];
+                       B=pix[i][j][2];
+                       float gray=0.2126*R+0.7152*G+0.0722*B;
+                       R=(R-gray)*k+gray;
+                       G=(G-gray)*k+gray;
+                       B=(B-gray)*k+gray;
+                       if(R>255)R=255;
+                       if(R<0)R=0;
+                       if(G>255)G=255;
+                       if(G<0)G=0;
+                       if(B>255)B=255;
+                       if(B<0)B=0;
+                       pix[i][j][0]=static_cast<unsigned char>(R);
+                       pix[i][j][1]=static_cast<unsigned char>(G);
+                       pix[i][j][2]=static_cast<unsigned char>(B);
+                   }
+           }
+     }
     void image::Color_inversion()
     {
       for(int i=0;i<height;i++)
