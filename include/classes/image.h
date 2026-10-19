@@ -36,7 +36,7 @@ class image{
     //ALFA chanel
     //binary
     void Brightness(int beta);
-    void contrast();
+    void contrast(float k);
 
 
     //Resizing & Reshaping 
