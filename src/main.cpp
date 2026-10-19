@@ -2,6 +2,7 @@
 #include <iostream>
 #include <GLFW/glfw3.h>
 #include "stb_image.h"
+#include "image.h"
 //custum libs
 #include "enviro.h"
 using namespace std;

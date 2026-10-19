@@ -1,5 +1,6 @@
 #pragma once
 #include "stb_image.h"
+#include "texture.h"
 
 class image{
     protected:
@@ -17,15 +18,23 @@ class image{
         unsigned char* img;
         unsigned char** flow; // stake of img for undo and redo
         
-        void copy_URL(char[]);
+        void copy_URL(const char*);
         void get_URL();
         bool change_URL();//only chang URL
+
     public:
     //constructors
     
-    image(char*);
+    image(const char*);
     image();
     void change_image();
+bool is_loaded() const { return pix != nullptr; }
+    int  get_width()  const { return width; }
+    int  get_height() const { return height; }
+    const char* path() const { return URL; }  
+
+    //show on screen
+    bool to_texture(Texture& out) const;
     
     //show
     // RGB
