@@ -29,16 +29,18 @@ void image::construct_pix()
 //fill pix
 void image::conv_1d_3d()
 {
+
     int i=0,j=0,k=0;
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
                 pix[i][j][k]=img[k+(j*channels)+(i*width*channels)];//fill
 }
+
 //refill img
 void image::conv_to_1d()//over wrire over img
 {
-    if(state!=RGB)convert_to_RGB();
+    if(color_state!=RGB)convert_to_RGB();
     //img=new unsigned char [total];
 
     int i=0,j=0,k=0;

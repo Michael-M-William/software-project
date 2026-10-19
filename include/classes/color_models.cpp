@@ -5,18 +5,19 @@ using namespace std;
 ///////////////////////////////////////////////////////base////////////////////////////////
 void image::convert_to_RGB()
 {
-    if(state==RGB)cout<<"it is alredy RGB"<<endl;
-    else if(state==YUV)YUV_to_RBG();
-
-    state=RGB;
+    if(color_state==RGB)cout<<"it is alredy RGB"<<endl;
+    else if(color_state==YUV)YUV_to_RBG();
+    else if(color_state==HSV)HSV_to_RBG();
+    
+    color_state=RGB;
     return;
 }
 void image::convert_to_YUV()
 {
-    if(state==YUV)cout<<"it is alredy YUV"<<endl;
-    else if(state==RGB)RGB_to_YUV();
+    if(color_state==YUV)cout<<"it is alredy YUV"<<endl;
+    else if(color_state==RGB)RGB_to_YUV();
 
-    state=YUV;
+    color_state=YUV;
     return;
 }
 //////////////////////////////////////////////////////converters//////////////////////////////////

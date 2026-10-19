@@ -2,19 +2,23 @@
 #include "stb_image.h"
 enum {R=0,G,B};
 enum {Y=0,U,V};
-enum {RGB=0,YUV};
+enum {RGB=0,YUV,HSV};
 class image{
     protected:
         int width=0;
         int height=0;
         int channels=0;
-        int total=0;
-        unsigned char state=RGB;//pix color type(RGB/YUV/..)
+        int total=0;// total=height*width*channels;
+        unsigned char color_state=RGB;//pix color type(RGB/YUV/..)
+
+
         char* URL=NULL;   
         unsigned char*** pix=NULL;//3d arr of rgb
-        unsigned char* img=NULL;
+        unsigned char* img=NULL;//!!!!!!!!!!!!! only RGB  + its content always desplayed
         unsigned char** undo=NULL; // stake of img for undo
         unsigned char** redo=NULL;//!adsbor
+
+
         void copy_URL(char*);
         void get_URL();
         bool change_URL();//only chang URL
@@ -40,6 +44,7 @@ class image{
 
     //CMYK
     //HSV
+    void HSV_to_RBG();
     //YUV / YCbCr
     void convert_to_YUV();
     void RGB_to_YUV();
