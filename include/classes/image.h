@@ -1,24 +1,31 @@
 #pragma once
 #include "stb_image.h"
-
+enum {R=0,G,B};
+enum {Y=0,U,V};
+enum {RGB=0,YUV,HSV};
 class image{
     protected:
-        int width;
-        int height ;
-        int channels;
-        char* URL;
-        //enum{R=0,G=1,B=2};
-        //strcture RGB
-        //RGB** pix
-        //pix[x][y].r;   //strcut  
-        //pix[x][y][r];  //3d      
-        unsigned char*** pix;//3d arr of rgb
-        unsigned char* img;
-        unsigned char** undo; // stake of img for undo
-        unsigned char** redo;//!adsbor
-        void copy_URL(char[]);
+        int width=0;
+        int height=0;
+        int channels=0;
+        int total=0;// total=height*width*channels;
+        unsigned char color_state=RGB;//pix color type(RGB/YUV/..)
+
+
+        char* URL=NULL;   
+        unsigned char*** pix=NULL;//3d arr of rgb
+        unsigned char* img=NULL;//!!!!!!!!!!!!! only RGB  + its content always desplayed
+        unsigned char** undo=NULL; // stake of img for undo
+        unsigned char** redo=NULL;//!adsbor
+
+
+        void copy_URL(char*);
         void get_URL();
         bool change_URL();//only chang URL
+        ///////////////////////////////////////////////pixel handelling
+        void construct_pix();
+        void conv_1d_3d();
+        void conv_to_1d();
     public:
     //constructors
     
@@ -27,15 +34,24 @@ class image{
     void change_image();
     
     //show
-    // RGB
         void red_view();
         void green_view();
         void blue_view();
+
+    // RGB
+        void convert_to_RGB();
+        void YUV_to_RBG();
+
     //CMYK
     //HSV
+    void HSV_to_RBG();
     //YUV / YCbCr
-    //ALFA chanel
-    //binary
+    void convert_to_YUV();
+    void RGB_to_YUV();
+
+
+
+    //sliders of
     void Brightness(int beta);
     void contrast();
 
