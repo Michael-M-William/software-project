@@ -7,8 +7,7 @@ class image{
         int height ;
         int channels;
         char* URL;
-        //enum{R=0,G=1,B=2};
-        //strcture RGB
+        enum color{R,G,B};
         //RGB** pix
         //pix[x][y].r;   //strcut  
         //pix[x][y][r];  //3d      
@@ -62,9 +61,11 @@ class image{
     void Color_inversion();
     void Blur();
     void Sharpen();
-
-
-
+    void sepia();
+    void threshold();
+    void contrast();
+    void color_channel_isolation(color c);
+     
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
