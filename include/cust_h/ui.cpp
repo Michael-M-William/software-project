@@ -2,17 +2,20 @@
 #include "imgui.h"
 #include "file_dialog.h"
 #include "texture.h"
+#include "image.h"
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <cstdint>
 #include <string>
+#include <iostream>
 
 // ---------- Globals ----------
-static Texture     g_tex;                         // الصورة المفتوحة حالياً
+static image*      g_img = nullptr;               // الصورة المفتوحة حالياً (البكسلات + المسار)
+static Texture     g_tex;                         // نسختها على كارت الشاشة عشان تظهر
 static std::string g_status = "No image loaded";  // رسالة الحالة
 static const float PANEL_W = 350.0f;              // عرض لوحة الطبقات
 
-static const ImGuiWindowFlags kFixedFlags =
+static const ImGuiWindowFlags kFixedFlags = // تحملخصائص البرنامج 
     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
 
 // ---------- Initialization ----------
@@ -21,26 +24,35 @@ static void init_ui()
     ImGuiStyle& style = ImGui::GetStyle();
     ImGuiIO& io = ImGui::GetIO();
 
-    io.FontGlobalScale = 1.7f;
-    ImGui::StyleColorsLight();
+    io.FontGlobalScale = 1.7f;  //  مسئول عن تكبير الخط بتاع البرنامج 
+    ImGui::StyleColorsLight();   //  (light theme)
 
-    style.Colors[ImGuiCol_WindowBg]  = ImVec4(1, 1, 1, 1);
-    style.Colors[ImGuiCol_ChildBg]   = ImVec4(1, 1, 1, 1);
-    style.Colors[ImGuiCol_PopupBg]   = ImVec4(1, 1, 1, 1);
-    style.Colors[ImGuiCol_MenuBarBg] = ImVec4(1, 1, 1, 1);
-    style.Colors[ImGuiCol_Text]      = ImVec4(0, 0, 0, 1);
+    style.Colors[ImGuiCol_WindowBg]  = ImVec4(1, 1, 1, 1); //R,G,B,A & The colors of windows
+    style.Colors[ImGuiCol_ChildBg]   = ImVec4(1, 1, 1, 1); //  The colors of child windows
+    style.Colors[ImGuiCol_PopupBg]   = ImVec4(1, 1, 1, 1); //The colors of Popups like open,file etc.
+    style.Colors[ImGuiCol_MenuBarBg] = ImVec4(1, 1, 1, 1); //
+    style.Colors[ImGuiCol_Text]      = ImVec4(0, 0, 0, 1); //The color of fonts (Black).
 }
 
 // ---------- Actions ----------
 static void open_image()
 {
-    std::string path = open_file_dialog();
-    if (path.empty()) return;                      // المستخدم لغى
+    std::string path = open_file_dialog();                                // 1) المستخدم يختار الملف
+    if (path.empty()) { std::cout << "error in path" << std::endl; return; }   // المستخدم لغى
 
-    if (load_texture(path.c_str(), g_tex))
-        g_status = path;
-    else
+    image* fresh = new image (path.c_str());
+    
+                                   // 2) الكلاس يقرأ الملف ويطلّع البكسلات
+    if (!fresh->is_loaded()) {                                           //    فشل؟ نسيب الصورة القديمة زي ما هي
+        delete fresh;
         g_status = "Failed to load: " + path;
+        return;
+    }
+
+    delete g_img;                                                         // 3) امسح الصورة القديمة
+    g_img = fresh;
+    g_img->to_texture(g_tex);                                             // 4) ارفعها للكارت (الـ texture بس)
+    g_status = path;
 }
 
 // ---------- Menu bar ----------
@@ -90,11 +102,11 @@ static void draw_menu_bar()
 // ---------- Layers panel (شمال) ----------
 static void draw_layers_panel()
 {
-    ImGuiViewport* vp = ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(vp->WorkPos);                         // تحت شريط القوائم مباشرة
-    ImGui::SetNextWindowSize(ImVec2(PANEL_W, vp->WorkSize.y));
+    ImGuiViewport* vp = ImGui::GetMainViewport(); //   بتجيب الاحداثيات بتاعت المساحة المتاحه للعمل 
+    ImGui::SetNextWindowPos(vp->WorkPos);          // تحت شريط القوائم مباشرة
+    ImGui::SetNextWindowSize(ImVec2(PANEL_W, vp->WorkSize.y)); //350 p from the window 
 
-    ImGui::Begin("Layers", nullptr, kFixedFlags);
+    ImGui::Begin("Layers", nullptr, kFixedFlags);// nullptr-> مفيش ور اغلاق النافذة
 
     static int selected = 0;
     const char* layers[] = { "Background", "Image", "Text Layer" };
@@ -118,7 +130,7 @@ static void draw_image_window()
     {
         // خلّي مكان لسطر الحالة تحت
         ImVec2 avail = ImGui::GetContentRegionAvail();
-        avail.y -= ImGui::GetTextLineHeightWithSpacing();
+        avail.y -= ImGui::GetTextLineHeightWithSpacing(); //  بستيب مقدار سطر 
 
         float scale = std::min(avail.x / g_tex.w, avail.y / g_tex.h);
         ImVec2 size(g_tex.w * scale, g_tex.h * scale);
