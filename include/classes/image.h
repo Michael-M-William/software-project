@@ -63,8 +63,8 @@ class image{
     void Sharpen();
     void sepia();
     void threshold();
-    void contrast();
     void color_channel_isolation(color c);
+    void saturation(float k);
      
     //Extraction
     void Save_as_jpg();
