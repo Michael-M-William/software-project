@@ -1,6 +1,7 @@
 #include "stb_image.h"
+#include "texture.h"
 #include <iostream>
-
+#include <GLFW/glfw3.h>
 #include "image.h"
 using namespace std;
 /////////////////////////////////////////////////support funs///////////////////////////////
@@ -52,7 +53,7 @@ void image::conv_to_1d()//over wrire over img
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
-image::image(char* url)//:URL(url)                       //will it copy right //prob1
+image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!=url)copy_URL(url);                          //solve the 2 problems
     img = stbi_load(URL, &width, &height, &channels, 4);
@@ -108,7 +109,7 @@ void image::get_URL()
     return;
 }
 
-void image::copy_URL(char url[])
+void image::copy_URL(const char* url)
 {
     //count the lenth
     int i=0;
@@ -122,4 +123,24 @@ void image::copy_URL(char url[])
 
     return;
 }
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool image::to_texture(Texture& out) const
+{
+    if (pix == nullptr) return false;       // مفيش صورة متحملة
+
+
+
+    if (!out.id) glGenTextures(1, &out.id); // لو فيه texture قديم نستخدم نفس الرقم ونكتب فوقه (من غير تسريب)
+    glBindTexture(GL_TEXTURE_2D, out.id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
+
+
+    out.w = width;
+    out.h = height;
+    return true;
+}
