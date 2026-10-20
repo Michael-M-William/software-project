@@ -373,7 +373,7 @@ void draw_ui()
     static bool ready = false;
     if (!ready) { init_ui(); ready = true; }   // مرة واحدة بس
 
-    //draw_menu_bar();
+    draw_menu_bar();
      draw_toolbar();
     draw_layers_panel();
     draw_image_window();
