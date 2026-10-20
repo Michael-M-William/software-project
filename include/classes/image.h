@@ -7,7 +7,9 @@ class image{
         int height ;
         int channels;
         char* URL;
-        enum color{R,G,B};
+       enum {R=0,G,B};
+       enum {Y=0,U,V};
+       enum {RGB=0,YUV,HSV};
         //RGB** pix
         //pix[x][y].r;   //strcut  
         //pix[x][y][r];  //3d      
