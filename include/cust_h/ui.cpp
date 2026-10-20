@@ -1,13 +1,381 @@
 #include "ui.h"
 #include "imgui.h"
+#include "file_dialog.h"
+#include "texture.h"
+#include "image.h"
+#include <GLFW/glfw3.h>
+#include <algorithm>
+#include <cstdint>
+#include <string>
 #include <iostream>
 
-// -- drowing ui --
-void draw_ui() {
-    ImGui::Begin("nnnnnnnnnnnnnnnnnnnnnn    ");
-    ImGui::Text("Our ImGui and stb_image project is set up!");
-    if (ImGui::Button("Click Me")) {
-        std::cout << "Button clicked!\n";
+// ---------- Globals ----------
+static image*      g_img = nullptr;               // الصورة المفتوحة حالياً (البكسلات + المسار)
+static Texture     g_tex;                         // نسختها على كارت الشاشة عشان تظهر
+static std::string g_status = "No image loaded";  // رسالة الحالة
+static const float PANEL_W = 400.0f;              // عرض لوحة الطبقات
+static const float TOOLBAR_H = 70.0f;
+            // عرض لوحة الطبقات
+
+static const ImGuiWindowFlags kFixedFlags = // تحملخصائص البرنامج 
+    ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
+
+// ---------- Initialization ----------
+static void init_ui()
+{
+    ImGuiStyle& style = ImGui::GetStyle();
+    ImGuiIO& io = ImGui::GetIO();
+
+    io.FontGlobalScale = 1.7f;  //  مسئول عن تكبير الخط بتاع البرنامج 
+   ImGui::StyleColorsDark();   //  (Dark theme)
+
+    style.Colors[ImGuiCol_WindowBg]  = 	ImVec4(0.071f, 0.075f, 0.078f, 1.0f); //R,G,B,A & The colors of windows
+    style.Colors[ImGuiCol_ChildBg]   = ImVec4(0.18f, 0.18f, 0.18f, 1.0f); //  The colors of child windows
+    style.Colors[ImGuiCol_PopupBg]   = ImVec4(0.14f, 0.14f, 0.15f, 1.0f); //The colors of Popups like open,file etc.
+    style.Colors[ImGuiCol_MenuBarBg] = 	ImVec4(0.098f, 0.102f, 0.106f, 1.0f);//
+    style.Colors[ImGuiCol_Text]      = 	ImVec4(0.749f, 0.749f, 0.749f, 1.0f); //The color of fonts (Black).
+}
+
+// ---------- Actions ----------
+static void open_image()
+{
+    std::string path = open_file_dialog();                                // 1) المستخدم يختار الملف
+    if (path.empty()) { std::cout << "error in path" << std::endl; return; }   // المستخدم لغى
+
+    image* fresh = new image (path.c_str());
+    
+                                   // 2) الكلاس يقرأ الملف ويطلّع البكسلات
+    if (!fresh->is_loaded()) {                                           //    فشل؟ نسيب الصورة القديمة زي ما هي
+        delete fresh;
+        g_status = "Failed to load: " + path;
+        return;
     }
+
+    delete g_img;                                                         // 3) امسح الصورة القديمة
+    g_img = fresh;
+    g_img->to_texture(g_tex);                                             // 4) ارفعها للكارت (الـ texture بس)
+    g_status = path;
+}
+
+//-----------Drawing icons on tool bar------------
+static void DrawPencilIcon(
+    ImDrawList* dl,
+    ImVec2 p,
+    ImU32 color)
+{
+    // جسم القلم
+    dl->AddLine(
+        ImVec2(p.x + 5,  p.y + 22),
+        ImVec2(p.x + 22, p.y + 5),
+        color, 2.5f
+    );
+
+    // رأس القلم
+    dl->AddLine(
+        ImVec2(p.x + 5,  p.y + 22),
+        ImVec2(p.x + 10, p.y + 21),
+        color, 2.0f
+    );
+
+    dl->AddLine(
+        ImVec2(p.x + 10, p.y + 21),
+        ImVec2(p.x + 6,  p.y + 17),
+        color, 2.0f
+    );
+
+    // نهاية جسم القلم
+    dl->AddLine(
+        ImVec2(p.x + 19, p.y + 8),
+        ImVec2(p.x + 22, p.y + 5),
+        color, 2.0f
+    );
+}
+
+
+// ---------- Menu bar ----------
+static void draw_menu_bar()
+{
+    if (ImGui::BeginMainMenuBar())
+    {
+        if (ImGui::BeginMenu("File"))
+        {
+            if (ImGui::MenuItem("Open", "Ctrl+O")) open_image();
+            if (ImGui::MenuItem("Save", "Ctrl+S")) { /* لسه */ }
+            ImGui::Separator();
+            if (ImGui::MenuItem("Exit"))
+                glfwSetWindowShouldClose(glfwGetCurrentContext(), true);
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Edit"))
+        {
+            ImGui::MenuItem("No thing yet");
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("View"))
+        {
+            ImGui::MenuItem("No thing yet");
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Tools"))
+        {
+            ImGui::MenuItem("Crop");
+            ImGui::MenuItem("Brush");
+            ImGui::MenuItem("Eraser");
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Help"))
+        {
+            ImGui::MenuItem("About");
+            ImGui::EndMenu();
+        }
+        ImGui::EndMainMenuBar();
+    }
+
+    // اختصار Ctrl+O
+    if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_O, false))
+        open_image();
+
+}
+        
+static int g_selected_tool = 0;
+
+static void draw_toolbar()
+{
+    ImGuiViewport* vp = ImGui::GetMainViewport();
+
+    // الشريط تحت الـ Main Menu Bar
+    ImGui::SetNextWindowPos(
+        ImVec2(vp->WorkPos.x, vp->WorkPos.y)
+    );
+
+    ImGui::SetNextWindowSize(
+        ImVec2(vp->WorkSize.x, TOOLBAR_H)
+    );
+
+    ImGui::PushStyleVar(
+        ImGuiStyleVar_WindowPadding,
+        ImVec2(8.0f, 5.0f)
+    );
+
+    ImGui::PushStyleVar(
+        ImGuiStyleVar_WindowRounding, 0.0f
+    );
+
+    ImGui::PushStyleColor(
+        ImGuiCol_WindowBg,
+        ImVec4(0.11f, 0.11f, 0.11f, 1.0f)
+    );
+
+    ImGui::PushStyleColor(
+        ImGuiCol_Border,
+        ImVec4(0.20f, 0.20f, 0.20f, 1.0f)
+    );
+
+    ImGui::Begin(
+        "##Toolbar",
+        nullptr,
+        ImGuiWindowFlags_NoTitleBar |
+        ImGuiWindowFlags_NoResize |
+        ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoScrollbar
+    );
+
+    if (ImGui::Button("File", ImVec2(TOOLBAR_H, TOOLBAR_H)))
+    {
+        open_image();
+    }
+       ImGui::SameLine();
+    // أزرار Undo و Redo
+    if (ImGui::Button("Undo", ImVec2(TOOLBAR_H, TOOLBAR_H)))
+    {
+        // TODO: Undo
+    }
+
+    ImGui::SameLine();
+
+    if (ImGui::Button("Redo", ImVec2(TOOLBAR_H, TOOLBAR_H)))
+    {
+        // TODO: Redo
+    }
+
+    ImGui::SameLine();
+    ImGui::Dummy(ImVec2(8, 1));
+    ImGui::SameLine();
+
+    // أدوات البرنامج
+    const char* tools[] = {
+        "Select",
+        "Move",
+        "Crop",
+        "Brush",
+        "Arrow",
+        "Text",
+        "Eraser"
+        ,"Filters"
+       
+    };
+
+    for (int i = 0; i < IM_ARRAYSIZE(tools); i++)
+    {
+        bool selected = (g_selected_tool == i);
+
+        if (selected)
+        {
+            ImGui::PushStyleColor(
+                ImGuiCol_Button,
+                ImVec4(0.20f, 0.32f, 0.13f, 1.0f)
+            );
+
+            ImGui::PushStyleColor(
+                ImGuiCol_ButtonHovered,
+                ImVec4(0.25f, 0.40f, 0.16f, 1.0f)
+            );
+        }
+        else
+        {
+            ImGui::PushStyleColor(
+                ImGuiCol_Button,
+                ImVec4(0.11f, 0.11f, 0.11f, 1.0f)
+            );
+
+            ImGui::PushStyleColor(
+                ImGuiCol_ButtonHovered,
+                ImVec4(0.22f, 0.22f, 0.22f, 1.0f)
+            );
+        }
+
+        ImGui::PushStyleColor(
+            ImGuiCol_ButtonActive,
+            ImVec4(0.25f, 0.40f, 0.16f, 1.0f)
+        );
+
+        if (ImGui::Button(tools[i], ImVec2(TOOLBAR_H+20, TOOLBAR_H)))
+        {
+            g_selected_tool = i;
+        }
+
+        ImGui::PopStyleColor(3);
+
+        // خط أخضر أسفل الأداة المختارة
+        if (selected)
+        {
+            ImVec2 min = ImGui::GetItemRectMin();
+            ImVec2 max = ImGui::GetItemRectMax();
+
+            ImGui::GetWindowDrawList()->AddRectFilled(
+                ImVec2(min.x, max.y - 3.0f),
+                ImVec2(max.x, max.y),
+                IM_COL32(110, 210, 35, 255)
+            );
+        }
+
+        if (i < IM_ARRAYSIZE(tools) - 1)
+            ImGui::SameLine();
+    }
+
     ImGui::End();
+
+    ImGui::PopStyleColor(2);
+    ImGui::PopStyleVar(2);
+}
+
+
+
+// ---------- Layers panel (شمال) ----------
+static void draw_layers_panel()
+{
+    ImGuiViewport* vp = ImGui::GetMainViewport();
+
+ImGui::SetNextWindowPos(
+    ImVec2(
+        vp->WorkPos.x,
+        vp->WorkPos.y + TOOLBAR_H
+    )
+);
+
+ImGui::SetNextWindowSize(
+    ImVec2(
+        PANEL_W,
+        vp->WorkSize.y - TOOLBAR_H
+    )
+);
+
+    // ألوان اللوحة دي بس (أسود مايل للرمادي زي VS Code)
+    ImGui::PushStyleColor(ImGuiCol_WindowBg,      ImVec4(0.098f, 0.102f, 0.106f, 1.0f));  // #191A1B الخلفية
+    ImGui::PushStyleColor(ImGuiCol_TitleBg,       ImVec4(0.098f, 0.102f, 0.106f, 1.0f));  // #191A1B العنوان
+    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // نفس اللون لما تدوس عليها
+    ImGui::PushStyleColor(ImGuiCol_Header,        ImVec4(0.173f, 0.176f, 0.180f, 1.0f));  // #2C2D2E الصف المحدد
+    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D لما الماوس فوقه
+    ImGui::PushStyleColor(ImGuiCol_HeaderActive,  ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D وقت الضغط
+
+    ImGui::Begin(" ", nullptr, kFixedFlags);
+
+    // ... باقي الكود زي ما هو (الـ Selectable بتاع الطبقات) ...
+
+    ImGui::End();
+
+    ImGui::PopStyleColor(6);     // لازم الرقم = عدد الـ Push (6)
+}
+
+// ---------- Image view (النص) ----------
+static void draw_image_window()
+{
+   ImGuiViewport* vp = ImGui::GetMainViewport();
+
+ImGui::SetNextWindowPos(
+    ImVec2(
+        vp->WorkPos.x + PANEL_W,
+        vp->WorkPos.y + TOOLBAR_H
+    )
+);
+
+ImGui::SetNextWindowSize(
+    ImVec2(
+        vp->WorkSize.x - PANEL_W,
+        vp->WorkSize.y - TOOLBAR_H
+    )
+);
+
+    ImGui::Begin("Image", nullptr, kFixedFlags);
+
+    if (g_tex.id)
+    {
+        // خلّي مكان لسطر الحالة تحت
+        ImVec2 avail = ImGui::GetContentRegionAvail();
+        avail.y -= ImGui::GetTextLineHeightWithSpacing(); //  بستيب مقدار سطر 
+
+        float scale = std::min(avail.x / g_tex.w, avail.y / g_tex.h);
+        ImVec2 size(g_tex.w * scale, g_tex.h * scale);
+
+        // وسّط الصورة
+        ImGui::SetCursorPos(ImVec2(
+            ImGui::GetCursorPosX() + (avail.x - size.x) * 0.5f,
+            ImGui::GetCursorPosY() + (avail.y - size.y) * 0.5f));
+
+        ImGui::Image((ImTextureID)(intptr_t)g_tex.id, size);
+
+        ImGui::SetCursorPos(ImVec2(8, ImGui::GetWindowHeight() - ImGui::GetTextLineHeightWithSpacing()));
+        ImGui::Text("%dx%d  |  %s", g_tex.w, g_tex.h, g_status.c_str());
+    }
+    else
+    {
+        ImGui::Text("%s", g_status.c_str());
+        ImGui::Text("File > Open  (or Ctrl+O)");
+    }
+
+    ImGui::End();
+}
+
+// ---------- Entry (بتتنادى كل فريم من enviro.cpp) ----------
+void draw_ui()
+{   
+    float size=50.0f;
+    static bool ready = false;
+    if (!ready) { init_ui(); ready = true; }   // مرة واحدة بس
+
+    //draw_menu_bar();
+     draw_toolbar();
+    draw_layers_panel();
+    draw_image_window();
+   
 }
