@@ -3,6 +3,8 @@
 #include <vector>
 #include "image.h"
 
+using namespace std;
+
 history::history() 
 {
     current_state = new unsigned char [total];

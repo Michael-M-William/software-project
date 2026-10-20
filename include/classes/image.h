@@ -1,5 +1,7 @@
 #pragma once
 #include "stb_image.h"
+#include "texture.h"
+#include "history.h"
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
@@ -10,7 +12,7 @@ class image{
         int channels=0;
         int total=0;// total=height*width*channels;
         unsigned char color_state=RGB;//pix color type(RGB/YUV/..)
-
+        
 
         char* URL=NULL;   
         unsigned char*** pix=NULL;//3d arr of rgb
@@ -18,8 +20,8 @@ class image{
         unsigned char** undo=NULL; // stake of img for undo
         unsigned char** redo=NULL;//!adsbor
 
-
-        void copy_URL(char*);
+        friend class history;
+        void copy_URL(const char*);
         void get_URL();
         bool change_URL();//only chang URL
         ///////////////////////////////////////////////pixel handelling
@@ -32,10 +34,15 @@ class image{
     image(const char*);
     image();
     void change_image();
-bool is_loaded() const { return pix != nullptr; }
+
+    bool is_loaded() const { return pix != nullptr; }
+
+
+    //infos
     int  get_width()  const { return width; }
     int  get_height() const { return height; }
     const char* path() const { return URL; }  
+    void info();
 
     //show on screen
     bool to_texture(Texture& out) const;
@@ -95,6 +102,12 @@ bool is_loaded() const { return pix != nullptr; }
     void Save_as_GIF();
     void Save_as_RAW();
     void Save_as_WebP();
+
+    //test
+    void print1d();
+    void print3d();
+
+
 
 
 

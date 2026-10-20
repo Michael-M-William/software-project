@@ -52,7 +52,7 @@ void image::conv_to_1d()//over wrire over img
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
-image::image(char* url)//:URL(url)                       //will it copy right //prob1
+image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!=url)copy_URL(url);                          //solve the 2 problems
     img = stbi_load(URL, &width, &height, &channels, 4);
@@ -108,7 +108,7 @@ void image::get_URL()
     return;
 }
 
-void image::copy_URL(char url[])
+void image::copy_URL(const char* url)
 {
     //count the lenth
     int i=0;
@@ -123,3 +123,12 @@ void image::copy_URL(char url[])
     return;
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void image::info()
+{
+    cout<<"height: "<<height<<"\twidth: "<<width<<"\tchannels:"<<channels<<"\ttotal:"<<total;
+    cout<<"\ncolor state: "<<color_state ;
+
+
+
+}
