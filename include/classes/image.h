@@ -58,7 +58,7 @@ class image{
 
     //CMYK
     //HSV
-    void HSV_to_RBG();
+    // void HSV_to_RBG();
     //YUV / YCbCr
     void convert_to_YUV();
     void RGB_to_YUV();

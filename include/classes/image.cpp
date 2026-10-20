@@ -1,6 +1,7 @@
 #include "stb_image.h"
+#include "texture.h"
 #include <iostream>
-
+#include <GLFW/glfw3.h>
 #include "image.h"
 using namespace std;
 /////////////////////////////////////////////////support funs///////////////////////////////
@@ -116,19 +117,37 @@ void image::copy_URL(const char* url)
 
     //copy
     URL=new char[i];
-    i=0;
+    i=0;SS
     URL[0]=url[0];
     while(url[i++])URL[i]=url[i];
 
     return;
 }
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 void image::info()
 {
     cout<<"height: "<<height<<"\twidth: "<<width<<"\tchannels:"<<channels<<"\ttotal:"<<total;
     cout<<"\ncolor state: "<<color_state ;
+}
+
+
+bool image::to_texture(Texture& out) const
+{
+    if (pix == nullptr) return false;       // مفيش صورة متحملة
 
 
 
+    if (!out.id) glGenTextures(1, &out.id); // لو فيه texture قديم نستخدم نفس الرقم ونكتب فوقه (من غير تسريب)
+    glBindTexture(GL_TEXTURE_2D, out.id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
+
+
+    out.w = width;
+    out.h = height;
+    return true;
 }
