@@ -6,6 +6,18 @@ enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
 class image{
     protected:
+        int width;
+        int height ;
+        int channels;
+        char* URL;
+        //RGB** pix
+        //pix[x][y].r;   //strcut  
+        //pix[x][y][r];  //3d      
+        unsigned char*** pix;//3d arr of rgb
+        unsigned char* img;
+        unsigned char** flow; // stake of img for undo and redo
+        
+        void copy_URL(char[]);
         int width=0;
         int height=0;
         int channels=0;
@@ -61,7 +73,7 @@ bool is_loaded() const { return pix != nullptr; }
 
     //sliders of
     void Brightness(int beta);
-    void contrast();
+    void contrast(float k);
 
 
     //Resizing & Reshaping 
@@ -86,9 +98,11 @@ bool is_loaded() const { return pix != nullptr; }
     void Color_inversion();
     void Blur();
     void Sharpen();
-
-
-
+    void sepia();
+    void threshold();
+    void color_channel_isolation(color c);
+    void saturation(float k);
+     
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
