@@ -29,9 +29,16 @@ class image{
     public:
     //constructors
     
-    image(char*);
+    image(const char*);
     image();
     void change_image();
+bool is_loaded() const { return pix != nullptr; }
+    int  get_width()  const { return width; }
+    int  get_height() const { return height; }
+    const char* path() const { return URL; }  
+
+    //show on screen
+    bool to_texture(Texture& out) const;
     
     //show
         void red_view();
