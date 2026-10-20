@@ -1,5 +1,6 @@
 #pragma once
 #include "stb_image.h"
+#include "texture.h"
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
@@ -19,7 +20,7 @@ class image{
         unsigned char** redo=NULL;//!adsbor
 
 
-        void copy_URL(char*);
+        void copy_URL(const char*);
         void get_URL();
         bool change_URL();//only chang URL
         ///////////////////////////////////////////////pixel handelling
@@ -51,7 +52,7 @@ bool is_loaded() const { return pix != nullptr; }
 
     //CMYK
     //HSV
-    void HSV_to_RBG();
+    // void HSV_to_RBG();
     //YUV / YCbCr
     void convert_to_YUV();
     void RGB_to_YUV();
