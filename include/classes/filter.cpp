@@ -153,7 +153,53 @@
     }
     void image::Blur()
     {
-
+      store_state(current_state);
+      unsigned char***New_pix=new unsigned char**[height];
+      for(int i=0;i<height;i++)
+          {
+              New_pix[i]=new unsigned char*[width];
+              for(int j=0;j<width;j++)
+                  {
+                      New_pix[i][j]=new unsigned char[channels];
+                      for(int k=0;k<channels;k++)
+                          {
+                              if(i==height-1||j==width-1)
+                                  New_pix[i][j][k]=pix[i][j][k];
+                          }
+                  }
+          }
+      for(int i=1;i<height-1;i++)
+            {
+                for(int j=1;j<width-1;j++)
+                    {
+                       unsigned short R_sum=0,G_sum=0,B_sum=0;
+                        for(int row=i-1;row<i+2;row++)
+                            {
+                                for(int col=j-1;col<j+2;j++)
+                                    {
+                                         R_sum+=pix[row][col][0];
+                                         G_sum+=pix[row][col][1];
+                                         B_sum+=pix[row][col][2];
+                                         New_pix[i][j][0]=R_sum/9;
+                                         New_pix[i][j][1]=G_sum/9;
+                                         New_pix[i][j][2]=B_sum/9;
+                                    }
+                            }
+                        
+                    }
+            }
+        unsigned char***temp=pix;
+        pix=New_pix;
+        for(int i=0;i<height;i++)
+            {
+                for(int j=0;j<width;j++)
+                    {
+                        delete[] temp[i][j];
+                    }
+                delete[] temp[i];
+            }
+        delete[] temp;
+         conv_to_1d();
     }
 
     void image::Sharpen()
