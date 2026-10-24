@@ -34,19 +34,23 @@ file(GLOB CUST_classes
     include/classes/*.h
 )
 
-add_executable(${PROJECT_NAME} 
+add_executable(${PROJECT_NAME}
     ${SRC_FILES}
     ${IMGUI_SOURCES}
     ${CUST_SOURCES}
     ${CUST_classes}
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE 
+target_include_directories(${PROJECT_NAME} PRIVATE
     include
     include/cust_h
     include/classes
     libs/imgui
 )
+# target_include_directories(PhotoEditor PRIVATE
+#     ${IMGUI_DIR}
+#     ${IMGUI_DIR}/backends
+# )
 
 # Platform-specific libraries linking
 if(WIN32)

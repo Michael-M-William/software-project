@@ -1,6 +1,7 @@
 #include "stb_image.h"
+#include "texture.h"
 #include <iostream>
-
+#include <GLFW/glfw3.h>
 #include "image.h"
 using namespace std;
 /////////////////////////////////////////////////support funs///////////////////////////////
@@ -11,52 +12,58 @@ bool check_image(unsigned char* img)
     else             {cout << "Image loaded successfully!" << endl;return 0;}
 
 }
-
+/////////////////////////////////////////////////pixel handeling///////////////////////////////////
 //make pixel materix
-void conv_1d_3d(unsigned char*** pix,unsigned char* img,int w, int h,int ch=4)
+void image::construct_pix()
 {
     int i=0,j=0,k=0;
-    pix=new unsigned char** [h];
-    for(i=0;i<h;i++){
-        pix[i]=new unsigned char* [w];
-        for(j=0;j<w;j++){
-            pix[i][j]=new unsigned char [ch];
-            for(k=0;k<ch;k++){
-                pix[i][j][k]=img[k+(j*ch)+(i*w*ch)];//fill
-            }   
+    pix=new unsigned char** [height];
+    for(i=0;i<height;i++){
+        pix[i]=new unsigned char* [width];
+        for(j=0;j<width;j++){
+            pix[i][j]=new unsigned char [channels]; 
         }     
     }
 }
 
-void conv_to_1d(unsigned char*** pix,unsigned char* img,int w, int h,int ch=4)
+
+//fill pix
+void image::conv_1d_3d()
 {
-    img=new unsigned char [w*h*ch];
 
     int i=0,j=0,k=0;
-    pix=new unsigned char** [h];
-    for(i=0;i<h;i++){
-        pix[i]=new unsigned char* [w];
-        for(j=0;j<w;j++){
-            pix[i][j]=new unsigned char [ch];
-            for(k=0;k<ch;k++){
-                img[k+(j*ch)+(i*w*ch)]=pix[i][j][k];//fill
-            }   
-        }     
-    }
+    for(i=0;i<height;i++)
+        for(j=0;j<width;j++)
+            for(k=0;k<channels;k++)
+                pix[i][j][k]=img[k+(j*channels)+(i*width*channels)];//fill
+}
+
+//refill img
+void image::conv_to_1d()//over wrire over img
+{
+    if(color_state!=RGB)convert_to_RGB();
+    //img=new unsigned char [total];
+
+    int i=0,j=0,k=0;
+    for(i=0;i<height;i++)
+        for(j=0;j<width;j++)
+            for(k=0;k<channels;k++)
+                img[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
 }
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
-image::image(char* url)//:URL(url)                       //will it copy right //prob1
+image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!=url)copy_URL(url);                          //solve the 2 problems
     img = stbi_load(URL, &width, &height, &channels, 4);
     bool test;
     test=check_image(img);
     if (test==1)return;
-
-    conv_1d_3d(pix, img ,width, height, channels);
-    delete[]img;
+    total=height*width*channels;
+    if (pix==NULL)construct_pix();
+    conv_1d_3d();
+    //delete[]img;
 
 }
 
@@ -102,7 +109,7 @@ void image::get_URL()
     return;
 }
 
-void image::copy_URL(char url[])
+void image::copy_URL(const char* url)
 {
     //count the lenth
     int i=0;
@@ -116,4 +123,24 @@ void image::copy_URL(char url[])
 
     return;
 }
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+bool image::to_texture(Texture& out) const
+{
+    if (pix == nullptr) return false;       // مفيش صورة متحملة
+
+
+
+    if (!out.id) glGenTextures(1, &out.id); // لو فيه texture قديم نستخدم نفس الرقم ونكتب فوقه (من غير تسريب)
+    glBindTexture(GL_TEXTURE_2D, out.id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
+
+
+    out.w = width;
+    out.h = height;
+    return true;
+}
