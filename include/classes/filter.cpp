@@ -1,26 +1,144 @@
 #include <iostream>
 #include "stb_image.h"
 #include "image.h"
+#include "history.h"
     using namespace std;
     void image::Grayscale()
     {
+        store_state(current_state);
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
                    {
-                       unsigned char R,G,B;
-                       R=pix[i][j][0];
-                       G=pix[i][j][1];
-                       B=pix[i][j][2];
-                       unsigned char gray=static_cast<unsigned char>(0.2126*R+0.7152*G+0.0722*B);
+                       unsigned char r,g,b;
+                       r=pix[i][j][0];
+                       g=pix[i][j][1];
+                       b=pix[i][j][2];
+                       unsigned char gray=static_cast<unsigned char>(0.2126*r+0.7152*g+0.0722*b);
                        pix[i][j][0]=gray;
                        pix[i][j][1]=gray;
                        pix[i][j][2]=gray;
                    }
            }
+        conv_to_1d();
     }
+    void sepia()
+     {
+         store_state(current_state);
+       for(int i=0;i<height;i++)
+           {
+               for(int j=0;j<width;j++)
+                   {
+                       unsigned char r,g,b;
+                       r=pix[i][j][0];
+                       g=pix[i][j][1];
+                       b=pix[i][j][2];
+                       float New_r,New_g,New_b;
+                       New_r=0.393*r+0.769*g+0.189*b;
+                       New_g=0.349*r+0.686*g+0.168*b;
+                       New_b=0.272*r+0.534*g+0.131*b;
+                       if(New_r>255)New_r=255;
+                       if(New_g>255)New_g=255;
+                       if(New_b>255)New_b=255;
+                       pix[i][j][0]=static_cast<unsigned char>(New_r);
+                       pix[i][j][1]=static_cast<unsigned char>(New_g);
+                       pix[i][j][2]=static_cast<unsigned char>(New_b);
+                   }
+           }
+          conv_to_1d();
+     }
+    void threshold()
+     {
+         store_state(current_state);
+          for(int i=0;i<height;i++)
+           {
+               for(int j=0;j<width;j++)
+                   {
+                       unsigned char r,g,b;
+                       r=pix[i][j][0];
+                       g=pix[i][j][1];
+                       b=pix[i][j][2];
+                       unsigned char gray=static_cast<unsigned char>(0.2126*r+0.7152*g+0.0722*b);
+                       unsigned char t=(gray>=128)?255:0;
+                       pix[i][j][0]=t;
+                       pix[i][j][1]=t;
+                       pix[i][j][2]=t;
+                   }
+           }
+          conv_to_1d();
+     }
+    void contrast(float k)
+     {
+         store_state(current_state);
+         if(k==1) return;   //No change;
+         for(int i=0;i<height;i++)
+             {
+                 for(int j=0;j<width;j++)
+                     {
+                       int r,g,b;
+                       r=(pix[i][j][0]-128)*k+128;
+                       g=(pix[i][j][1]-128)*k+128;
+                       b=(pix[i][j][2]-128)*k+128;
+                       if(r>255)r=255;
+                       if(r<0)r=0;
+                       if(g>255)g=255;
+                       if(g<0)g=0;
+                       if(b>255)b=255;
+                       if(b<0)b=0;
+                       pix[i][j][0]=static_cast<unsigned char>(r);
+                       pix[i][j][1]=static_cast<unsigned char>(g);
+                       pix[i][j][2]=static_cast<unsigned char>(b);
+                     }
+             }
+          conv_to_1d();
+     }
+    void color_channel_isolation(color Color)
+     {
+         store_state(current_state);
+         for(int i=0;i<height;i++)
+             {
+                 for(int j=0;j<width;j++)
+                     {
+                       for(int c=0;c<3;c++)
+                           {
+                               if(Color!=c)
+                                   pix[i][j][c]=0;
+                           }
+                     }
+             }
+          conv_to_1d();
+     }
+    void saturation(float k)
+     {
+         store_state(current_state);
+          for(int i=0;i<height;i++)
+           {
+               for(int j=0;j<width;j++)
+                   {
+                       int r,g,b;
+                       r=pix[i][j][0];
+                       g=pix[i][j][1];
+                       b=pix[i][j][2];
+                       float gray=0.2126*r+0.7152*g+0.0722*b;
+                       r=(r-gray)*k+gray;
+                       g=(g-gray)*k+gray;
+                       b=(b-gray)*k+gray;
+                       if(r>255)r=255;
+                       if(r<0)r=0;
+                       if(g>255)g=255;
+                       if(g<0)g=0;
+                       if(b>255)b=255;
+                       if(b<0)b=0;
+                       pix[i][j][0]=static_cast<unsigned char>(r);
+                       pix[i][j][1]=static_cast<unsigned char>(g);
+                       pix[i][j][2]=static_cast<unsigned char>(b);
+                   }
+           }
+          conv_to_1d();
+     }
     void image::Color_inversion()
     {
+        store_state(current_state);
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
@@ -31,6 +149,7 @@
                             }
                     }
             }
+         conv_to_1d();
     }
     void image::Blur()
     {
@@ -46,6 +165,7 @@
         //   beta>0      Increase brightness
         //   beta<0      Decrease brightness
         //   beta=0      No change
+        store_state(current_state);
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
@@ -59,4 +179,5 @@
                             }
                     }
             }
+         conv_to_1d();
     }

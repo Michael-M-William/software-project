@@ -4,15 +4,14 @@
 #include "image.h"
 
 using namespace std;
-
-history::history() 
+/*image::history() 
 {
     current_state = new unsigned char [total];
     for(long long i  ; i< total ; i++)
     {current_state[i] = img[i]; }
-}
+}*/
 
-void history::store_state(unsigned char* before_change)
+void image::store_state(unsigned char* before_change)
 {
     if (before_change == nullptr || total <= 0 || max_states == 0)
         return;
@@ -40,7 +39,7 @@ void history::store_state(unsigned char* before_change)
     RedoFlow.clear();
 }
 
-bool history::undo()
+bool image::undo()
 {
     if(current_state == nullptr) {return false;}
     if(UndoFlow.empty()) 
@@ -55,7 +54,7 @@ bool history::undo()
     return true;
 }
 
-bool history::redo()
+bool image::redo()
 {
     if(current_state == nullptr) {return false;}
     if(RedoFlow.empty())
@@ -70,13 +69,13 @@ bool history::redo()
     return true;
 }
 
-bool history::can_undo()
+bool image::can_undo()
 { return !UndoFlow.empty(); }
 
-bool history::can_redo()
+bool image::can_redo()
 { return !RedoFlow.empty(); }
 
-unsigned char * history::get_current_state()
+unsigned char * image::get_current_state()
 { 
     return current_state;
 }
