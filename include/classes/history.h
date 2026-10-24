@@ -1,11 +1,14 @@
 /*#pragma once
 #include <vector>
+#include "image.h"
+
+using namespace std;
 class history {
     private :
 
     unsigned char *current_state ;    // the image currently displayed
-    vector<unsigned char*> UndoFlow ;    //stores images forward sequence
-    vector<unsigned char*> RedoFlow;   // stores  images backward sequence
+    vector <unsigned char*> UndoFlow ;    //stores images forward sequence
+    vector <unsigned char*> RedoFlow;   // stores  images backward sequence
     const int max_states = 10 ;
     public :
 
