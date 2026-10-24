@@ -15,7 +15,7 @@ class image{
         int channels=0;
         int total=0;// total=height*width*channels;
         unsigned char color_state=RGB;//pix color type(RGB/YUV/..)
-
+        
 
         char* URL=NULL;   
         unsigned char*** pix=NULL;//3d arr of rgb
@@ -35,10 +35,15 @@ class image{
     image(const char*);
     image();
     void change_image();
-bool is_loaded() const { return pix != nullptr; }
+
+    bool is_loaded() const { return pix != nullptr; }
+
+
+    //infos
     int  get_width()  const { return width; }
     int  get_height() const { return height; }
     const char* path() const { return URL; }  
+    void info();
 
     //show on screen
     bool to_texture(Texture& out) const;
@@ -97,6 +102,12 @@ bool is_loaded() const { return pix != nullptr; }
     void Save_as_GIF();
     void Save_as_RAW();
     void Save_as_WebP();
+
+    //test
+    void print1d();
+    void print3d();
+
+
 
 
   //3bSabour 
