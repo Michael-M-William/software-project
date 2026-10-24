@@ -1,21 +1,13 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+#include <vector>
+using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
 class image{
     protected:
-        int width;
-        int height ;
-        int channels;
-        char* URL;
-        //RGB** pix
-        //pix[x][y].r;   //strcut  
-        //pix[x][y][r];  //3d      
-        unsigned char*** pix;//3d arr of rgb
-        unsigned char* img;
-        unsigned char** flow; // stake of img for undo and redo
         
         void copy_URL(char[]);
         int width=0;
@@ -28,9 +20,7 @@ class image{
         char* URL=NULL;   
         unsigned char*** pix=NULL;//3d arr of rgb
         unsigned char* img=NULL;//!!!!!!!!!!!!! only RGB  + its content always desplayed
-        unsigned char** undo=NULL; // stake of img for undo
-        unsigned char** redo=NULL;//!adsbor
-
+        
 
         void copy_URL(const char*);
         void get_URL();
@@ -84,9 +74,6 @@ bool is_loaded() const { return pix != nullptr; }
     void H_Mirror();
     void V_Mirror();
 
-    //Editing Tools
-    void Undo();
-    void Redo();
     //void draw();
     void Select();
     void Copy();
@@ -100,7 +87,7 @@ bool is_loaded() const { return pix != nullptr; }
     void Sharpen();
     void sepia();
     void threshold();
-    void color_channel_isolation(color c);
+    void color_channel_isolation(unsigned char c);
     void saturation(float k);
      
     //Extraction
@@ -112,6 +99,23 @@ bool is_loaded() const { return pix != nullptr; }
     void Save_as_WebP();
 
 
+  //3bSabour 
+private :
 
+    unsigned char *current_state ;    // the image currently displayed
+    vector<unsigned char*> UndoFlow ;    //stores images forward sequence
+    vector<unsigned char*> RedoFlow;   // stores  images backward sequence
+    const int max_states = 10 ;
+    public :
+
+    unsigned char * get_current_state();
+   //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation
+    void store_state(unsigned char * recent);    // use it before applying any edit implementation !!
+    bool undo();     // undo change
+    bool redo();     // redo removed change
+    bool can_undo();   // for GUI
+    bool can_redo();   // for GUI
+
+    //_______________________________________________//
 
 };

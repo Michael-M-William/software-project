@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+/*
 class selection 
 {
 private :
@@ -23,3 +24,4 @@ public :
     void apply_circular_selection();
     
 };
+*/

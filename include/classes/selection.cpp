@@ -6,7 +6,7 @@
 #include <cmath>
 
 using namespace std;
-
+/*
 selection::selection() : n(0) {}
 
 selection::selection(vector<point> vec) : n(0)
@@ -37,6 +37,7 @@ void selection::add_point(int x , int y)
 
 void selection::reset_polygon()
 { polygon.clear(); }
+*/
 
 
 
