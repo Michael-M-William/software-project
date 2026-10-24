@@ -13,6 +13,7 @@ bool check_image(unsigned char* img)
 
 }
 /////////////////////////////////////////////////pixel handeling///////////////////////////////////
+
 //make pixel materix
 void image::construct_pix()
 {
@@ -26,7 +27,6 @@ void image::construct_pix()
     }
 }
 
-
 //fill pix
 void image::conv_1d_3d()
 {
@@ -35,7 +35,7 @@ void image::conv_1d_3d()
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
-                pix[i][j][k]=img[k+(j*channels)+(i*width*channels)];//fill
+                pix[i][j][k]=current_state[k+(j*channels)+(i*width*channels)];//fill
 }
 
 //refill img
@@ -48,7 +48,7 @@ void image::conv_to_1d()//over wrire over img
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
-                img[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
+                current_state[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
 }
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
@@ -61,9 +61,15 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
     test=check_image(img);
     if (test==1)return;
     total=height*width*channels;
+
+    current_state = new unsigned char [total];
+    for(long long i  ; i< total ; i++)
+    {current_state[i] = img[i]; }
+
     if (pix==NULL)construct_pix();
     conv_1d_3d();
     //delete[]img;
+
 
 }
 
@@ -82,6 +88,8 @@ void image::change_image()
     t=change_URL();
     if (t==0){cout<<"error loading image"<<endl;return ;}
 
+    //clear_history();
+    
     image(URL);                                         //not most effichent :it will copy itself to itself//prob2
     return;
 }
@@ -117,7 +125,7 @@ void image::copy_URL(const char* url)
 
     //copy
     URL=new char[i];
-    i=0;SS
+    i=0;
     URL[0]=url[0];
     while(url[i++])URL[i]=url[i];
 
