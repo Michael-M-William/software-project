@@ -197,7 +197,29 @@
     }
     void image::Sharpen()
     {
-        
+        store_state(current_state);
+        signed char**kernel=new signed char*[3];
+         for(int i=0;i<3;i++)
+             {
+                 kernel[i]=new signed char[3];
+             }
+         signed char temp[3][3]={
+        {0,-1,0},
+        {-1,5,-1},
+        {0,-1,0}
+         };
+        for(int i=0;i<3;i++)
+            {
+                for(int j=0;j<3;j++)
+                    {
+                        kernel[i][j]=temp[i][j];
+                    }
+            }
+         convolution(3,kernel,1);
+         conv_to_1d();
+         for (int i=0; i<3;i++)
+         delete[]kernel[i];
+         delete[]kernel;
     }
     void image::Brightness(int beta)
     {
