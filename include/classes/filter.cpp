@@ -92,7 +92,7 @@
              }
           conv_to_1d();
      }
-    void color_channel_isolation(color Color)
+    void color_channel_isolation(unsigned char Color)
      {
          store_state(current_state);
          for(int i=0;i<height;i++)
@@ -151,57 +151,50 @@
             }
          conv_to_1d();
     }
-    void image::Blur()
+    void image::Mean_Blur()
     {
       store_state(current_state);
-      unsigned char***New_pix=new unsigned char**[height];
-      for(int i=0;i<height;i++)
-          {
-              New_pix[i]=new unsigned char*[width];
-              for(int j=0;j<width;j++)
-                  {
-                      New_pix[i][j]=new unsigned char[channels];
-                      for(int k=0;k<channels;k++)
-                          {
-                              if(i==height-1||j==width-1)
-                                  New_pix[i][j][k]=pix[i][j][k];
-                          }
-                  }
-          }
-      for(int i=1;i<height-1;i++)
-            {
-                for(int j=1;j<width-1;j++)
-                    {
-                       unsigned short R_sum=0,G_sum=0,B_sum=0;
-                        for(int row=i-1;row<i+2;row++)
-                            {
-                                for(int col=j-1;col<j+2;j++)
-                                    {
-                                         R_sum+=pix[row][col][0];
-                                         G_sum+=pix[row][col][1];
-                                         B_sum+=pix[row][col][2];
-                                         New_pix[i][j][0]=R_sum/9;
-                                         New_pix[i][j][1]=G_sum/9;
-                                         New_pix[i][j][2]=B_sum/9;
-                                    }
-                            }
-                        
-                    }
-            }
-        unsigned char***temp=pix;
-        pix=New_pix;
-        for(int i=0;i<height;i++)
-            {
-                for(int j=0;j<width;j++)
-                    {
-                        delete[] temp[i][j];
-                    }
-                delete[] temp[i];
-            }
-        delete[] temp;
+         signed char**kernel=new signed char*[5];
+         for(int i=0;i<5;i++)
+             {
+                 kernel[i]=new signed char[5];
+                 for(int j=0;j<5;j++)
+                     kernel[i][j]=1;
+             }
+         convolution(5,kernel,25);
          conv_to_1d();
+         for (int i=0; i<5;i++)
+         delete[]kernel[i];
+         delete[]kernel;
     }
-
+    void image::Gaussian_Blur()
+    {
+      store_state(current_state);
+         signed char**kernel=new signed char*[5];
+         for(int i=0;i<5;i++)
+             {
+                 kernel[i]=new signed char[5];
+             }
+         signed char temp[5][5]={
+        {1,4,7,4,1},
+        {4,16,26,16,4},
+        {7,26,41,26,7},
+        {4,16,26,16,4},
+        {1,4,7,4,1}
+         };
+        for(int i=0;i<5;i++)
+            {
+                for(int j=0;j<5;j++)
+                    {
+                        kernel[i][j]=temp[i][j];
+                    }
+            }
+         convolution(5,kernel,273);
+         conv_to_1d();
+         for (int i=0; i<5;i++)
+         delete[]kernel[i];
+         delete[]kernel;
+    }
     void image::Sharpen()
     {
         
