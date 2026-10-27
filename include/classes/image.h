@@ -107,6 +107,7 @@ bool is_loaded() const { return pix != nullptr; }
     unsigned char*** create_matrix();
     void copy_matrix(unsigned char***src);
     bool valid_indices(int i,int j);
+    unsigned char calibration(int val);
     void convolution(unsigned char Size,signed char**kernel);
     void multipication(float**matrix);
     //Extraction
