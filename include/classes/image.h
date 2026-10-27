@@ -106,7 +106,9 @@ private :
     vector<unsigned char*> UndoFlow ;    //stores images forward sequence
     vector<unsigned char*> RedoFlow;   // stores  images backward sequence
     const int max_states = 10 ;
-    public :
+
+    bool ** pixel_is_selected ;     // gives changable pixels
+public :
 
     unsigned char * get_current_state();
    //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation
