@@ -14,7 +14,6 @@ unsigned char*** image::create_matrix()
                       New_pix[i][j]=new unsigned char[channels];
                       for(int k=0;k<channels;k++)
                           {
-                              if(i==height-1||j==width-1)
                                   New_pix[i][j][k]=pix[i][j][k];
                           }
                   }
@@ -40,36 +39,45 @@ unsigned char*** image::create_matrix()
          if(i>=height||j>=width||i<0||j<0)return false;
        return true;
      }
-    void image::convolution(unsigned char Size,signed char**kernel)
+    unsigned char image::calibration(int val)
+     {
+          if(val<0)return 0;
+          if(val>255)return 255;
+          return static_cast<unsigned char>(val);
+     }
+    void image::convolution(unsigned char Size,signed char**kernel,int mult)
      {
        unsigned char***New_pix=create_matrix();
        for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
                     {
-                        short R_sum=0,G_sum=0,B_sum=0;
+                        int R_sum=0,G_sum=0,B_sum=0;
                         for(int row=0;row<Size;row++)
                             {
-                                for(int col=0;col<Size;j++)
+                                for(int col=0;col<Size;col++)
                                     {
                                          int i_ind=i-Size/2+row;
                                          int j_ind=j-Size/2+col;
-                                         if(!is_valid(i_ind,j_ind))
+                                         if(!valid_indices(i_ind,j_ind))
                                          {
-                                         R_sum+=pix[i][j][0];
-                                         G_sum+=pix[i][j][1];
-                                         B_sum+=pix[i][j][2];
+                                         R_sum+=pix[i][j][0]*kernel[row][col];
+                                         G_sum+=pix[i][j][1]*kernel[row][col];
+                                         B_sum+=pix[i][j][2]*kernel[row][col];
                                          }
                                          else{
-                                         R_sum+=pix[i_ind][j_ind][0];
-                                         G_sum+=pix[i_ind][j_ind][1];
-                                         B_sum+=pix[i_ind][j_ind][2];
+                                         R_sum+=pix[i_ind][j_ind][0]*kernel[row][col];
+                                         G_sum+=pix[i_ind][j_ind][1]*kernel[row][col];
+                                         B_sum+=pix[i_ind][j_ind][2]*kernel[row][col];
                                          } 
                                     }
                             }
-                                         New_pix[i][j][0]=R_sum;
-                                         New_pix[i][j][1]=G_sum;
-                                         New_pix[i][j][2]=B_sum;
+                                         R_sum/=mult;
+                                         G_sum/=mult;
+                                         B_sum/=mult;
+                                         New_pix[i][j][0]=calibration(R_sum);
+                                         New_pix[i][j][1]=calibration(G_sum);
+                                         New_pix[i][j][2]=calibration(B_sum);
                     }
             }
        copy_matrix(New_pix);
@@ -87,9 +95,9 @@ unsigned char*** image::create_matrix()
                             gsum+=pix[i][k][1]*matrix[k][j];
                             bsum+=pix[i][k][2]*matrix[k][j];
                           }
-                     New_pix[i][j][0]=static_cast<unsigned char>(rsum);
-                     New_pix[i][j][1]=static_cast<unsigned char>(gsum);
-                     New_pix[i][j][2]=static_cast<unsigned char>(bsum);
+                     New_pix[i][j][0]=calibration(static_cast<int>(rsum));
+                     New_pix[i][j][1]=calibration(static_cast<int>(gsum));
+                     New_pix[i][j][2]=calibration(static_cast<int>(bsum));
                     }
             }
        copy_matrix(New_pix);
