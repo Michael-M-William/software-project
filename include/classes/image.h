@@ -96,13 +96,19 @@ bool is_loaded() const { return pix != nullptr; }
     //filter
     void Grayscale();
     void Color_inversion();
-    void Blur();
+    void Mean_Blur();
+    void Gaussian_Blur();
     void Sharpen();
     void sepia();
     void threshold();
-    void color_channel_isolation(color c);
+    void color_channel_isolation(unsigned char c);
     void saturation(float k);
-     
+     //mathmatics
+    unsigned char*** create_matrix();
+    void copy_matrix(unsigned char***dest,unsigned char***src);
+    bool valid_indices(int i,int j);
+    void convolution(unsigned char Size,signed char**kernel);
+    void multipication(unsigned char**matrix);
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
