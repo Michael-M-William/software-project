@@ -1,13 +1,15 @@
-#pragma once
+/*#pragma once
 #include <vector>
+#include "image.h"
+
+using namespace std;
 class history {
     private :
 
     unsigned char *current_state ;    // the image currently displayed
-    vector<unsigned char*> UndoFlow ;    //stores images forward sequence
-    vector<unsigned char*> RedoFlow;   // stores  images backward sequence
+    vector <unsigned char*> UndoFlow ;    //stores images forward sequence
+    vector <unsigned char*> RedoFlow;   // stores  images backward sequence
     const int max_states = 10 ;
-    friend class image;
     public :
 
     history();
@@ -20,4 +22,4 @@ class history {
     bool can_redo();   // for GUI
     //void remove_changes();
     
-};
+};*/
