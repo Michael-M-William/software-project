@@ -6,6 +6,7 @@
     void image::Grayscale()
     {
         store_state(current_state);
+        conv_1d_3d();
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -25,6 +26,7 @@
     void sepia()
      {
          store_state(current_state);
+         conv_1d_3d();
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -50,6 +52,7 @@
     void threshold()
      {
          store_state(current_state);
+         conv_1d_3d();
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -70,6 +73,7 @@
     void contrast(float k)
      {
          store_state(current_state);
+         conv_1d_3d();
          if(k==1) return;   //No change;
          for(int i=0;i<height;i++)
              {
@@ -95,6 +99,7 @@
     void color_channel_isolation(unsigned char Color)
      {
          store_state(current_state);
+         conv_1d_3d();
          for(int i=0;i<height;i++)
              {
                  for(int j=0;j<width;j++)
@@ -111,6 +116,7 @@
     void saturation(float k)
      {
          store_state(current_state);
+         conv_1d_3d();
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -139,6 +145,7 @@
     void image::Color_inversion()
     {
         store_state(current_state);
+        conv_1d_3d();
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
@@ -154,6 +161,7 @@
     void image::Mean_Blur()
     {
       store_state(current_state);
+        conv_1d_3d();
          signed char**kernel=new signed char*[5];
          for(int i=0;i<5;i++)
              {
@@ -170,6 +178,7 @@
     void image::Gaussian_Blur()
     {
       store_state(current_state);
+        conv_1d_3d();
          signed char**kernel=new signed char*[5];
          for(int i=0;i<5;i++)
              {
@@ -198,6 +207,7 @@
     void image::Sharpen()
     {
         store_state(current_state);
+        conv_1d_3d();
         signed char**kernel=new signed char*[3];
          for(int i=0;i<3;i++)
              {
@@ -227,6 +237,7 @@
         //   beta<0      Decrease brightness
         //   beta=0      No change
         store_state(current_state);
+        conv_1d_3d();
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
