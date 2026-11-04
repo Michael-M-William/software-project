@@ -22,7 +22,7 @@
            }
         conv_to_1d();
     }
-    void sepia()
+    void image::sepia()
      {
          store_state(current_state);
        for(int i=0;i<height;i++)
@@ -47,7 +47,7 @@
            }
           conv_to_1d();
      }
-    void threshold()
+    void image::threshold()
      {
          store_state(current_state);
           for(int i=0;i<height;i++)
@@ -67,7 +67,7 @@
            }
           conv_to_1d();
      }
-    void contrast(float k)
+    void image::contrast(float k)
      {
          store_state(current_state);
          if(k==1) return;   //No change;
@@ -92,7 +92,7 @@
              }
           conv_to_1d();
      }
-    void color_channel_isolation(unsigned char Color)
+    void image::color_channel_isolation(unsigned char Color)
      {
          store_state(current_state);
          for(int i=0;i<height;i++)
@@ -108,7 +108,7 @@
              }
           conv_to_1d();
      }
-    void saturation(float k)
+    void image::saturation(float k)
      {
          store_state(current_state);
           for(int i=0;i<height;i++)
