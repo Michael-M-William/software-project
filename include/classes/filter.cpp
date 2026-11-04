@@ -92,7 +92,7 @@
              }
           conv_to_1d();
      }
-    void color_channel_isolation(color Color)
+    void color_channel_isolation(unsigned char Color)
      {
          store_state(current_state);
          for(int i=0;i<height;i++)
@@ -151,14 +151,75 @@
             }
          conv_to_1d();
     }
-    void image::Blur()
+    void image::Mean_Blur()
     {
-
+      store_state(current_state);
+         signed char**kernel=new signed char*[5];
+         for(int i=0;i<5;i++)
+             {
+                 kernel[i]=new signed char[5];
+                 for(int j=0;j<5;j++)
+                     kernel[i][j]=1;
+             }
+         convolution(5,kernel,25);
+         conv_to_1d();
+         for (int i=0; i<5;i++)
+         delete[]kernel[i];
+         delete[]kernel;
     }
-
+    void image::Gaussian_Blur()
+    {
+      store_state(current_state);
+         signed char**kernel=new signed char*[5];
+         for(int i=0;i<5;i++)
+             {
+                 kernel[i]=new signed char[5];
+             }
+         signed char temp[5][5]={
+        {1,4,7,4,1},
+        {4,16,26,16,4},
+        {7,26,41,26,7},
+        {4,16,26,16,4},
+        {1,4,7,4,1}
+         };
+        for(int i=0;i<5;i++)
+            {
+                for(int j=0;j<5;j++)
+                    {
+                        kernel[i][j]=temp[i][j];
+                    }
+            }
+         convolution(5,kernel,273);
+         conv_to_1d();
+         for (int i=0; i<5;i++)
+         delete[]kernel[i];
+         delete[]kernel;
+    }
     void image::Sharpen()
     {
-        
+        store_state(current_state);
+        signed char**kernel=new signed char*[3];
+         for(int i=0;i<3;i++)
+             {
+                 kernel[i]=new signed char[3];
+             }
+         signed char temp[3][3]={
+        {0,-1,0},
+        {-1,5,-1},
+        {0,-1,0}
+         };
+        for(int i=0;i<3;i++)
+            {
+                for(int j=0;j<3;j++)
+                    {
+                        kernel[i][j]=temp[i][j];
+                    }
+            }
+         convolution(3,kernel,1);
+         conv_to_1d();
+         for (int i=0; i<3;i++)
+         delete[]kernel[i];
+         delete[]kernel;
     }
     void image::Brightness(int beta)
     {
