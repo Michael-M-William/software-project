@@ -48,8 +48,10 @@ void image::conv_to_1d()//over wrire over img
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
-            {     int index=k+(j*channels)+(i*width*channels);
-                current_state[index]=pix[i][j][k];//fill
+            { 
+                current_state[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
+                //int index=k+(j*channels)+(i*width*channels);
+                //current_state[index]=pix[i][j][k];//fill
                 // img[index] = pix[i][j][k];  //! سبب مشكلة عدم تحديث بعد الفلتر
             }
 }
