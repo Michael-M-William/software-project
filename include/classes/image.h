@@ -1,15 +1,17 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+// #include "selection.h"
 #include <vector>
 using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
 class image{
+    // friend class  selection ;
     protected:
         
-        void copy_URL(char[]);
+    //    void copy_URL(const char* url);
         int width=0;
         int height=0;
         int channels=0;
@@ -37,7 +39,6 @@ class image{
     void change_image();
 
     bool is_loaded() const { return pix != nullptr; }
-
 
     //infos
     int  get_width()  const { return width; }
@@ -134,8 +135,11 @@ public :
     bool undo();     // undo change
     bool redo();     // redo removed change
     bool can_undo();   // for GUI
-    bool can_redo();   // for GUI
+    bool can_redo();   // GUI
 
     //_______________________________________________//
+
+    void Return_To_Oreginal_img();
+
 
 };
