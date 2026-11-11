@@ -7,8 +7,13 @@ using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
+
+class selection;
+
 class image{
-    // friend class  selection ;
+    
+    friend class selection;
+
     protected:
         
     //    void copy_URL(const char* url);
@@ -89,13 +94,20 @@ class image{
     //filter
     void Grayscale();
     void Color_inversion();
-    void Blur();
+    void Mean_Blur();
+    void Gaussian_Blur();
     void Sharpen();
     void sepia();
     void threshold();
     void color_channel_isolation(unsigned char c);
     void saturation(float k);
-     
+     //mathmatics
+    unsigned char*** create_matrix();
+    void copy_matrix(unsigned char***src);
+    bool valid_indices(int i,int j);
+    unsigned char calibration(int val);
+    void convolution(unsigned char Size,signed char**kernel,int mult);
+    void multipication(float**matrix);
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
@@ -119,7 +131,7 @@ private :
     vector<unsigned char*> RedoFlow;   // stores  images backward sequence
     const int max_states = 10 ;
 
-    bool ** pixel_is_selected ;     // gives changable pixels
+    
 public :
 
     unsigned char * get_current_state();
@@ -135,4 +147,44 @@ public :
     void Return_To_Oreginal_img();
 
 
+};
+
+
+
+
+// Get points from user by mouse 
+// Returns a boolean of the area of interest due to the whole image
+// Changes from now on is for selected area only
+// Check the boolean state of each pixel to determine editing it or not
+
+class selection 
+{
+    friend class image;
+private :
+    bool selection_is_on;
+    bool ** pixel_is_selected ;     //  shows selected pixels
+    struct point
+    {
+       int x;
+       int y;
+    }; 
+    vector<point> polygon;
+    int n ;  // number of polygon points
+
+public :
+
+    void add_point(int x , int y) ;   // collects polygon vertices
+    void polygon_selection(vector<point>& polygon);
+    void clear_polygon();
+
+    void narrow_magic_wand(int x, int y);  // selects neighbour pixels of similar colors  
+    void broad_magic_wand(int x, int y);  // selects every similar pixel in color in the whole image
+
+    void rec_selection(int x1 , int y1 , int x2 , int y2); // rec needs two points 
+    void circle_selection(int x0 , int y0 , int x1 , int y1);  // first is center and second is point on circumference 
+
+    void reset_selection(); 
+    void set_selection(); 
+    bool reverse_selction();   //reverses pixels boolean state
+    
 };
