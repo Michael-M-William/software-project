@@ -10,6 +10,8 @@
            {
                for(int j=0;j<width;j++)
                    {
+                     if(pixel_is_selected[i][j])
+                     {
                        unsigned char r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -18,17 +20,20 @@
                        pix[i][j][0]=gray;
                        pix[i][j][1]=gray;
                        pix[i][j][2]=gray;
+                     }  
                    }
            }
         conv_to_1d();
     }
-    void sepia()
+    void image::sepia()
      {
          store_state(current_state);
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
                    {
+                    if(pixel_is_selected[i][j])
+                     {
                        unsigned char r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -43,17 +48,20 @@
                        pix[i][j][0]=static_cast<unsigned char>(New_r);
                        pix[i][j][1]=static_cast<unsigned char>(New_g);
                        pix[i][j][2]=static_cast<unsigned char>(New_b);
+                     }
                    }
            }
           conv_to_1d();
      }
-    void threshold()
+    void image::threshold()
      {
          store_state(current_state);
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
                    {
+                    if(pixel_is_selected[i][j])
+                     {
                        unsigned char r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -63,11 +71,12 @@
                        pix[i][j][0]=t;
                        pix[i][j][1]=t;
                        pix[i][j][2]=t;
+                     }
                    }
            }
           conv_to_1d();
      }
-    void contrast(float k)
+    void image::contrast(float k)
      {
          store_state(current_state);
          if(k==1) return;   //No change;
@@ -92,7 +101,7 @@
              }
           conv_to_1d();
      }
-    void color_channel_isolation(color Color)
+    void image::color_channel_isolation(color Color)
      {
          store_state(current_state);
          for(int i=0;i<height;i++)
@@ -108,7 +117,7 @@
              }
           conv_to_1d();
      }
-    void saturation(float k)
+    void image::saturation(float k)
      {
          store_state(current_state);
           for(int i=0;i<height;i++)
