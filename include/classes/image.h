@@ -147,21 +147,11 @@ public :
     void Return_To_Oreginal_img();
 
 
-};
+// !Selection classs 3abdelsabour  Testing
 
 
-
-
-// Get points from user by mouse 
-// Returns a boolean of the area of interest due to the whole image
-// Changes from now on is for selected area only
-// Check the boolean state of each pixel to determine editing it or not
-
-class selection 
-{
-    friend class image;
-private :
-    bool selection_is_on;
+    private :
+    
     bool ** pixel_is_selected ;     //  shows selected pixels
     struct point
     {
@@ -172,6 +162,8 @@ private :
     int n ;  // number of polygon points
 
 public :
+
+         bool selection_is_on; //! member no function for test 
 
     void add_point(int x , int y) ;   // collects polygon vertices
     void polygon_selection(vector<point>& polygon);
@@ -187,4 +179,25 @@ public :
     void set_selection(); 
     bool reverse_selction();   //reverses pixels boolean state
     
+    void draw_line(int,int,int,int);
+
+    void fill_area() ;
+
+
+
 };
+
+
+
+
+// Get points from user by mouse 
+// Returns a boolean of the area of interest due to the whole image
+// Changes from now on is for selected area only
+// Check the boolean state of each pixel to determine editing it or not
+
+// class selection 
+// {
+//     friend class image;
+
+    
+// };

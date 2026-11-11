@@ -58,39 +58,6 @@ static void open_image()
     g_status = path;
 }
 
-//-----------Drawing icons on tool bar------------
-static void DrawPencilIcon(
-    ImDrawList* dl,
-    ImVec2 p,
-    ImU32 color)
-{
-    // جسم القلم
-    dl->AddLine(
-        ImVec2(p.x + 5,  p.y + 22),
-        ImVec2(p.x + 22, p.y + 5),
-        color, 2.5f
-    );
-
-    // رأس القلم
-    dl->AddLine(
-        ImVec2(p.x + 5,  p.y + 22),
-        ImVec2(p.x + 10, p.y + 21),
-        color, 2.0f
-    );
-
-    dl->AddLine(
-        ImVec2(p.x + 10, p.y + 21),
-        ImVec2(p.x + 6,  p.y + 17),
-        color, 2.0f
-    );
-
-    // نهاية جسم القلم
-    dl->AddLine(
-        ImVec2(p.x + 19, p.y + 8),
-        ImVec2(p.x + 22, p.y + 5),
-        color, 2.0f
-    );
-}
 
 
 // ---------- Menu bar ----------
@@ -260,8 +227,9 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     ImGui::SameLine();
 
     if (tool_button("Arrow", TOOL_ARROW))
-    {
-        // >>> حط فانكشن الـ Arrow هنا
+    {              
+        // g_status = "ARROW IS WORKING!"; // الجملة دي هتظهر جوه البرنامج نفسه
+        std::cout<<"It is work"<<std::endl;
     }
     ImGui::SameLine();
 
@@ -294,7 +262,11 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 
 
 // ---------- Layers panel (شمال) ----------
-
+static ImVec2 origin; 
+   static int Num_clecked=0; 
+   static int x1,x2,y1,y2;
+   static float  g_scale = 1.0f; // لحفظ نسبة تصغير/تكبير الصورة
+   static bool   g_image_hovered = false; // للتأكد إن الدوسة جوه الصورة مش على الزراير
 
 static void draw_layers_panel()
 {        
@@ -329,6 +301,44 @@ ImGui::SetNextWindowSize(
 
           if(g_selected_tool==7)
             Draw_Buttoms_of_Filters();
+        else if(g_selected_tool==TOOL_ARROW)
+        {           
+               ImGui::Dummy(ImVec2(0, 15));
+
+             if(ImGui::Button("Cancel Selection",ImVec2(300,50)))
+             {       
+                  g_img->set_selection();
+                  g_img->to_texture(g_tex);
+                  Num_clecked=0;
+             }
+
+            else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&Num_clecked<3&& g_image_hovered)
+            {   Num_clecked++;
+            ImVec2 mousePos = ImGui::GetMousePos();
+
+            if(Num_clecked==1)
+            {
+                    x1 = (int)((mousePos.x - origin.x) / g_scale);
+                    y1 = (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos 1"<<std::endl;
+            }
+             else if(Num_clecked==2)
+             {
+              x2 = (int)((mousePos.x - origin.x) / g_scale);
+                    y2 = (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos 2"<<std::endl;
+
+              g_img->rec_selection(x1,y1,x2,y2);
+
+             }
+             else Num_clecked=0;
+
+                
+                        
+
+            }
+             
+        }
             else strcpy(Title_Left_window," ");
 
     ImGui::End();
@@ -337,6 +347,28 @@ ImGui::SetNextWindowSize(
 }
 
 // ---------- Image view (النص) ----------
+ 
+
+ void Draw_Rec() // We will use in Draw_image_window for Selection_Rec
+ {
+ ImDrawList* dl = ImGui::GetWindowDrawList();
+
+            if (Num_clecked == 1)
+            {
+                ImVec2 p1(origin.x + x1 * g_scale, origin.y + y1 * g_scale);//  اداثيات النقطة الاولى الثابته
+                ImVec2 p2 = ImGui::GetMousePos();
+                dl->AddRect(p1, p2, IM_COL32(0, 255, 0, 255), 0.0f, 0, 2.0f);
+            }
+       
+            else if (Num_clecked == 2)
+            {
+                ImVec2 p1(origin.x + x1 * g_scale, origin.y + y1 * g_scale);
+                ImVec2 p2(origin.x + x2 * g_scale, origin.y + y2 * g_scale);
+                dl->AddRect(p1, p2, IM_COL32(0, 255, 0, 255), 0.0f, 0, 2.0f);
+            }
+
+ }
+
 static void draw_image_window()
 {
    ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -356,6 +388,8 @@ ImGui::SetNextWindowSize(
 );
 
     ImGui::Begin("Image", nullptr, kFixedFlags);
+            
+    
 
     if (g_tex.id)
     {
@@ -371,7 +405,18 @@ ImGui::SetNextWindowSize(
             ImGui::GetCursorPosX() + (avail.x - size.x) * 0.5f,
             ImGui::GetCursorPosY() + (avail.y - size.y) * 0.5f));
 
-        ImGui::Image((ImTextureID)(intptr_t)g_tex.id, size);
+       
+            ImGui::Image((ImTextureID)(intptr_t)g_tex.id, size);
+
+       origin = ImGui::GetItemRectMin();  //! 
+       g_scale = scale;
+       g_image_hovered = ImGui::IsItemHovered(); //  اتأكد اني جو حدود الصورة
+
+if (g_selected_tool == TOOL_ARROW)   // رسم مستطيل مع الصورة 
+        {
+           Draw_Rec();
+        }
+
 
         ImGui::SetCursorPos(ImVec2(8, ImGui::GetWindowHeight() - ImGui::GetTextLineHeightWithSpacing()));
         ImGui::Text("%dx%d  |  %s", g_tex.w, g_tex.h, g_status.c_str());
