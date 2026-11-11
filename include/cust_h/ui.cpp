@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <string>
+#include <cstring>
 #include <iostream>
 
 // ---------- Globals ----------
@@ -136,40 +137,68 @@ static void draw_menu_bar()
         open_image();
 
 }
-        
-static int g_selected_tool = 0;
+/**************Intlization of toolbar******************/
 
-static void draw_toolbar()
+
+static int g_selected_tool = -1;  //Which tool is selected by index.
+enum ToolId {
+    //  Determine which buttom is pressed.
+    TOOL_SELECT, TOOL_MOVE, TOOL_CROP, TOOL_BRUSH,
+    TOOL_ARROW,  TOOL_TEXT, TOOL_ERASER, TOOL_FILTERS
+};
+
+static bool tool_button(const char* label, int id) // Draw & give buttons of toolbar a color when you press on it (green)
+{
+    bool selected = (g_selected_tool == id);
+
+    if (selected)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.20f, 0.32f, 0.13f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.25f, 0.40f, 0.16f, 1.0f));
+    }
+    else
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.11f, 0.11f, 0.11f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.22f, 0.22f, 0.22f, 1.0f));
+    }
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.25f, 0.40f, 0.16f, 1.0f));
+
+    bool clicked = ImGui::Button(label, ImVec2(TOOLBAR_H + 20, TOOLBAR_H));
+
+    ImGui::PopStyleColor(3);
+
+    // خط أخضر أسفل الأداة المختارة
+    if (selected)
+    {
+        ImVec2 min = ImGui::GetItemRectMin();
+        ImVec2 max = ImGui::GetItemRectMax();
+        ImGui::GetWindowDrawList()->AddRectFilled(
+            ImVec2(min.x, max.y - 3.0f),
+            ImVec2(max.x, max.y),
+            IM_COL32(110, 210, 35, 255));
+    }
+
+    if (clicked) g_selected_tool = id;     // الأداة دي بقت هي المختارة
+    return clicked;
+}
+
+static void Draw_Test(); // test will be deleted 
+static bool Draw_Buttoms_of_Filters();// test will be deleted 
+static char Title_Left_window[20]=" ";// test will be deleted 
+
+static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 {
     ImGuiViewport* vp = ImGui::GetMainViewport();
 
     // الشريط تحت الـ Main Menu Bar
-    ImGui::SetNextWindowPos(
-        ImVec2(vp->WorkPos.x, vp->WorkPos.y)
-    );
+    ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x, vp->WorkPos.y));
+    ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x, TOOLBAR_H));
 
-    ImGui::SetNextWindowSize(
-        ImVec2(vp->WorkSize.x, TOOLBAR_H)
-    );
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 
-    ImGui::PushStyleVar(
-        ImGuiStyleVar_WindowPadding,
-        ImVec2(8.0f, 5.0f)
-    );
-
-    ImGui::PushStyleVar(
-        ImGuiStyleVar_WindowRounding, 0.0f
-    );
-
-    ImGui::PushStyleColor(
-        ImGuiCol_WindowBg,
-        ImVec4(0.11f, 0.11f, 0.11f, 1.0f)
-    );
-
-    ImGui::PushStyleColor(
-        ImGuiCol_Border,
-        ImVec4(0.20f, 0.20f, 0.20f, 1.0f)
-    );
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.11f, 0.11f, 0.11f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Border,   ImVec4(0.20f, 0.20f, 0.20f, 1.0f));
 
     ImGui::Begin(
         "##Toolbar",
@@ -180,98 +209,80 @@ static void draw_toolbar()
         ImGuiWindowFlags_NoScrollbar
     );
 
+    // ---------------- File / Undo / Redo ----------------
     if (ImGui::Button("File", ImVec2(TOOLBAR_H, TOOLBAR_H)))
     {
         open_image();
     }
-       ImGui::SameLine();
-    // أزرار Undo و Redo
-    if (ImGui::Button("Undo", ImVec2(TOOLBAR_H, TOOLBAR_H)))
-    {
-        // TODO: Undo
-    }
-
     ImGui::SameLine();
 
-    if (ImGui::Button("Redo", ImVec2(TOOLBAR_H, TOOLBAR_H)))
+
+    if (ImGui::Button("Undo",ImVec2(TOOLBAR_H,TOOLBAR_H)))
     {
-        // TODO: Redo
+         g_img->undo();
+        g_img->to_texture(g_tex);
     }
-
-    ImGui::SameLine();
-    ImGui::Dummy(ImVec2(8, 1));
     ImGui::SameLine();
 
-    // أدوات البرنامج
-    const char* tools[] = {
-        "Select",
-        "Move",
-        "Crop",
-        "Brush",
-        "Arrow",
-        "Text",
-        "Eraser"
-        ,"Filters"
-       
-    };
-
-    for (int i = 0; i < IM_ARRAYSIZE(tools); i++)
+    if (ImGui::Button("Redo",ImVec2(TOOLBAR_H,TOOLBAR_H)))
     {
-        bool selected = (g_selected_tool == i);
-
-        if (selected)
-        {
-            ImGui::PushStyleColor(
-                ImGuiCol_Button,
-                ImVec4(0.20f, 0.32f, 0.13f, 1.0f)
-            );
-
-            ImGui::PushStyleColor(
-                ImGuiCol_ButtonHovered,
-                ImVec4(0.25f, 0.40f, 0.16f, 1.0f)
-            );
-        }
-        else
-        {
-            ImGui::PushStyleColor(
-                ImGuiCol_Button,
-                ImVec4(0.11f, 0.11f, 0.11f, 1.0f)
-            );
-
-            ImGui::PushStyleColor(
-                ImGuiCol_ButtonHovered,
-                ImVec4(0.22f, 0.22f, 0.22f, 1.0f)
-            );
-        }
-
-        ImGui::PushStyleColor(
-            ImGuiCol_ButtonActive,
-            ImVec4(0.25f, 0.40f, 0.16f, 1.0f)
-        );
-
-        if (ImGui::Button(tools[i], ImVec2(TOOLBAR_H+20, TOOLBAR_H)))
-        {
-            g_selected_tool = i;
-        }
-
-        ImGui::PopStyleColor(3);
-
-        // خط أخضر أسفل الأداة المختارة
-        if (selected)
-        {
-            ImVec2 min = ImGui::GetItemRectMin();
-            ImVec2 max = ImGui::GetItemRectMax();
-
-            ImGui::GetWindowDrawList()->AddRectFilled(
-                ImVec2(min.x, max.y - 3.0f),
-                ImVec2(max.x, max.y),
-                IM_COL32(110, 210, 35, 255)
-            );
-        }
-
-        if (i < IM_ARRAYSIZE(tools) - 1)
-            ImGui::SameLine();
+        g_img->redo();
+        g_img->to_texture(g_tex);
     }
+    ImGui::SameLine();
+
+    ImGui::Dummy(ImVec2(10, 0));
+    ImGui::SameLine();
+
+    // ---------------- الأدوات (كل واحدة ورا التانية) ----------------
+    if (tool_button("Select", TOOL_SELECT))
+    {
+        // >>> حط فانكشن الـ Select هنا
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Move", TOOL_MOVE))
+    {
+        
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Crop", TOOL_CROP))
+    {
+        // >>> حط فانكشن الـ Crop هنا
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Brush", TOOL_BRUSH))
+    {
+        // >>> حط فانكشن الـ Brush هنا
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Arrow", TOOL_ARROW))
+    {
+        // >>> حط فانكشن الـ Arrow هنا
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Text", TOOL_TEXT))
+    {
+        // >>> حط فانكشن الـ Text هنا
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Eraser", TOOL_ERASER))
+    {
+
+    }
+    ImGui::SameLine();
+
+    if (tool_button("Filters", TOOL_FILTERS))
+    {
+          strcpy(Title_Left_window,"  Filter types") ;
+    
+    }
+    
 
     ImGui::End();
 
@@ -279,17 +290,21 @@ static void draw_toolbar()
     ImGui::PopStyleVar(2);
 }
 
+ 
 
 
 // ---------- Layers panel (شمال) ----------
+
+
 static void draw_layers_panel()
-{
+{        
+
     ImGuiViewport* vp = ImGui::GetMainViewport();
 
 ImGui::SetNextWindowPos(
     ImVec2(
         vp->WorkPos.x,
-        vp->WorkPos.y + TOOLBAR_H
+        vp->WorkPos.y + TOOLBAR_H+5
     )
 );
 
@@ -308,9 +323,13 @@ ImGui::SetNextWindowSize(
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D لما الماوس فوقه
     ImGui::PushStyleColor(ImGuiCol_HeaderActive,  ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D وقت الضغط
 
-    ImGui::Begin(" ", nullptr, kFixedFlags);
+    ImGui::Begin(Title_Left_window, nullptr, kFixedFlags);
 
     // ... باقي الكود زي ما هو (الـ Selectable بتاع الطبقات) ...
+
+          if(g_selected_tool==7)
+            Draw_Buttoms_of_Filters();
+            else strcpy(Title_Left_window," ");
 
     ImGui::End();
 
@@ -373,9 +392,94 @@ void draw_ui()
     static bool ready = false;
     if (!ready) { init_ui(); ready = true; }   // مرة واحدة بس
 
-    //draw_menu_bar();
+    // draw_menu_bar();
      draw_toolbar();
     draw_layers_panel();
     draw_image_window();
+
+
+
+
+
+//    Draw_Test();
    
+}
+
+/********Test*********/
+static void Draw_Test()
+{
+       ImGui::SetNextWindowPos(ImVec2(0,TOOLBAR_H+10));
+       ImGui::SetNextWindowSize(ImVec2(PANEL_W, 300));
+ ImGui::Begin(
+    "My First Window" ,
+    nullptr,
+    kFixedFlags
+
+);
+
+    ImGui::Text("Hello! This is my first window.");
+
+    if (ImGui::Button("Click Me"))
+    {
+        // هنا الكود اللي هيتنفذ لما تدوس على الزرار
+    }
+
+    ImGui::End();
+
+}    
+ int zoom = 0;
+static bool Draw_Buttoms_of_Filters()
+{               
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+
+    if(ImGui::Button("Grayscale",ImVec2(150,50)))
+     {            
+            g_img->Grayscale();
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));
+     if(ImGui::Button("Inversion",ImVec2(150,50)))
+     { 
+            g_img->Color_inversion();
+        g_img->to_texture(g_tex);
+
+     }
+    ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+    if(ImGui::Button("Sepia",ImVec2(150,50)))
+     {
+            g_img->sepia();
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+     if(ImGui::Button("threshold",ImVec2(150,50)))
+     {
+            g_img->threshold();
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+
+if(ImGui::SliderInt("Brightness",&zoom,-100,100))
+{
+      g_img->Return_To_Oreginal_img();
+   g_img->Brightness(zoom);
+   g_img->to_texture(g_tex);
+
+}
+  
+    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+    //  if(ImGui::Button("contrast",ImVec2(150,50)))  //What is This ? 
+    //  {
+    //         g_img->contrast();
+    //     g_img->to_texture(g_tex);
+
+    //  }
+          return true;
+
 }

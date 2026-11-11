@@ -48,7 +48,12 @@ void image::conv_to_1d()//over wrire over img
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
+            { 
                 current_state[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
+                //int index=k+(j*channels)+(i*width*channels);
+                //current_state[index]=pix[i][j][k];//fill
+                // img[index] = pix[i][j][k];  //! سبب مشكلة عدم تحديث بعد الفلتر
+            }
 }
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
@@ -60,10 +65,11 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
     bool test;
     test=check_image(img);
     if (test==1)return;
+     channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
     total=height*width*channels;
 
     current_state = new unsigned char [total];
-    for(long long i  ; i< total ; i++)
+    for(long long i=0  ; i< total ; i++)
     {current_state[i] = img[i]; }
 
     if (pix==NULL)construct_pix();
@@ -158,10 +164,19 @@ bool image::to_texture(Texture& out) const
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, current_state);
+    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, current_state);
 
 
     out.w = width;
     out.h = height;
     return true;
+}
+
+void image::Return_To_Oreginal_img()
+{
+    for(int i=0;i<total;i++)
+       current_state[i]=img[i];
+       conv_1d_3d();
+
 }

@@ -1,6 +1,7 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+// #include "selection.h"
 #include <vector>
 using namespace std;
 enum {R=0,G,B};
@@ -15,7 +16,7 @@ class image{
 
     protected:
         
-        void copy_URL(char[]);
+    //    void copy_URL(const char* url);
         int width=0;
         int height=0;
         int channels=0;
@@ -43,7 +44,6 @@ class image{
     void change_image();
 
     bool is_loaded() const { return pix != nullptr; }
-
 
     //infos
     int  get_width()  const { return width; }
@@ -94,13 +94,20 @@ class image{
     //filter
     void Grayscale();
     void Color_inversion();
-    void Blur();
+    void Mean_Blur();
+    void Gaussian_Blur();
     void Sharpen();
     void sepia();
     void threshold();
     void color_channel_isolation(unsigned char c);
     void saturation(float k);
-     
+     //mathmatics
+    unsigned char*** create_matrix();
+    void copy_matrix(unsigned char***src);
+    bool valid_indices(int i,int j);
+    unsigned char calibration(int val);
+    void convolution(unsigned char Size,signed char**kernel,int mult);
+    void multipication(float**matrix);
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
@@ -133,9 +140,12 @@ public :
     bool undo();     // undo change
     bool redo();     // redo removed change
     bool can_undo();   // for GUI
-    bool can_redo();   // for GUI
+    bool can_redo();   // GUI
 
     //_______________________________________________//
+
+    void Return_To_Oreginal_img();
+
 
 };
 
