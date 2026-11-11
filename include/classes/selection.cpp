@@ -8,7 +8,7 @@
 
 using namespace std;
 
-void selection::reset_selection()
+void image::reset_selection()
 {  
     for(int i = 0 ; i < height ; i++)
      {  
@@ -18,7 +18,7 @@ void selection::reset_selection()
     return;     
 }
 
-void selection::set_selection()
+void image::set_selection()
 {
     for(int i = 0 ; i < height ; i++)
      {  
@@ -28,7 +28,7 @@ void selection::set_selection()
     return;
 }
 
-bool selection::reverse_selction()
+bool image::reverse_selction()
 {
     for(int i = 0 ; i < height ; i++)
      {  
@@ -38,7 +38,7 @@ bool selection::reverse_selction()
     return 1;
 }
 
-void selection::narrow_magic_wand(int x, int y)
+void image::narrow_magic_wand(int x, int y)
 {
     if( !selection_is_on ) {return ;}
     reset_selection();
@@ -48,15 +48,15 @@ void selection::narrow_magic_wand(int x, int y)
     
 }
 
-void selection::broad_magic_wand(int x , int y)
+void image::broad_magic_wand(int x , int y)
 {
     if( !selection_is_on ) {return ;}
 
 }
 
-void selection::rec_selection(int x1 , int y1 , int x2 , int y2)
+void image::rec_selection(int x1 , int y1 , int x2 , int y2)
 { 
-    if( !selection_is_on ) {return ;}
+    // if( !selection_is_on ) {return ;}
     reset_selection();
 
    int y_max = y1 > y2 ? y1 : y2 ;
@@ -77,9 +77,9 @@ void selection::rec_selection(int x1 , int y1 , int x2 , int y2)
    }
 }
 
-void selection::circle_selection(int x0 , int y0 , int x1 , int y1)
+void image::circle_selection(int x0 , int y0 , int x1 , int y1)
     {
-        if( !selection_is_on ) {return ;}
+        // if( !selection_is_on ) {return ;}
         reset_selection();
         //x0 , y0  are the center
         //x1 , y1 random point on the circumference
@@ -92,7 +92,7 @@ void selection::circle_selection(int x0 , int y0 , int x1 , int y1)
 
         // shaping bounds of the square holds the circle and looping to get points acheive circle equation
 
-        for(i = y_min ; i < y_max ; i++)    // moving around rows is on y-axis
+        for(int i = y_min ; i < y_max ; i++)    // moving around rows is on y-axis
         {
             for(int j = x_min ; j < x_max ; j++ ) //moving around coloms is on x-axis
             {
@@ -103,14 +103,14 @@ void selection::circle_selection(int x0 , int y0 , int x1 , int y1)
         }
         return;
     }
-void selection::add_point(int x , int y)
+void image::add_point(int x , int y)
 {
     point p; p.x = x ; p.y = y; polygon.push_back(p); n++;  
 }
 
-void selection::clear_polygon() { polygon.clear(); n = 0;}
+void image::clear_polygon() { polygon.clear(); n = 0;}
 
-void  selection::polygon_selection(vector<point>& polygon)
+void  image::polygon_selection(vector<point>& polygon)
 {
     if( !selection_is_on ) {return ;}
     reset_selection();
@@ -118,7 +118,7 @@ void  selection::polygon_selection(vector<point>& polygon)
 
 }
 
-void selection::draw_line(int x1 , int y1 , int x2 , int y2)
+void image::draw_line(int x1 , int y1 , int x2 , int y2)
 {
     int dx = abs(x2-x1);      //  dx = ∆j
     int dy = abs(y2-y1);      //  dy = ∆i
@@ -150,12 +150,12 @@ void selection::draw_line(int x1 , int y1 , int x2 , int y2)
     return;
 }
 
-void selection::fill_area() 
+void image::fill_area() 
 {
 
     for(int i = 0 ; i < height ; i++)  // moving around each row
     {
-        int left = 0 ; right = width-1 ;  
+        int left = 0 , right = width-1 ;  
         bool l = 0 , r = 0;               
 
         while(right>=left)
