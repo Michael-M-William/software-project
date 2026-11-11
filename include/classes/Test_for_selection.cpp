@@ -54,15 +54,18 @@ public:
             reset_selection();
 
         int y_max = y1 > y2 ? y1 : y2 ;
+            y_max = min(height,y_max+1);
         int x_max = x1 > x2 ? x1 : x2 ;
+            x_max = min(width,x_max+1);
         int y_min = y1 < y2 ? y1 : y2 ;
+            y_min = max(0,y_min);
         int x_min = x1 < x2 ? x1 : x2 ;
-        for(int i = 0 ; i < height ; i++)
+            x_min = max(0,x_min);
+        for(int i = y_min ; i < y_max ; i++)
         {
-            for(int j= 0 ; j < width ; j++)
-            {
-                if( (i <= y_max && i >=y_min) && (j <= x_max && j>= x_min) )
-                    pixel_is_selected[i][j] = 1 ;
+            for(int j= x_min ; j < x_max ; j++)
+            {    
+                pixel_is_selected[i][j] = 1 ;
             }
         }
         
@@ -162,7 +165,7 @@ public:
             {
                 cout<<image[i][j]<<" ";
             }
-            cout<<"  |  ";
+            cout<<"  |   ";
             for(int j = 0 ; j < width ; j++)
             {
                 cout<<pixel_is_selected[i][j]<<" ";
@@ -174,13 +177,14 @@ public:
 
 };
 
-int main()
+/*int main()
 {
     selection ss(20,20);
-    ss.circle_selection( 0, 0 , 1 ,10);         // 10 10 1 10
+    ss.select_rectangular(-1,-1 , 22 , 22);
+   // ss.circle_selection( 0, 0 , 1 ,10);         // 10 10 1 10
     ss.display();
     cout<<endl;
    // ss.my_circle( 10 , 10 , 0 ,10);
    // ss.display();
     return 0;
-}
+}*/

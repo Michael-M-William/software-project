@@ -76,6 +76,25 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
     conv_1d_3d();
     //delete[]img;
 
+    //3bSabour
+    pixel_is_selected = new bool*[height];
+    for(int i = 0 ; i < height ; i++)
+     { pixel_is_selected[i] = new bool[width];}
+    
+    set_selection();
+
+    // for(int i=0;i<height;i++)
+    // {
+     
+    //     for(int j=0;j<width/2;j++)
+    // {
+
+    //         pixel_is_selected[i][j]=1;
+
+    // }
+
+
+    // }
 
 }
 
