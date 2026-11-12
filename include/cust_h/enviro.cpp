@@ -31,6 +31,14 @@ void general_config() {
 
     // gui config
     ImGui::CreateContext();
+
+    ImGuiIO& io = ImGui::GetIO();
+
+ImFontConfig cfg;
+cfg.Flags |= ImFontFlags_NoLoadError;      // لو الملف مش موجود ما يوقفش البرنامج
+ImFont* font = io.Fonts->AddFontFromFileTTF("fonts/Inter-Regular.ttf", 22.0f, &cfg);          // خط جنب البرنامج
+if (!font) font = io.Fonts->AddFontFromFileTTF("C:/Windows/Fonts/segoeui.ttf", 22.0f, &cfg);   // بديل موجود على أي ويندوز
+    
     ImGui::StyleColorsDark();
 }
 
