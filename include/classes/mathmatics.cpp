@@ -102,3 +102,109 @@ unsigned char*** image::create_matrix()
             }
        copy_matrix(New_pix);
      }
+
+bool image::equal_dimensions() // returns the old value of smaller dimension 
+{                                         // the boolean is one if the smaller dimension was row , zero if colon
+    // get smaller dim
+    // increase it till bigger
+
+    bool smaller_isRow = height < width ;
+
+    int bigger = max(height,width) , smaller = min(height,width);
+
+    unsigned char*** temp = new unsigned char**[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+        temp[i] = new unsigned char*[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+    {
+        for(int j = 0 ; j < bigger ; j++)
+        {
+            temp[i][j] = new unsigned char[3];
+        }
+    }
+    
+    for(int i = 0 ; i < bigger ; i++)
+    {
+        for(int j = 0 ; j < bigger ; j++)
+        {
+            for(int k = 0 ; k < 3 ; k++)
+            {
+                if(smaller_isRow)      // adding rows with white area to get equal dimensions
+                {
+                    if( i < smaller )
+                    {
+                        temp[i][j][k] = pix[i][j][k];
+                    }
+                    else
+                    {
+                        temp[i][j][k] = 255;
+                    }
+                }
+
+                else         // same but for colons
+                {
+                    if( j < smaller )
+                    {
+                        temp[i][j][k] = pix[i][j][k];
+                    }
+                    else
+                    {
+                        temp[i][j][k] = 255;
+                    }
+                }
+            }   
+        }
+    }
+    
+    for(int i=0;i<height;i++)
+        {
+            for(int j=0;j<width;j++)
+                {
+                    delete[] pix[i][j];
+                }
+            delete[] pix[i];
+        }
+    delete[] pix;
+
+    pix = temp;
+
+    return smaller_isRow;    // smaller dimension
+
+}
+
+void image::Transpose()
+{
+    for(int i = 0 ; i < height ; i++)
+    {
+        for(int j = 0 ; j < i ; j++)
+        {
+            unsigned char * temp  = pix[i][j];
+            pix[i][j] = pix[j][i];
+            pix[j][i] = temp;
+        }
+    }
+}
+
+void image::restore_dimensions()
+{
+       
+    bool smaller_was_row = equal_dimensions();       // 1 for row  , 0 for colon
+    int bigger = max(height,width);
+    int smaller = min(height , width) ;
+
+    unsigned char*** temp = new unsigned char**[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+        temp[i] = new unsigned char*[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+    {
+        for(int j = 0 ; j < bigger ; j++)
+        {
+            temp[i][j] = new unsigned char[3];
+        }
+    }
+
+}

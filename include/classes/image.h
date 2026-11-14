@@ -82,8 +82,10 @@ class image{
     void Crop();
     void Rotate();
     void Flip();
-    void H_Mirror();
-    void V_Mirror();
+    void H_Mirror_gui();
+    void V_Mirror_gui();
+    void v_mirror();
+    void h_mirror();
 
     //void draw();
     void Select();
@@ -101,6 +103,7 @@ class image{
     void threshold();
     void color_channel_isolation(unsigned char c);
     void saturation(float k);
+
      //mathmatics
     unsigned char*** create_matrix();
     void copy_matrix(unsigned char***src);
@@ -108,6 +111,10 @@ class image{
     unsigned char calibration(int val);
     void convolution(unsigned char Size,signed char**kernel,int mult);
     void multipication(float**matrix);
+    bool equal_dimensions();
+    void restore_dimensions();
+    void Transpose();
+
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
@@ -129,7 +136,7 @@ private :
     unsigned char *current_state ;    // the image currently displayed
     vector<unsigned char*> UndoFlow ;    //stores images forward sequence
     vector<unsigned char*> RedoFlow;   // stores  images backward sequence
-    const int max_states = 10 ;
+    const int max_states = 20 ;
 
     
 public :
@@ -183,6 +190,11 @@ public :
 
     void fill_area() ;
 
+
+    //Rotation
+
+    void rotate_90_clockwise();
+    void rotate_90_ccw();
 
 
 };
