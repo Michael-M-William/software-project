@@ -7,6 +7,7 @@ using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
+enum {CCW=0,CW=1};
 
 class selection;
 
@@ -17,6 +18,8 @@ class image{
     protected:
         
     //    void copy_URL(const char* url);
+        int original_height=0;
+        int original_width=0;
         int width=0;
         int height=0;
         int channels=0;
@@ -35,7 +38,9 @@ class image{
         ///////////////////////////////////////////////pixel handelling
         void construct_pix();
         void conv_1d_3d();
+        void conv_1d_3d(int h , int w);
         void conv_to_1d();
+        void conv_to_1d(int h , int w);
     public:
     //constructors
     
@@ -77,16 +82,6 @@ class image{
     void contrast(float k);
 
 
-    //Resizing & Reshaping 
-    void Resize();
-    void Crop();
-    void Rotate();
-    void Flip();
-    void H_Mirror_gui();
-    void V_Mirror_gui();
-    void v_mirror();
-    void h_mirror();
-
     //void draw();
     void Select();
     void Copy();
@@ -111,9 +106,10 @@ class image{
     unsigned char calibration(int val);
     void convolution(unsigned char Size,signed char**kernel,int mult);
     void multipication(float**matrix);
-    bool equal_dimensions();
+    bool unify_dimensions();
     void restore_dimensions();
     void Transpose();
+    int GCD(int a ,int b);
 
     //Extraction
     void Save_as_jpg();
@@ -131,46 +127,55 @@ class image{
 
 
   //3bSabour 
+
+    //History
+
 private :
 
+    struct image_state
+    {
+        unsigned char *screen_shot;
+        int hgt;
+        int wdth;
+    };
     unsigned char *current_state ;    // the image currently displayed
-    vector<unsigned char*> UndoFlow ;    //stores images forward sequence
-    vector<unsigned char*> RedoFlow;   // stores  images backward sequence
-    const int max_states = 20 ;
-
+    vector<image_state*> UndoFlow ;    //stores images forward sequence
+    vector<image_state*> RedoFlow;   // stores  images backward sequence
+    const int max_states = 25 ;
     
 public :
 
     unsigned char * get_current_state();
    //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation
-    void store_state(unsigned char * recent);    // use it before applying any edit implementation !!
+    void store_state(unsigned char * recent, int h , int w);    // use it before applying any edit implementation !!
     bool undo();     // undo change
     bool redo();     // redo removed change
     bool can_undo();   // for GUI
     bool can_redo();   // GUI
+
+    void remove_changes();
 
     //_______________________________________________//
 
     void Return_To_Oreginal_img();
 
 
-// !Selection classs 3abdelsabour  Testing
+    // Selection class
 
 
     private :
     
-    bool ** pixel_is_selected ;     //  shows selected pixels
+    bool ** pixel_is_selected ;     //  Mask to selected image Pixels
     struct point
     {
        int x;
        int y;
     }; 
     vector<point> polygon;
-    int n ;  // number of polygon points
 
 public :
 
-         bool selection_is_on; //! member no function for test 
+    bool selection_is_on; //! member not function for test 
 
     void add_point(int x , int y) ;   // collects polygon vertices
     void polygon_selection(vector<point>& polygon);
@@ -187,6 +192,7 @@ public :
     bool reverse_selction();   //reverses pixels boolean state
     
     void draw_line(int,int,int,int);
+    bool isLine();   // returns true a set of points foram a straight line
 
     void fill_area() ;
 
@@ -195,7 +201,13 @@ public :
 
     void rotate_90_clockwise();
     void rotate_90_ccw();
-
+    void H_Mirror_gui();
+    void V_Mirror_gui();
+    void v_mirror();
+    void h_mirror();
+    void Rotate(bool CW_or_CCW);   // 1 for CW , 0 for CCW
+    void Resize();
+    void Crop();  
 
 };
 
