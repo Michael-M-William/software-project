@@ -10,19 +10,22 @@ using namespace std;
 
 void image::reset_selection()
 {  
-    for(int i = 0 ; i < height ; i++)
+    int big = max(height,width);
+    for(int i = 0 ; i < big; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {pixel_is_selected[i][j] = 0 ;}
      }    
     return;     
 }
 
 void image::set_selection()
-{
-    for(int i = 0 ; i < height ; i++)
+{      
+    polygon.clear();
+    int big = max(height,width);
+    for(int i = 0 ; i < big ; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {pixel_is_selected[i][j] = 1 ;}
      }    
     return;
@@ -105,17 +108,30 @@ void image::circle_selection(int x0 , int y0 , int x1 , int y1)
     }
 void image::add_point(int x , int y)
 {
-    point p; p.x = x ; p.y = y; polygon.push_back(p); n++;  
+    point p; p.x = x ; p.y = y; polygon.push_back(p);   
 }
 
-void image::clear_polygon() { polygon.clear(); n = 0;}
 
-void  image::polygon_selection(vector<point>& polygon)
+void  image::polygon_selection()
 {
-    if( !selection_is_on ) {return ;}
+    // if( !selection_is_on ) {return ;}
     reset_selection();
-    if(n < 3) { cout<<"Less than 3 Points selected !\n"; return ;}
+    if( polygon.size() < 3 ) { cout<<"At least 3 non-straight Points needed !\n"; return ;}
+    if( !isLine() ) {return;}
 
+    for(int i = 0 ; i < polygon.size() ; i++)
+    {
+        point p1 = polygon[i];
+        point p2 = polygon[(i+1)%polygon.size()];
+        draw_line( p1.x  ,p1.y , p2.x , p2.y );
+       
+    }
+     fill_area();
+}
+
+bool image::isLine()
+{
+    return true;
 }
 
 void image::draw_line(int x1 , int y1 , int x2 , int y2)
@@ -161,26 +177,29 @@ void image::fill_area()
         while(right>=left)
         {
             // find first one followed by a zero from both sides
-
+            
             if(pixel_is_selected[i][left] && !pixel_is_selected[i][left+1] )  
             {
-                l = 1 ;
+                 l=1 ;
             }
 
             if(pixel_is_selected[i][right] && !pixel_is_selected[i][right-1] )
             {
-                r = 1 ;
+                r =1 ;
             }
-
+            
             // if both sides are true that means we are on the outer boundries
-            // of the polygon , so we start to fill it with ones
+            // of the polygongon , so we start to fill it with ones
 
-            if(r && l)           
+            while(r && l && right>=left )           
             {
-                while( right >= left)
-                {
-                    pixel_is_selected[i][left++]=1;
-                }
+                     pixel_is_selected[i][left++]=1;
+
+                     pixel_is_selected[i][right--]=1;
+                      if(pixel_is_selected[i][left] && !pixel_is_selected[i][left+1] )  
+                                 l=0 ;
+                      if(pixel_is_selected[i][right] && !pixel_is_selected[i][right-1] )
+                          r =0 ;
             }
 
             // if only one side is true make it stop and wait for the another to be true

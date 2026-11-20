@@ -5,7 +5,7 @@
     using namespace std;
     void image::Grayscale()
     {
-        store_state(current_state);
+        store_state(current_state,height,width);
         conv_1d_3d();
        for(int i=0;i<height;i++)
            {
@@ -28,7 +28,7 @@
     }
     void image::sepia()
      {
-         store_state(current_state);
+         store_state(current_state,height,width);
          conv_1d_3d();
        for(int i=0;i<height;i++)
            {
@@ -57,7 +57,7 @@
      }
     void image::threshold()
      {
-         store_state(current_state);
+         store_state(current_state,height,width);
          conv_1d_3d();
           for(int i=0;i<height;i++)
            {
@@ -81,33 +81,36 @@
      }
     void image::contrast(float k)
      {
-         store_state(current_state);
+         store_state(current_state,height,width);
          conv_1d_3d();
          if(k==1) return;   //No change;
          for(int i=0;i<height;i++)
              {
                  for(int j=0;j<width;j++)
                      {
-                       int r,g,b;
-                       r=(pix[i][j][0]-128)*k+128;
-                       g=(pix[i][j][1]-128)*k+128;
-                       b=(pix[i][j][2]-128)*k+128;
-                       if(r>255)r=255;
-                       if(r<0)r=0;
-                       if(g>255)g=255;
-                       if(g<0)g=0;
-                       if(b>255)b=255;
-                       if(b<0)b=0;
-                       pix[i][j][0]=static_cast<unsigned char>(r);
-                       pix[i][j][1]=static_cast<unsigned char>(g);
-                       pix[i][j][2]=static_cast<unsigned char>(b);
+                       if(pixel_is_selected[i][j])
+                       {
+                        int r,g,b;
+                        r=(pix[i][j][0]-128)*k+128;
+                        g=(pix[i][j][1]-128)*k+128;
+                        b=(pix[i][j][2]-128)*k+128;
+                        if(r>255)r=255;
+                        if(r<0)r=0;
+                        if(g>255)g=255;
+                        if(g<0)g=0;
+                        if(b>255)b=255;
+                        if(b<0)b=0;
+                        pix[i][j][0]=static_cast<unsigned char>(r);
+                        pix[i][j][1]=static_cast<unsigned char>(g);
+                        pix[i][j][2]=static_cast<unsigned char>(b);
+                        }
                      }
              }
           conv_to_1d();
      }
     void image::color_channel_isolation(unsigned char Color)
      {
-         store_state(current_state);
+         store_state(current_state,height,width);
          conv_1d_3d();
          for(int i=0;i<height;i++)
              {
@@ -124,12 +127,14 @@
      }
     void image::saturation(float k)
      {
-         store_state(current_state);
+         store_state(current_state,height,width);
          conv_1d_3d();
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
                    {
+                    if(pixel_is_selected[i][j])
+                    {
                        int r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -147,13 +152,14 @@
                        pix[i][j][0]=static_cast<unsigned char>(r);
                        pix[i][j][1]=static_cast<unsigned char>(g);
                        pix[i][j][2]=static_cast<unsigned char>(b);
+                    }
                    }
            }
           conv_to_1d();
      }
     void image::Color_inversion()
     {
-        store_state(current_state);
+        store_state(current_state,height,width);
         conv_1d_3d();
       for(int i=0;i<height;i++)
             {
@@ -169,7 +175,7 @@
     }
     void image::Mean_Blur()
     {
-      store_state(current_state);
+      store_state(current_state,height,width);
         conv_1d_3d();
          signed char**kernel=new signed char*[5];
          for(int i=0;i<5;i++)
@@ -186,7 +192,7 @@
     }
     void image::Gaussian_Blur()
     {
-      store_state(current_state);
+      store_state(current_state,height,width);
         conv_1d_3d();
          signed char**kernel=new signed char*[5];
          for(int i=0;i<5;i++)
@@ -215,7 +221,7 @@
     }
     void image::Sharpen()
     {
-        store_state(current_state);
+        store_state(current_state,height,width);
         conv_1d_3d();
         signed char**kernel=new signed char*[3];
          for(int i=0;i<3;i++)
@@ -245,7 +251,7 @@
         //   beta>0      Increase brightness
         //   beta<0      Decrease brightness
         //   beta=0      No change
-        store_state(current_state);
+        store_state(current_state,height,width);
         conv_1d_3d();
       for(int i=0;i<height;i++)
             {
