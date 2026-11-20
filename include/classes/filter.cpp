@@ -6,8 +6,6 @@
     using namespace std;
     void image::Grayscale()
     {
-        store_state(current_state);
-        conv_1d_3d();
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -25,12 +23,9 @@
                      }  
                    }
            }
-        conv_to_1d();
     }
     void image::sepia()
      {
-         store_state(current_state);
-         conv_1d_3d();
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -51,12 +46,9 @@
                      }
                    }
            }
-          conv_to_1d();
      }
     void image::threshold()
      {
-         store_state(current_state);
-         conv_1d_3d();
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -75,12 +67,9 @@
                      }
                    }
            }
-          conv_to_1d();
      }
     void image::contrast(float k)
      {
-         store_state(current_state);
-         conv_1d_3d();
          if(k==1) return;   //No change;
          for(int i=0;i<height;i++)
              {
@@ -95,12 +84,9 @@
                        pix[i][j][2]=calibration(b);
                      }
              }
-          conv_to_1d();
      }
     void image::color_channel_isolation(unsigned char Color)
      {
-         store_state(current_state);
-         conv_1d_3d();
          for(int i=0;i<height;i++)
              {
                  for(int j=0;j<width;j++)
@@ -112,12 +98,9 @@
                            }
                      }
              }
-          conv_to_1d();
      }
     void image::saturation(float k)
      {
-         store_state(current_state);
-         conv_1d_3d();
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -135,12 +118,9 @@
                        pix[i][j][2]=calibration(b);
                    }
            }
-          conv_to_1d();
      }
     void image::Color_inversion()
     {
-        store_state(current_state);
-        conv_1d_3d();
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
@@ -151,14 +131,10 @@
                             }
                     }
             }
-         conv_to_1d();
     }
     void image::Blur(int k)
 {
     if (k<=0) return;
-
-    store_state(current_state);
-    conv_1d_3d();
     vector<vector<long long>> integral(
         height + 1,
         vector<long long>(width + 1, 0)
@@ -198,13 +174,9 @@
             }
         }
     }
-
-    conv_to_1d();
 }
     void image::Sharpen()
     {
-        store_state(current_state);
-        conv_1d_3d();
         signed char**kernel=new signed char*[3];
          for(int i=0;i<3;i++)
              {
@@ -223,7 +195,6 @@
                     }
             }
          convolution(3,kernel,1);
-         conv_to_1d();
          for (int i=0; i<3;i++)
          delete[]kernel[i];
          delete[]kernel;
@@ -233,8 +204,6 @@
         //   beta>0      Increase brightness
         //   beta<0      Decrease brightness
         //   beta=0      No change
-        store_state(current_state);
-        conv_1d_3d();
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
@@ -248,7 +217,6 @@
                             }
                     }
             }
-         conv_to_1d();
     }
 void image::apply_filter(Filter filter)
 {
