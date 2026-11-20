@@ -102,6 +102,15 @@ bool is_loaded() const { return pix != nullptr; }
     void threshold();
     void color_channel_isolation(unsigned char c);
     void saturation(float k);
+    typedef void (image::*Filter)();
+    typedef void (image::*I_Filter)(int);
+    typedef void (image::*F_Filter)(float);
+    void apply_filter(Filter filter);
+    void apply_filter(I_Filter filter,int val);
+    void apply_filter(F_Filter filter,float val);
+    void apply_filter_without_saving(Filter filter);
+    void apply_filter_without_saving(I_Filter filter,int val);
+    void apply_filter_without_saving(F_Filter filter,float val);
      //mathmatics
     unsigned char*** create_matrix();
     void copy_matrix(unsigned char***src);
