@@ -178,7 +178,7 @@ public :
     bool selection_is_on; //! member not function for test 
 
     void add_point(int x , int y) ;   // collects polygon vertices
-    void polygon_selection(vector<point>& polygon);
+    void polygon_selection();
     void clear_polygon();
 
     void narrow_magic_wand(int x, int y);  // selects neighbour pixels of similar colors  

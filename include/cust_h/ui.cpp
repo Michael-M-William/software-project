@@ -1,5 +1,6 @@
 #include "ui.h"
 #include "imgui.h"
+#include "selection.h"
 #include "file_dialog.h"
 #include "texture.h"
 #include "image.h"
@@ -9,6 +10,8 @@
 #include <string>
 #include <cstring>
 #include <iostream>
+#include <cmath>
+#include <vector>
 
 // ---------- Globals ----------
 static image*      g_img = nullptr;               // الصورة المفتوحة حالياً (البكسلات + المسار)
@@ -107,18 +110,18 @@ static void draw_menu_bar()
 /**************Intlization of toolbar******************/
 
 
-static int g_selected_tool = -1;  //Which tool is selected by index.
+static int g_select_tool = -1;  //Which tool is select_the_shaped by index.
 enum ToolId {
     //  Determine which buttom is pressed.
-    TOOL_SELECT, TOOL_MOVE, TOOL_CROP, TOOL_BRUSH,
-    TOOL_ARROW,  TOOL_TEXT, TOOL_ERASER, TOOL_FILTERS,TOOL_RESIZE
+    TOOL_RESET, TOOL_CROP,
+    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS
 };
 
 static bool tool_button(const char* label, int id) // Draw & give buttons of toolbar a color when you press on it (green)
 {
-    bool selected = (g_selected_tool == id);
+    bool select_the_shaped = (g_select_tool == id);
 
-    if (selected)
+    if (select_the_shaped)
     {
         ImGui::PushStyleColor(ImGuiCol_Button,        ImVec4(0.20f, 0.32f, 0.13f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.25f, 0.40f, 0.16f, 1.0f));
@@ -135,7 +138,7 @@ static bool tool_button(const char* label, int id) // Draw & give buttons of too
     ImGui::PopStyleColor(3);
 
     // خط أخضر أسفل الأداة المختارة
-    if (selected)
+    if (select_the_shaped)
     {
         ImVec2 min = ImGui::GetItemRectMin();
         ImVec2 max = ImGui::GetItemRectMax();
@@ -145,7 +148,7 @@ static bool tool_button(const char* label, int id) // Draw & give buttons of too
             IM_COL32(110, 210, 35, 255));
     }
 
-    if (clicked) g_selected_tool = id;     // الأداة دي بقت هي المختارة
+    if (clicked) g_select_tool = id;     // الأداة دي بقت هي المختارة
     return clicked;
 }
 
@@ -202,15 +205,10 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     ImGui::SameLine();
 
     // ---------------- الأدوات (كل واحدة ورا التانية) ----------------
-    if (tool_button("Select", TOOL_SELECT))
+    if (tool_button("Reset", TOOL_RESET))
     {
-        // >>> حط فانكشن الـ Select هنا
-    }
-    ImGui::SameLine();
-
-    if (tool_button("Move", TOOL_MOVE))
-    {
-        
+        g_img->remove_changes();
+        g_img->to_texture(g_tex);
     }
     ImGui::SameLine();
 
@@ -220,28 +218,10 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     }
     ImGui::SameLine();
 
-    if (tool_button("Brush", TOOL_BRUSH))
-    {
-        // >>> حط فانكشن الـ Brush هنا
-    }
-    ImGui::SameLine();
-
-    if (tool_button("Arrow", TOOL_ARROW))
+    if (tool_button("Select_the_shap", TOOL_SELECT))
     {              
         // g_status = "ARROW IS WORKING!"; // الجملة دي هتظهر جوه البرنامج نفسه
-        std::cout<<"It is work"<<std::endl;
-    }
-    ImGui::SameLine();
-
-    if (tool_button("Text", TOOL_TEXT))
-    {
-        // >>> حط فانكشن الـ Text هنا
-    }
-    ImGui::SameLine();
-
-    if (tool_button("Eraser", TOOL_ERASER))
-    {
-
+        strcpy(Title_Left_window,"Select_the_shapion");
     }
     ImGui::SameLine();
 
@@ -267,15 +247,17 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 }
 
  
-
+      static bool Draw_Buttoms_of_select();
    static bool Draw_Buttoms_of_Resize();
 // ---------- Layers panel (شمال) ----------
 static ImVec2 origin; 
+
    static int Num_clecked=0; 
-   static int x1,x2,y1,y2;
+   static int sel_x1=0,sel_x2=0,sel_y1=0,sel_y2=0;
    static float  g_scale = 1.0f; // لحفظ نسبة تصغير/تكبير الصورة
    static bool   g_image_hovered = false; // للتأكد إن الدوسة جوه الصورة مش على الزراير
 
+   static int select_the_shap=-1;//For Selection
 static void draw_layers_panel()
 {        
 
@@ -305,53 +287,54 @@ ImGui::SetNextWindowSize(
 
     ImGui::Begin(Title_Left_window, nullptr, kFixedFlags);
 
-    // ... باقي الكود زي ما هو (الـ Selectable بتاع الطبقات) ...
+    // ... باقي الكود زي ما هو (الـ Select_the_shapable بتاع الطبقات) ...
 
-          if(g_selected_tool==7)
+          if(g_select_tool==TOOL_FILTERS)
             Draw_Buttoms_of_Filters();
 
-             else if(g_selected_tool==TOOL_RESIZE)
+             else if(g_select_tool==TOOL_RESIZE)
                        Draw_Buttoms_of_Resize();
-        else if(g_selected_tool==TOOL_ARROW)
-        {           
-               ImGui::Dummy(ImVec2(0, 15));
+                       else if(g_select_tool==TOOL_SELECT)Draw_Buttoms_of_select();
+        // else if(g_select_tool==TOOL_SELECT)
+        // {           
+        //        ImGui::Dummy(ImVec2(0, 15));
 
-             if(ImGui::Button("Cancel Selection",ImVec2(300,50)))
-             {       
-                  g_img->set_selection();
-                  g_img->to_texture(g_tex);
-                  Num_clecked=0;
-             }
+        //      if(ImGui::Button("Cancel Select_the_shapion",ImVec2(300,50)))
+        //      {       
+        //           g_img->set_select_the_shapion();
+        //           g_img->to_texture(g_tex);
+        //           Num_clecked=0;
+        //      }
 
-            else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&Num_clecked<3&& g_image_hovered)
-            {   Num_clecked++;
-            ImVec2 mousePos = ImGui::GetMousePos();
+        //     else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&Num_clecked<3&& g_image_hovered)
+        //     {   Num_clecked++;
+        //     ImVec2 mousePos = ImGui::GetMousePos();
 
-            if(Num_clecked==1)
-            {
-                    x1 = (int)((mousePos.x - origin.x) / g_scale);
-                    y1 = (int)((mousePos.y - origin.y) / g_scale);
-              std::cout<<"done pos 1"<<std::endl;
-            }
-             else if(Num_clecked==2)
-             {
-              x2 = (int)((mousePos.x - origin.x) / g_scale);
-                    y2 = (int)((mousePos.y - origin.y) / g_scale);
-              std::cout<<"done pos 2"<<std::endl;
+        //     if(Num_clecked==1)
+        //     {
+        //             sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
+        //             sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
+        //       std::cout<<"done pos 1"<<std::endl;
+        //     }
+        //      else if(Num_clecked==2)
+        //      {
+        //       sel_x2 = (int)((mousePos.x - origin.x) / g_scale);
+        //             sel_y2= (int)((mousePos.y - origin.y) / g_scale);
+        //       std::cout<<"done pos 2"<<std::endl;
 
-              g_img->rec_selection(x1,y1,x2,y2);
+        //       g_img->rec_select_the_shapion(sel_x1=0,sel_y1,sel_x2,sel_y2=0);
 
-             }
+        //      }
             
 
-             else Num_clecked=0;
+        //      else Num_clecked=0;
 
                 
                         
 
-            }
+        //     }
              
-        }
+        // }
             else strcpy(Title_Left_window," ");
 
     ImGui::End();
@@ -362,25 +345,89 @@ ImGui::SetNextWindowSize(
 // ---------- Image view (النص) ----------
  
 
- void Draw_Rec() // We will use in Draw_image_window for Selection_Rec
+ void Draw_Rec() // We will use it in Draw_image_window for Select_the_shapion_Rec
  {
  ImDrawList* dl = ImGui::GetWindowDrawList();
 
             if (Num_clecked == 1)
             {
-                ImVec2 p1(origin.x + x1 * g_scale, origin.y + y1 * g_scale);//  اداثيات النقطة الاولى الثابته
+                ImVec2 p1(origin.x + sel_x1 * g_scale, origin.y + sel_y1 * g_scale);//  اداثيات النقطة الاولى الثابته
                 ImVec2 p2 = ImGui::GetMousePos();
                 dl->AddRect(p1, p2, IM_COL32(0, 255, 0, 255), 0.0f, 0, 2.0f);
             }
        
             else if (Num_clecked == 2)
             {
-                ImVec2 p1(origin.x + x1 * g_scale, origin.y + y1 * g_scale);
-                ImVec2 p2(origin.x + x2 * g_scale, origin.y + y2 * g_scale);
+                ImVec2 p1(origin.x + sel_x1 * g_scale, origin.y + sel_y1 * g_scale);
+                ImVec2 p2(origin.x + sel_x2 * g_scale, origin.y + sel_y2* g_scale);
                 dl->AddRect(p1, p2, IM_COL32(0, 255, 0, 255), 0.0f, 0, 2.0f);
             }
 
  }
+
+void Draw_circle()
+{
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+
+    if (Num_clecked == 1)
+    {
+        ImVec2 center(origin.x + sel_x1 * g_scale, origin.y + sel_y1 * g_scale); // المركز الثابت
+        ImVec2 p2 = ImGui::GetMousePos(); // النقطة المتحركة مع الماوس
+
+        int radius = std::hypot(p2.x - center.x, p2.y - center.y);
+        dl->AddCircle(center, radius, IM_COL32(0, 255, 0, 255), 0, 2.0f);
+    }
+    else if (Num_clecked == 2)
+    {
+        ImVec2 center(origin.x + sel_x1 * g_scale, origin.y + sel_y1 * g_scale); // المركز الثابت
+        ImVec2 p2(origin.x + sel_x2 * g_scale, origin.y + sel_y2* g_scale);     // النقطة المثبتة
+
+        int radius = std::hypot(p2.x - center.x, p2.y - center.y);
+        dl->AddCircle(center, radius, IM_COL32(0, 255, 0, 255), 0, 2.0f);
+    }
+}
+
+
+
+//______________________________________________________
+  // We will use it for polygon
+      struct point
+    {
+       int x;
+       int y;
+       point(){x=0;y=0;}
+       point(int Val1,int Val2  ){x=Val1 ; y=Val2;}
+    };  
+    vector<point> poly;
+static void Draw_Polygon()
+{
+    if (poly.empty() || g_scale <= 0.0f) return;
+
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    ImU32 col = IM_COL32(0, 255, 0, 255);
+
+    // 1) رسم الأضلاع بين النقط اللي اتضافت بالفعل
+    for (size_t i = 0; i + 1 < poly.size(); i++)
+    {
+        ImVec2 p1(origin.x + poly[i].x * g_scale,     origin.y + poly[i].y * g_scale);
+        ImVec2 p2(origin.x + poly[i + 1].x * g_scale, origin.y + poly[i + 1].y * g_scale);
+        dl->AddLine(p1, p2, col, 2.0f);
+    }
+
+    // 2) خط لايف من آخر نقطة ضغطتها لحد مكان الماوس الحالي
+    ImVec2 last_pt(origin.x + poly.back().x * g_scale, origin.y + poly.back().y * g_scale);
+    ImVec2 mouse_pos = ImGui::GetMousePos();
+    dl->AddLine(last_pt, mouse_pos, col, 2.0f);
+
+    // 3) خط إرشادي من الماوس لأول نقطة لو بقوا 3 نقط أو أكتر
+    if (poly.size() >= 3)
+    {
+        ImVec2 first_pt(origin.x + poly.front().x * g_scale, origin.y + poly.front().y * g_scale);
+        dl->AddLine(mouse_pos, first_pt, IM_COL32(0, 255, 0, 120), 1.5f);
+    }
+}
+
+static bool applay_polygon=0;
 
 static void draw_image_window()
 {
@@ -425,9 +472,13 @@ ImGui::SetNextWindowSize(
        g_scale = scale;
        g_image_hovered = ImGui::IsItemHovered(); //  اتأكد اني جو حدود الصورة
 
-if (g_selected_tool == TOOL_ARROW)   // رسم مستطيل مع الصورة 
-        {
-           Draw_Rec();
+if (g_select_tool == TOOL_SELECT)   // رسم مستطيل مع الصورة 
+        {        
+            if(select_the_shap==1)Draw_Rec();
+            else if(select_the_shap==2) Draw_circle();
+            else if(select_the_shap==3);Draw_Polygon();
+
+            
         }
 
 
@@ -442,26 +493,10 @@ if (g_selected_tool == TOOL_ARROW)   // رسم مستطيل مع الصورة
 
     ImGui::End();
 }
-
-// ---------- Entry (بتتنادى كل فريم من enviro.cpp) ----------
-void draw_ui()
-{   
-    float size=50.0f;
-    static bool ready = false;
-    if (!ready) { init_ui(); ready = true; }   // مرة واحدة بس
-
-    // draw_menu_bar();
-     draw_toolbar();
-    draw_layers_panel();
-    draw_image_window();
+ 
 
 
-
-
-
-//    Draw_Test();
-   
-}
+//   SubBottons
 
 /********Test*********/
 static void Draw_Test()
@@ -485,7 +520,9 @@ static void Draw_Test()
     ImGui::End();
 
 }    
- int zoom = 0;
+ int Bright = 0;
+ int contrast = 0;
+ int Satration = 0;
 static bool Draw_Buttoms_of_Filters()
 {               
      ImGui::Dummy(ImVec2(0, 15));// Vertical space 
@@ -521,11 +558,29 @@ static bool Draw_Buttoms_of_Filters()
      }
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
+     if(ImGui::Button("Sharpen",ImVec2(150,50)))
+     {
+            g_img->Sharpen();
+        g_img->to_texture(g_tex);
 
-if(ImGui::SliderInt("Brightness",&zoom,-100,100))
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+
+if(ImGui::SliderInt("Brightness",&Bright,-255,255))
 {
       g_img->Return_To_Oreginal_img();
-   g_img->Brightness(zoom);
+   g_img->Brightness(Bright);
+   g_img->to_texture(g_tex);
+
+}
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+
+if(ImGui::SliderInt("contrast",&contrast,0,3))
+{
+      g_img->Return_To_Oreginal_img();
+   g_img->Brightness(Bright);
    g_img->to_texture(g_tex);
 
 }
@@ -562,9 +617,9 @@ static bool Draw_Buttoms_of_Resize()
 
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
-     if(ImGui::Button("Rotate 90 cw",ImVec2(150,50)))
+     if(ImGui::Button("Rotate 90 cw",ImVec2(200,50)))
      {
-            g_img->rotate_90_clockwise();
+            g_img->Rotate(1);
             // g_img->swapp();
 
         g_img->to_texture(g_tex);
@@ -573,22 +628,193 @@ static bool Draw_Buttoms_of_Resize()
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
 
- if(ImGui::Button("Rotate 90 ccw",ImVec2(150,50)))
+ if(ImGui::Button("Rotate 90 ccw",ImVec2(200,50)))
      {
-            g_img->rotate_90_ccw();
+          g_img->Rotate(0);
         g_img->to_texture(g_tex);
 
      }
-    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
-  
-    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
-    //  if(ImGui::Button("contrast",ImVec2(150,50)))  //What is This ? 
-    //  {
-    //         g_img->contrast();
-    //     g_img->to_texture(g_tex);
-
-    //  }
           return true;
 
 }
+  
+    
+// We will use it for selection of Rec & cir
+   bool Take_Two_pos()
+   {
+            if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&Num_clecked<3&& g_image_hovered)
+            {   Num_clecked++;
+            ImVec2 mousePos = ImGui::GetMousePos();
+
+            if(Num_clecked==1)
+            {
+                    sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
+                    sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos 1"<<std::endl;
+            }
+             else if(Num_clecked==2)
+             {
+              sel_x2 = (int)((mousePos.x - origin.x) / g_scale);
+                    sel_y2= (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos 2"<<std::endl; 
+              return true; 
+             }
+            }
+            return false;  
+
+   } 
+   
+static bool Draw_Buttoms_of_select()
+{               
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+
+    if(ImGui::Button("Rectangle",ImVec2(150,50))||select_the_shap==1)
+     {               
+         select_the_shap=1;
+          if(Take_Two_pos()) 
+         {
+            g_img->rec_selection(sel_x1,sel_y1,sel_x2,sel_y2);
+         }
+    }
+    
+    ImGui::Dummy(ImVec2(0, 15));
+
+     if(ImGui::Button("Circule",ImVec2(150,50))||select_the_shap==2)
+     {     
+         select_the_shap=2;
+                     
+         if(Take_Two_pos()) 
+         {
+            g_img->circle_selection(sel_x1,sel_y1,sel_x2,sel_y2);
+         }
+
+
+     }
+      ImGui::Dummy(ImVec2(0, 15));
+
+     if(ImGui::Button("Polygon",ImVec2(150,50))||select_the_shap==3)
+     {     
+         select_the_shap=3;
+          if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&& g_image_hovered)
+    {                Num_clecked++;
+                ImVec2 mousePos = ImGui::GetMousePos();
+            
+                    sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
+                    sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos "<<Num_clecked<<std::endl;
+              poly.push_back(point(sel_x1, sel_y1));
+             g_img->add_point(sel_x1,sel_y1);
+
+    }    
+    if(applay_polygon)
+    {
+ g_img->polygon_selection();
+ applay_polygon=false;
+    }
+     
+    
+}
+         
+        ImGui::SameLine();
+
+            if(ImGui::Button("Applay",ImVec2(70,50)))
+             {       
+                    applay_polygon=true;
+                    poly.clear();       // يوقف رسم الخطوط والخط اللايف مع الماوس فوراً
+                    Num_clecked = 0;    // يرجع العداد للصفر عشان تبدأ شكل جديد براحتك
+             }
+
+
+
+      ImGui::Dummy(ImVec2(0, 15));
+           
+     if(ImGui::Button("Cancel Selection",ImVec2(300,50)))
+             {       
+                  g_img->set_selection();
+                  g_img->to_texture(g_tex);
+                  Num_clecked=0;
+             }
+
+          return true;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ---------- Entry (بتتنادى كل فريم من enviro.cpp) ----------
+void draw_ui()
+{   
+    float size=50.0f;
+    static bool ready = false;
+    if (!ready) { init_ui(); ready = true; }   // مرة واحدة بس
+
+    // draw_menu_bar();
+     draw_toolbar();
+    draw_layers_panel();
+    draw_image_window();
+
+
+
+
+
+//    Draw_Test();
+   
+}
+
+
+static bool Draw_Sliders()
+{               
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+
+   if(ImGui::SliderInt("Brightness",&Bright,-255,255))
+{
+    //   g_img->Return_To_Oreginal_img();
+   g_img->Brightness(Bright);
+   g_img->to_texture(g_tex);
+
+}
+     ImGui::Dummy(ImVec2(0, 15));
+     if(ImGui::Button("H mirror",ImVec2(150,50)))
+     { 
+            g_img->H_Mirror_gui();
+        g_img->to_texture(g_tex);
+
+     }
+
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+     if(ImGui::Button("Rotate 90 cw",ImVec2(200,50)))
+     {
+            g_img->Rotate(1);
+            // g_img->swapp();
+
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+
+ if(ImGui::Button("Rotate 90 ccw",ImVec2(200,50)))
+     {
+          g_img->Rotate(0);
+        g_img->to_texture(g_tex);
+
+     }
+
+          return true;
+
+}
+  
+

@@ -20,7 +20,8 @@ void image::reset_selection()
 }
 
 void image::set_selection()
-{
+{      
+    polygon.clear();
     int big = max(height,width);
     for(int i = 0 ; i < big ; i++)
      {  
@@ -110,22 +111,22 @@ void image::add_point(int x , int y)
     point p; p.x = x ; p.y = y; polygon.push_back(p);   
 }
 
-void image::clear_polygon() { polygon.clear(); }
 
-void  image::polygon_selection(vector<point>& polygon)
+void  image::polygon_selection()
 {
-    if( !selection_is_on ) {return ;}
+    // if( !selection_is_on ) {return ;}
     reset_selection();
     if( polygon.size() < 3 ) { cout<<"At least 3 non-straight Points needed !\n"; return ;}
-    if( isLine() ) {return;}
+    if( !isLine() ) {return;}
 
     for(int i = 0 ; i < polygon.size() ; i++)
     {
         point p1 = polygon[i];
         point p2 = polygon[(i+1)%polygon.size()];
         draw_line( p1.x  ,p1.y , p2.x , p2.y );
-        fill_area();
+       
     }
+     fill_area();
 }
 
 bool image::isLine()
@@ -176,26 +177,29 @@ void image::fill_area()
         while(right>=left)
         {
             // find first one followed by a zero from both sides
-
+            
             if(pixel_is_selected[i][left] && !pixel_is_selected[i][left+1] )  
             {
-                l = 1 ;
+                 l=1 ;
             }
 
             if(pixel_is_selected[i][right] && !pixel_is_selected[i][right-1] )
             {
-                r = 1 ;
+                r =1 ;
             }
-
+            
             // if both sides are true that means we are on the outer boundries
-            // of the polygon , so we start to fill it with ones
+            // of the polygongon , so we start to fill it with ones
 
-            if(r && l)           
+            while(r && l && right>=left )           
             {
-                while( right >= left)
-                {
-                    pixel_is_selected[i][left++]=1;
-                }
+                     pixel_is_selected[i][left++]=1;
+
+                     pixel_is_selected[i][right--]=1;
+                      if(pixel_is_selected[i][left] && !pixel_is_selected[i][left+1] )  
+                                 l=0 ;
+                      if(pixel_is_selected[i][right] && !pixel_is_selected[i][right-1] )
+                          r =0 ;
             }
 
             // if only one side is true make it stop and wait for the another to be true

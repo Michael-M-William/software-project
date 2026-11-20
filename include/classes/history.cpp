@@ -103,7 +103,8 @@ unsigned char * image::get_current_state()
 }
 
 void image::remove_changes()
-{
+{     
+    set_selection();
     for(auto state : UndoFlow)
         delete[] state;
     UndoFlow.clear();
@@ -111,6 +112,8 @@ void image::remove_changes()
     for(auto state : RedoFlow)
         delete[] state;
     RedoFlow.clear();
+
+    delete[] current_state;
 
     height = original_height;
     width = original_width;
