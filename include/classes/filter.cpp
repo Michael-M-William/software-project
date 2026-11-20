@@ -250,3 +250,36 @@
             }
          conv_to_1d();
     }
+void image::apply_filter(Filter filter)
+{
+    store_state(current_state);
+    (this->*filter)();
+}
+void image::apply_filter(I_Filter filter,int val)
+{
+     store_state(current_state);
+     (this->*filter)(val);
+}
+void image::apply_filter(F_Filter filter,float val)
+{
+     store_state(current_state);
+     (this->*filter)(val);
+}
+void image::apply_filter_without_saving(Filter filter)
+{
+    conv_1d_3d();
+    (this->*filter)();
+    conv_to_1d();
+}
+void image::apply_filter_without_saving(I_Filter filter,int val)
+{
+     conv_1d_3d();
+     (this->*filter)(val);
+     conv_to_1d();
+}
+void image::apply_filter_without_saving(F_Filter filter,float val)
+{
+     conv_1d_3d();
+    (this->*filter)(val);
+    conv_to_1d();
+}
