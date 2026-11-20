@@ -96,8 +96,7 @@ bool is_loaded() const { return pix != nullptr; }
     //filter
     void Grayscale();
     void Color_inversion();
-    void Mean_Blur();
-    void Gaussian_Blur();
+    void Blur(int k);
     void Sharpen();
     void sepia();
     void threshold();
