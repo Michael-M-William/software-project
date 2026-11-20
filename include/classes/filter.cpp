@@ -1,4 +1,5 @@
 #include <iostream>
+#include <vector>
 #include "stb_image.h"
 #include "image.h"
 #include "history.h"
@@ -11,6 +12,8 @@
            {
                for(int j=0;j<width;j++)
                    {
+                     if(pixel_is_selected[i][j])
+                     {
                        unsigned char r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -19,11 +22,12 @@
                        pix[i][j][0]=gray;
                        pix[i][j][1]=gray;
                        pix[i][j][2]=gray;
+                     }  
                    }
            }
         conv_to_1d();
     }
-    void sepia()
+    void image::sepia()
      {
          store_state(current_state);
          conv_1d_3d();
@@ -31,6 +35,8 @@
            {
                for(int j=0;j<width;j++)
                    {
+                    if(pixel_is_selected[i][j])
+                     {
                        unsigned char r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -39,17 +45,15 @@
                        New_r=0.393*r+0.769*g+0.189*b;
                        New_g=0.349*r+0.686*g+0.168*b;
                        New_b=0.272*r+0.534*g+0.131*b;
-                       if(New_r>255)New_r=255;
-                       if(New_g>255)New_g=255;
-                       if(New_b>255)New_b=255;
-                       pix[i][j][0]=static_cast<unsigned char>(New_r);
-                       pix[i][j][1]=static_cast<unsigned char>(New_g);
-                       pix[i][j][2]=static_cast<unsigned char>(New_b);
+                       pix[i][j][0]=calibration(New_r);
+                       pix[i][j][1]=calibration(New_g);
+                       pix[i][j][2]=calibration(New_b);
+                     }
                    }
            }
           conv_to_1d();
      }
-    void threshold()
+    void image::threshold()
      {
          store_state(current_state);
          conv_1d_3d();
@@ -57,6 +61,8 @@
            {
                for(int j=0;j<width;j++)
                    {
+                    if(pixel_is_selected[i][j])
+                     {
                        unsigned char r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -66,11 +72,12 @@
                        pix[i][j][0]=t;
                        pix[i][j][1]=t;
                        pix[i][j][2]=t;
+                     }
                    }
            }
           conv_to_1d();
      }
-    void contrast(float k)
+    void image::contrast(float k)
      {
          store_state(current_state);
          conv_1d_3d();
@@ -83,20 +90,14 @@
                        r=(pix[i][j][0]-128)*k+128;
                        g=(pix[i][j][1]-128)*k+128;
                        b=(pix[i][j][2]-128)*k+128;
-                       if(r>255)r=255;
-                       if(r<0)r=0;
-                       if(g>255)g=255;
-                       if(g<0)g=0;
-                       if(b>255)b=255;
-                       if(b<0)b=0;
-                       pix[i][j][0]=static_cast<unsigned char>(r);
-                       pix[i][j][1]=static_cast<unsigned char>(g);
-                       pix[i][j][2]=static_cast<unsigned char>(b);
+                       pix[i][j][0]=calibration(r);
+                       pix[i][j][1]=calibration(g);
+                       pix[i][j][2]=calibration(b);
                      }
              }
           conv_to_1d();
      }
-    void color_channel_isolation(unsigned char Color)
+    void image::color_channel_isolation(unsigned char Color)
      {
          store_state(current_state);
          conv_1d_3d();
@@ -113,7 +114,7 @@
              }
           conv_to_1d();
      }
-    void saturation(float k)
+    void image::saturation(float k)
      {
          store_state(current_state);
          conv_1d_3d();
@@ -129,15 +130,9 @@
                        r=(r-gray)*k+gray;
                        g=(g-gray)*k+gray;
                        b=(b-gray)*k+gray;
-                       if(r>255)r=255;
-                       if(r<0)r=0;
-                       if(g>255)g=255;
-                       if(g<0)g=0;
-                       if(b>255)b=255;
-                       if(b<0)b=0;
-                       pix[i][j][0]=static_cast<unsigned char>(r);
-                       pix[i][j][1]=static_cast<unsigned char>(g);
-                       pix[i][j][2]=static_cast<unsigned char>(b);
+                       pix[i][j][0]=calibration(r);
+                       pix[i][j][1]=calibration(g);
+                       pix[i][j][2]=calibration(b);
                    }
            }
           conv_to_1d();
@@ -158,52 +153,54 @@
             }
          conv_to_1d();
     }
-    void image::Mean_Blur()
+    void image::Blur(int k)
+{
+    if (k<=0) return;
+
+    store_state(current_state);
+    conv_1d_3d();
+    vector<vector<long long>> integral(
+        height + 1,
+        vector<long long>(width + 1, 0)
+    );
+
+    int left = (k-1)/2;
+    int right = k/2;
+
+    for (int color = 0; color < 3; color++)
     {
-      store_state(current_state);
-        conv_1d_3d();
-         signed char**kernel=new signed char*[5];
-         for(int i=0;i<5;i++)
-             {
-                 kernel[i]=new signed char[5];
-                 for(int j=0;j<5;j++)
-                     kernel[i][j]=1;
-             }
-         convolution(5,kernel,25);
-         conv_to_1d();
-         for (int i=0; i<5;i++)
-         delete[]kernel[i];
-         delete[]kernel;
-    }
-    void image::Gaussian_Blur()
-    {
-      store_state(current_state);
-        conv_1d_3d();
-         signed char**kernel=new signed char*[5];
-         for(int i=0;i<5;i++)
-             {
-                 kernel[i]=new signed char[5];
-             }
-         signed char temp[5][5]={
-        {1,4,7,4,1},
-        {4,16,26,16,4},
-        {7,26,41,26,7},
-        {4,16,26,16,4},
-        {1,4,7,4,1}
-         };
-        for(int i=0;i<5;i++)
+        for (int i = 1; i <= height; i++)
+        {
+            for (int j = 1; j <= width; j++)
             {
-                for(int j=0;j<5;j++)
-                    {
-                        kernel[i][j]=temp[i][j];
-                    }
+                integral[i][j] =
+                    pix[i-1][j-1][color]
+                    + integral[i-1][j]
+                    + integral[i][j-1]
+                    - integral[i-1][j-1];
             }
-         convolution(5,kernel,273);
-         conv_to_1d();
-         for (int i=0; i<5;i++)
-         delete[]kernel[i];
-         delete[]kernel;
+        }
+        for (int i=0;i<height;i++)
+        {
+            for (int j = 0; j < width; j++)
+            {
+                int y1=max(0,i-left);
+                int y2=min(height-1,i+right);
+                int x1=max(0,j-left);
+                int x2=min(width-1,j+right);
+                long long sum =
+                    integral[y2+1][x2+1]
+                    - integral[y1][x2+1]
+                    - integral[y2+1][x1]
+                    + integral[y1][x1];
+                int area=(y2-y1+1)*(x2-x1+1);
+                pix[i][j][color] =static_cast<unsigned char>(sum/area);
+            }
+        }
     }
+
+    conv_to_1d();
+}
     void image::Sharpen()
     {
         store_state(current_state);
