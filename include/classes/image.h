@@ -1,36 +1,36 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+// #include "selection.h"
+#include <vector>
+using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
 enum {RGB=0,YUV,HSV};
+enum {CCW=0,CW=1};
+
+class selection;
+
 class image{
+    
+    friend class selection;
+
     protected:
-        int width;
-        int height ;
-        int channels;
-        char* URL;
-        //RGB** pix
-        //pix[x][y].r;   //strcut  
-        //pix[x][y][r];  //3d      
-        unsigned char*** pix;//3d arr of rgb
-        unsigned char* img;
-        unsigned char** flow; // stake of img for undo and redo
         
-        void copy_URL(char[]);
+    //    void copy_URL(const char* url);
+        int original_height=0;
+        int original_width=0;
         int width=0;
         int height=0;
         int channels=0;
         int total=0;// total=height*width*channels;
         unsigned char color_state=RGB;//pix color type(RGB/YUV/..)
-
+        
 
         char* URL=NULL;   
         unsigned char*** pix=NULL;//3d arr of rgb
         unsigned char* img=NULL;//!!!!!!!!!!!!! only RGB  + its content always desplayed
-        unsigned char** undo=NULL; // stake of img for undo
-        unsigned char** redo=NULL;//!adsbor
-
+        
 
         void copy_URL(const char*);
         void get_URL();
@@ -38,17 +38,23 @@ class image{
         ///////////////////////////////////////////////pixel handelling
         void construct_pix();
         void conv_1d_3d();
+        void conv_1d_3d(int h , int w);
         void conv_to_1d();
+        void conv_to_1d(int h , int w);
     public:
     //constructors
     
     image(const char*);
     image();
     void change_image();
-bool is_loaded() const { return pix != nullptr; }
+
+    bool is_loaded() const { return pix != nullptr; }
+
+    //infos
     int  get_width()  const { return width; }
     int  get_height() const { return height; }
     const char* path() const { return URL; }  
+    void info();
 
     //show on screen
     bool to_texture(Texture& out) const;
@@ -76,17 +82,6 @@ bool is_loaded() const { return pix != nullptr; }
     void contrast(float k);
 
 
-    //Resizing & Reshaping 
-    void Resize();
-    void Crop();
-    void Rotate();
-    void Flip();
-    void H_Mirror();
-    void V_Mirror();
-
-    //Editing Tools
-    void Undo();
-    void Redo();
     //void draw();
     void Select();
     void Copy();
@@ -118,6 +113,11 @@ bool is_loaded() const { return pix != nullptr; }
     unsigned char calibration(int val);
     void convolution(unsigned char Size,signed char**kernel,int mult);
     void multipication(float**matrix);
+    bool unify_dimensions();
+    void restore_dimensions();
+    void Transpose();
+    int GCD(int a ,int b);
+
     //Extraction
     void Save_as_jpg();
     void Save_as_JPEG();
@@ -126,7 +126,109 @@ bool is_loaded() const { return pix != nullptr; }
     void Save_as_RAW();
     void Save_as_WebP();
 
+    //test
+    void print1d();
+    void print3d();
 
 
+
+
+  //3bSabour 
+
+    //History
+
+private :
+
+    struct image_state
+    {
+        unsigned char *screen_shot;
+        int hgt;
+        int wdth;
+    };
+    unsigned char *current_state ;    // the image currently displayed
+    vector<image_state*> UndoFlow ;    //stores images forward sequence
+    vector<image_state*> RedoFlow;   // stores  images backward sequence
+    const int max_states = 25 ;
+    
+public :
+
+    unsigned char * get_current_state();
+   //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation
+    void store_state(unsigned char * recent, int h , int w);    // use it before applying any edit implementation !!
+    bool undo();     // undo change
+    bool redo();     // redo removed change
+    bool can_undo();   // for GUI
+    bool can_redo();   // GUI
+
+    void remove_changes();
+
+    //_______________________________________________//
+
+    void Return_To_Oreginal_img();
+
+
+    // Selection class
+
+
+    private :
+    
+    bool ** pixel_is_selected ;     //  Mask to selected image Pixels
+    struct point
+    {
+       int x;
+       int y;
+    }; 
+    vector<point> polygon;
+
+public :
+
+    bool selection_is_on; //! member not function for test 
+
+    void add_point(int x , int y) ;   // collects polygon vertices
+    void polygon_selection();
+    void clear_polygon();
+
+    void narrow_magic_wand(int x, int y);  // selects neighbour pixels of similar colors  
+    void broad_magic_wand(int x, int y);  // selects every similar pixel in color in the whole image
+
+    void rec_selection(int x1 , int y1 , int x2 , int y2); // rec needs two points 
+    void circle_selection(int x0 , int y0 , int x1 , int y1);  // first is center and second is point on circumference 
+
+    void reset_selection(); 
+    void set_selection(); 
+    bool reverse_selction();   //reverses pixels boolean state
+    
+    void draw_line(int,int,int,int);
+    bool isLine();   // returns true a set of points foram a straight line
+
+    void fill_area() ;
+
+
+    //Rotation
+
+    void rotate_90_clockwise();
+    void rotate_90_ccw();
+    void H_Mirror_gui();
+    void V_Mirror_gui();
+    void v_mirror();
+    void h_mirror();
+    void Rotate(bool CW_or_CCW);   // 1 for CW , 0 for CCW
+    void Resize();
+    void Crop();  
 
 };
+
+
+
+
+// Get points from user by mouse 
+// Returns a boolean of the area of interest due to the whole image
+// Changes from now on is for selected area only
+// Check the boolean state of each pixel to determine editing it or not
+
+// class selection 
+// {
+//     friend class image;
+
+    
+// };

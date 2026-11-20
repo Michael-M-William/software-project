@@ -105,6 +105,8 @@
            {
                for(int j=0;j<width;j++)
                    {
+                    if(pixel_is_selected[i][j])
+                    {
                        int r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];

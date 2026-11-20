@@ -102,3 +102,103 @@ unsigned char*** image::create_matrix()
             }
        copy_matrix(New_pix);
      }
+
+bool image::unify_dimensions() // returns the old value of smaller dimension 
+{                                         // the boolean is one if the smaller dimension was row , zero if colon
+    if( height == width ) {return false;}
+
+    bool smaller_isRow = height < width ;
+
+    int bigger = max(height,width) ;
+
+    unsigned char*** temp = pix;
+    pix = new unsigned char**[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+        pix[i] = new unsigned char*[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+    {
+        for(int j = 0 ; j < bigger ; j++)
+        {
+            pix[i][j] = new unsigned char[channels];
+        }
+    }
+    
+    for(int i = 0 ; i < bigger ; i++)
+    {
+        for(int j = 0 ; j < bigger ; j++)
+        {
+            for(int k = 0 ; k < channels ; k++)
+            {
+                pix[i][j][k] = ( i < height && j < width) ? temp[i][j][k] : 255 ;
+            }   
+        }
+    }
+    
+    for(int i=0;i<height;i++)
+        {
+            for(int j=0;j<width;j++)
+                {
+                    delete[] temp[i][j];
+                }
+            delete[] temp[i];
+        }
+    delete[] temp;
+
+   // pix = temp;
+   height = bigger;
+   width = bigger;
+
+    return smaller_isRow;    // smaller dimension
+
+}
+
+void image::Transpose()      // applied only at Squared Maticies              
+{                                                     
+    for(int i = 0 ; i < min(height,width) ; i++)                      
+    {
+        for(int j = 0 ; j < i ; j++)
+        {
+            unsigned char * temp  = pix[i][j];
+            pix[i][j] = pix[j][i];
+            pix[j][i] = temp;
+        }
+    }
+}
+
+void image::restore_dimensions()
+{
+       
+    bool smaller_was_row = unify_dimensions();       // 1 for row  , 0 for colon
+    int bigger = max(height,width);
+    int smaller = min(height , width) ;
+
+    unsigned char*** temp = new unsigned char**[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+        temp[i] = new unsigned char*[bigger];
+
+    for(int i = 0 ; i < bigger ; i++)
+    {
+        for(int j = 0 ; j < bigger ; j++)
+        {
+            temp[i][j] = new unsigned char[3];
+        }
+    }
+
+}
+
+int image::GCD(int a , int b)
+{
+    int big = max(a,b);
+    int small = min(a,b);
+    while(small)
+    {
+        int c = big%small;
+        big =small;
+        small = c;
+    }
+
+    return big;
+}

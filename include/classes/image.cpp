@@ -13,6 +13,7 @@ bool check_image(unsigned char* img)
 
 }
 /////////////////////////////////////////////////pixel handeling///////////////////////////////////
+
 //make pixel materix
 void image::construct_pix()
 {
@@ -26,16 +27,14 @@ void image::construct_pix()
     }
 }
 
-
 //fill pix
 void image::conv_1d_3d()
 {
-
     int i=0,j=0,k=0;
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
-                pix[i][j][k]=img[k+(j*channels)+(i*width*channels)];//fill
+                pix[i][j][k]=current_state[k+(j*channels)+(i*width*channels)];//fill
 }
 
 //refill img
@@ -43,12 +42,17 @@ void image::conv_to_1d()//over wrire over img
 {
     if(color_state!=RGB)convert_to_RGB();
     //img=new unsigned char [total];
-
+   // current_state = new unsigned char[height*width*channels];
     int i=0,j=0,k=0;
-    for(i=0;i<height;i++)
+    for(i=0;i<height;i++)    
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
-                img[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
+            { 
+                current_state[k+(j*channels)+(i*width*channels)]=pix[i][j][k];//fill
+                //int index=k+(j*channels)+(i*width*channels);
+                //current_state[index]=pix[i][j][k];//fill
+                // img[index] = pix[i][j][k];  //! سبب مشكلة عدم تحديث بعد الفلتر
+            }
 }
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
@@ -56,14 +60,31 @@ void image::conv_to_1d()//over wrire over img
 image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!=url)copy_URL(url);                          //solve the 2 problems
-    img = stbi_load(URL, &width, &height, &channels, 4);
+    img = stbi_load(URL, &original_width, &original_height, &channels, 4);
     bool test;
     test=check_image(img);
     if (test==1)return;
+     channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
+    
+    height = original_height;
+    width = original_width;
     total=height*width*channels;
+
+    current_state = new unsigned char [total];
+    for(long long i=0  ; i< total ; i++)
+    {current_state[i] = img[i]; }
+
     if (pix==NULL)construct_pix();
     conv_1d_3d();
     //delete[]img;
+
+    //3bSabour
+    int big = max(height,width);
+    pixel_is_selected = new bool*[big];
+    for(int i = 0 ; i < big ; i++)
+     { pixel_is_selected[i] = new bool[big];}
+    
+    set_selection();
 
 }
 
@@ -82,6 +103,8 @@ void image::change_image()
     t=change_URL();
     if (t==0){cout<<"error loading image"<<endl;return ;}
 
+    //clear_history();
+    
     image(URL);                                         //not most effichent :it will copy itself to itself//prob2
     return;
 }
@@ -126,6 +149,13 @@ void image::copy_URL(const char* url)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+void image::info()
+{
+    cout<<"height: "<<height<<"\twidth: "<<width<<"\tchannels:"<<channels<<"\ttotal:"<<total;
+    cout<<"\ncolor state: "<<color_state ;
+}
+
+
 bool image::to_texture(Texture& out) const
 {
     if (pix == nullptr) return false;       // مفيش صورة متحملة
@@ -137,10 +167,19 @@ bool image::to_texture(Texture& out) const
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, current_state);
+    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, current_state);
 
 
     out.w = width;
     out.h = height;
     return true;
+}
+
+void image::Return_To_Oreginal_img()
+{
+    for(int i=0;i<total;i++)
+       current_state[i]=img[i];
+       conv_1d_3d();
+
 }
