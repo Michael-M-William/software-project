@@ -111,7 +111,7 @@ static int g_selected_tool = -1;  //Which tool is selected by index.
 enum ToolId {
     //  Determine which buttom is pressed.
     TOOL_SELECT, TOOL_MOVE, TOOL_CROP, TOOL_BRUSH,
-    TOOL_ARROW,  TOOL_TEXT, TOOL_ERASER, TOOL_FILTERS
+    TOOL_ARROW,  TOOL_TEXT, TOOL_ERASER, TOOL_FILTERS,TOOL_RESIZE
 };
 
 static bool tool_button(const char* label, int id) // Draw & give buttons of toolbar a color when you press on it (green)
@@ -250,6 +250,14 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
           strcpy(Title_Left_window,"  Filter types") ;
     
     }
+     ImGui::SameLine();
+
+     if (tool_button("Resize", TOOL_RESIZE))
+    {     
+        strcpy(Title_Left_window,"Resizing");
+                   
+    }
+    ImGui::SameLine();
     
 
     ImGui::End();
@@ -260,7 +268,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 
  
 
-
+   static bool Draw_Buttoms_of_Resize();
 // ---------- Layers panel (شمال) ----------
 static ImVec2 origin; 
    static int Num_clecked=0; 
@@ -301,6 +309,9 @@ ImGui::SetNextWindowSize(
 
           if(g_selected_tool==7)
             Draw_Buttoms_of_Filters();
+
+             else if(g_selected_tool==TOOL_RESIZE)
+                       Draw_Buttoms_of_Resize();
         else if(g_selected_tool==TOOL_ARROW)
         {           
                ImGui::Dummy(ImVec2(0, 15));
@@ -331,6 +342,8 @@ ImGui::SetNextWindowSize(
               g_img->rec_selection(x1,y1,x2,y2);
 
              }
+            
+
              else Num_clecked=0;
 
                 
@@ -516,6 +529,57 @@ if(ImGui::SliderInt("Brightness",&zoom,-100,100))
    g_img->to_texture(g_tex);
 
 }
+  
+    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+    //  if(ImGui::Button("contrast",ImVec2(150,50)))  //What is This ? 
+    //  {
+    //         g_img->contrast();
+    //     g_img->to_texture(g_tex);
+
+    //  }
+          return true;
+
+}
+
+static bool Draw_Buttoms_of_Resize()
+{               
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+
+    if(ImGui::Button("V mirror",ImVec2(150,50)))
+     {            
+            g_img->V_Mirror_gui();
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));
+     if(ImGui::Button("H mirror",ImVec2(150,50)))
+     { 
+            g_img->H_Mirror_gui();
+        g_img->to_texture(g_tex);
+
+     }
+
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+     if(ImGui::Button("Rotate 90 cw",ImVec2(150,50)))
+     {
+            g_img->rotate_90_clockwise();
+            // g_img->swapp();
+
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+
+ if(ImGui::Button("Rotate 90 ccw",ImVec2(150,50)))
+     {
+            g_img->rotate_90_ccw();
+        g_img->to_texture(g_tex);
+
+     }
+    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
   
     //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
