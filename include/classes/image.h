@@ -214,7 +214,7 @@ public :
     void h_mirror();
     void Rotate(bool CW_or_CCW);   // 1 for CW , 0 for CCW
     void Resize();
-    void Crop();  
+    void Crop(int x0 , int y0 , int x1 , int y1);  
 
 };
 

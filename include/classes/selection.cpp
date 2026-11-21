@@ -33,9 +33,10 @@ void image::set_selection()
 
 bool image::reverse_selction()
 {
-    for(int i = 0 ; i < height ; i++)
+    int big = max(height,width);
+    for(int i = 0 ; i < big ; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;}
      }    
     return 1;
