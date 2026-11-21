@@ -151,7 +151,7 @@ static bool tool_button(const char* label, int id) // Draw & give buttons of too
     if (clicked) g_select_tool = id;     // الأداة دي بقت هي المختارة
     return clicked;
 }
-
+ static int select_the_shap=-1;//For Selection
 static void Draw_Test(); // test will be deleted 
 static bool Draw_Buttoms_of_Filters();// test will be deleted 
 static char Title_Left_window[20]=" ";// test will be deleted 
@@ -214,7 +214,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 
     if (tool_button("Crop", TOOL_CROP))
     {
-        // >>> حط فانكشن الـ Crop هنا
+         select_the_shap=1;
     }
     ImGui::SameLine();
 
@@ -249,6 +249,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
  
       static bool Draw_Buttoms_of_select();
    static bool Draw_Buttoms_of_Resize();
+   static bool Draw_Buttons_Crop();
 // ---------- Layers panel (شمال) ----------
 static ImVec2 origin; 
 
@@ -257,7 +258,7 @@ static ImVec2 origin;
    static float  g_scale = 1.0f; // لحفظ نسبة تصغير/تكبير الصورة
    static bool   g_image_hovered = false; // للتأكد إن الدوسة جوه الصورة مش على الزراير
 
-   static int select_the_shap=-1;//For Selection
+  
 static void draw_layers_panel()
 {        
 
@@ -289,12 +290,14 @@ ImGui::SetNextWindowSize(
 
     // ... باقي الكود زي ما هو (الـ Select_the_shapable بتاع الطبقات) ...
 
-          if(g_select_tool==TOOL_FILTERS)
-            Draw_Buttoms_of_Filters();
+          if(g_select_tool==TOOL_FILTERS)     Draw_Buttoms_of_Filters();
 
-             else if(g_select_tool==TOOL_RESIZE)
-                       Draw_Buttoms_of_Resize();
-                       else if(g_select_tool==TOOL_SELECT)Draw_Buttoms_of_select();
+          else if(g_select_tool==TOOL_RESIZE) Draw_Buttoms_of_Resize();
+
+          else if(g_select_tool==TOOL_SELECT) Draw_Buttoms_of_select();
+
+          else if(g_select_tool==TOOL_CROP) Draw_Buttons_Crop();
+
         // else if(g_select_tool==TOOL_SELECT)
         // {           
         //        ImGui::Dummy(ImVec2(0, 15));
@@ -472,7 +475,7 @@ ImGui::SetNextWindowSize(
        g_scale = scale;
        g_image_hovered = ImGui::IsItemHovered(); //  اتأكد اني جو حدود الصورة
 
-if (g_select_tool == TOOL_SELECT)   // رسم مستطيل مع الصورة 
+if (g_select_tool == TOOL_SELECT||g_select_tool==TOOL_CROP)   // رسم مستطيل مع الصورة 
         {        
             if(select_the_shap==1)Draw_Rec();
             else if(select_the_shap==2) Draw_circle();
@@ -813,6 +816,25 @@ static bool Draw_Sliders()
 
      }
 
+          return true;
+
+}
+  
+static bool Draw_Buttons_Crop()
+{               
+  
+     ImGui::Dummy(ImVec2(0, 15));
+     if(ImGui::Button("Crop_Rect",ImVec2(150,50))||select_the_shap==1)
+     {  select_the_shap=1;
+        if(Take_Two_pos())
+        {
+            g_img->rec_selection(sel_x1,sel_y1,sel_x2,sel_y2);
+            g_img->to_texture(g_tex);
+        }
+
+     }
+
+  
           return true;
 
 }
