@@ -71,6 +71,7 @@ void image::Rotate(bool direction)
 {
     store_state(current_state,height,width);
     conv_1d_3d();
+    set_selection();
   //  set_selection();            // no meaning for old selection after rotation
 
     int new_height = width;
@@ -120,4 +121,66 @@ void image::Rotate(bool direction)
     width = new_width;
 
     conv_to_1d();
+}
+
+void image::Crop(int x1 , int y1 , int x2 , int y2)
+{ 
+    // if( !selection_is_on ) {return ;}
+    store_state(current_state,height,width);
+    set_selection();
+    conv_1d_3d();
+
+   int y_max = y1 > y2 ? y1 : y2 ;
+       y_max = min(height,y_max+1);
+   int x_max = x1 > x2 ? x1 : x2 ;
+       x_max = min(width,x_max+1);  
+   int y_min = y1 < y2 ? y1 : y2 ;
+       y_min = max(0,y_min);
+   int x_min = x1 < x2 ? x1 : x2 ;
+       x_min = max(0,x_min); 
+    
+    int dy = abs(y_max - y_min ) +1;
+    int dx = abs(x_max - x_min ) +1;
+
+    unsigned char*** temp = pix;
+
+    pix = new unsigned char** [dy];
+
+    for(int i = 0 ; i < dy ; i++ )
+        pix[i] = new unsigned char*[dx];
+    
+    for(int i = 0 ; i < dy ; i++)
+    {
+     for(int j= 0 ; j < dx ; j++)
+     {
+        pix[i][j] = new unsigned char[channels];
+     }
+    }
+
+   for(int i = 0 ; i < dy ; i++)
+   {
+    for(int j= 0 ; j < dx ; j++)
+    {
+        for(int k =0 ; k < channels ; k++)
+        {
+            pix[i][j][k] = temp[i+y_min][j+x_min][k];
+        }
+    }
+   }
+
+   for(int i = 0 ; i< height; i++)
+    {
+        for(int j = 0 ; j< width; j++)
+        {
+           delete[] temp[i][j];
+        }
+        delete[] temp[i];
+    }
+    delete[] temp;
+
+    height = dy;     
+    width = dx;
+
+    conv_to_1d();
+
 }
