@@ -43,6 +43,8 @@ void image::conv_to_1d()//over wrire over img
     if(color_state!=RGB)convert_to_RGB();
     //img=new unsigned char [total];
    // current_state = new unsigned char[height*width*channels];
+   delete[] current_state;
+   current_state = new unsigned char[height*width*channels];
     int i=0,j=0,k=0;
     for(i=0;i<height;i++)    
         for(j=0;j<width;j++)
