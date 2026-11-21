@@ -49,18 +49,14 @@
      }
     void image::threshold()
      {
+          Grayscale();
           for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
                    {
                     if(pixel_is_selected[i][j])
                      {
-                       unsigned char r,g,b;
-                       r=pix[i][j][0];
-                       g=pix[i][j][1];
-                       b=pix[i][j][2];
-                       unsigned char gray=static_cast<unsigned char>(0.2126*r+0.7152*g+0.0722*b);
-                       unsigned char t=(gray>=128)?255:0;
+                       unsigned char t=(pix[i][j][0]>=128)?255:0;
                        pix[i][j][0]=t;
                        pix[i][j][1]=t;
                        pix[i][j][2]=t;
@@ -75,6 +71,8 @@
              {
                  for(int j=0;j<width;j++)
                      {
+                        if(pixel_is_selected[i][j])
+                        {
                        int r,g,b;
                        r=(pix[i][j][0]-128)*k+128;
                        g=(pix[i][j][1]-128)*k+128;
@@ -82,6 +80,7 @@
                        pix[i][j][0]=calibration(r);
                        pix[i][j][1]=calibration(g);
                        pix[i][j][2]=calibration(b);
+                        }
                      }
              }
      }
@@ -90,12 +89,14 @@
          for(int i=0;i<height;i++)
              {
                  for(int j=0;j<width;j++)
-                     {
+                     { if(pixel_is_selected[i][j])
+                        {
                        for(int c=0;c<3;c++)
                            {
                                if(Color!=c)
                                    pix[i][j][c]=0;
                            }
+                        }
                      }
              }
      }
@@ -106,7 +107,7 @@
                for(int j=0;j<width;j++)
                    {
                     if(pixel_is_selected[i][j])
-                    {
+                      {
                        int r,g,b;
                        r=pix[i][j][0];
                        g=pix[i][j][1];
@@ -118,19 +119,23 @@
                        pix[i][j][0]=calibration(r);
                        pix[i][j][1]=calibration(g);
                        pix[i][j][2]=calibration(b);
+                     }
                    }
-           }
-     }
+          }
+    }
     void image::Color_inversion()
     {
       for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
                     {
+                        if(pixel_is_selected[i][j])
+                        {
                         for(int color=0;color<3;color++)
                             {
                                 pix[i][j][color]=255-pix[i][j][color]; 
                             }
+                        }
                     }
             }
     }
@@ -162,6 +167,8 @@
         {
             for (int j = 0; j < width; j++)
             {
+                if(pixel_is_selected[i][j])
+                {
                 int y1=max(0,i-left);
                 int y2=min(height-1,i+right);
                 int x1=max(0,j-left);
@@ -173,33 +180,41 @@
                     + integral[y1][x1];
                 int area=(y2-y1+1)*(x2-x1+1);
                 pix[i][j][color] =static_cast<unsigned char>(sum/area);
+                }
             }
         }
     }
 }
-    void image::Sharpen()
-    {
-        signed char**kernel=new signed char*[3];
-         for(int i=0;i<3;i++)
-             {
-                 kernel[i]=new signed char[3];
-             }
-         signed char temp[3][3]={
+    void image::Sharpen(float k)
+    { 
+        if(k==0)return;
+         float temp[3][3]={
         {0,-1,0},
         {-1,5,-1},
         {0,-1,0}
          };
+         float**I=new float*[3];
+         for(int i=0;i<3;i++)
+             {
+                 I[i]=new float[3];
+                 for(int j=0;j<3;j++)
+                 {
+                    if(i==1&&j==1)I[i][j]=1;
+                    else I[i][j]=0;
+                 }
+             }
         for(int i=0;i<3;i++)
             {
                 for(int j=0;j<3;j++)
                     {
-                        kernel[i][j]=temp[i][j];
+                        I[i][j]=I[i][j]+k*(temp[i][j]-I[i][j]);
                     }
             }
-         convolution(3,kernel,1);
+
+         convolution(3,I,1);
          for (int i=0; i<3;i++)
-         delete[]kernel[i];
-         delete[]kernel;
+         delete[]I[i];
+         delete[]I;
     }
     void image::Brightness(int beta)
     {
@@ -210,30 +225,37 @@
             {
                 for(int j=0;j<width;j++)
                     {
+                        if(pixel_is_selected[i][j])
+                        {
                         for(int color=0;color<3;color++)
                             {
                                 int NewValue=pix[i][j][color]+beta;
-                                if(NewValue<0)NewValue=0;
-                                if(NewValue>255)NewValue=255;
-                                pix[i][j][color]=static_cast<unsigned char>(NewValue);
+                                pix[i][j][color]=calibration(NewValue);
                             }
+                        }
                     }
             }
     }
 void image::apply_filter(Filter filter)
 {
-    store_state(current_state);
-    (this->*filter)();
+    store_state(current_state,height,width);
+     conv_1d_3d();
+     (this->*filter)();
+     conv_to_1d();
 }
 void image::apply_filter(I_Filter filter,int val)
 {
-     store_state(current_state);
+    store_state(current_state,height,width);
+      conv_1d_3d();
      (this->*filter)(val);
+     conv_to_1d();
 }
 void image::apply_filter(F_Filter filter,float val)
 {
-     store_state(current_state);
+     store_state(current_state,height,width);
+     conv_1d_3d();
      (this->*filter)(val);
+     conv_to_1d();
 }
 void image::apply_filter_without_saving(Filter filter)
 {
