@@ -532,14 +532,14 @@ static bool Draw_Buttoms_of_Filters()
 
     if(ImGui::Button("Grayscale",ImVec2(150,50)))
      {            
-            g_img->Grayscale();
+        g_img->apply_filter_without_saving(&image::Grayscale);
         g_img->to_texture(g_tex);
 
      }
      ImGui::Dummy(ImVec2(0, 15));
      if(ImGui::Button("Inversion",ImVec2(150,50)))
      { 
-            g_img->Color_inversion();
+          g_img->apply_filter(&image::Color_inversion);
         g_img->to_texture(g_tex);
 
      }
@@ -572,8 +572,8 @@ static bool Draw_Buttoms_of_Filters()
 
 if(ImGui::SliderInt("Brightness",&Bright,-255,255))
 {
-      g_img->Return_To_Oreginal_img();
-   g_img->Brightness(Bright);
+    //    g_img->Return_To_Oreginal_img();
+     g_img->apply_filter_without_saving(&image::Brightness,Bright);
    g_img->to_texture(g_tex);
 
 }
@@ -828,7 +828,7 @@ static bool Draw_Buttons_Crop()
      {  select_the_shap=1;
         if(Take_Two_pos())
         {
-            g_img->rec_selection(sel_x1,sel_y1,sel_x2,sel_y2);
+            g_img->Crop(sel_x1,sel_y1,sel_x2,sel_y2);
             g_img->to_texture(g_tex);
         }
 
