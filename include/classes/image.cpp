@@ -30,7 +30,6 @@ void image::construct_pix()
 //fill pix
 void image::conv_1d_3d()
 {
-
     int i=0,j=0,k=0;
     for(i=0;i<height;i++)
         for(j=0;j<width;j++)
@@ -43,9 +42,11 @@ void image::conv_to_1d()//over wrire over img
 {
     if(color_state!=RGB)convert_to_RGB();
     //img=new unsigned char [total];
-
+   // current_state = new unsigned char[height*width*channels];
+   delete[] current_state;
+   current_state = new unsigned char[height*width*channels];
     int i=0,j=0,k=0;
-    for(i=0;i<height;i++)
+    for(i=0;i<height;i++)    
         for(j=0;j<width;j++)
             for(k=0;k<channels;k++)
             { 
@@ -61,11 +62,14 @@ void image::conv_to_1d()//over wrire over img
 image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!=url)copy_URL(url);                          //solve the 2 problems
-    img = stbi_load(URL, &width, &height, &channels, 4);
+    img = stbi_load(URL, &original_width, &original_height, &channels, 4);
     bool test;
     test=check_image(img);
     if (test==1)return;
      channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
+    
+    height = original_height;
+    width = original_width;
     total=height*width*channels;
 
     current_state = new unsigned char [total];
@@ -77,24 +81,12 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
     //delete[]img;
 
     //3bSabour
-    pixel_is_selected = new bool*[height];
-    for(int i = 0 ; i < height ; i++)
-     { pixel_is_selected[i] = new bool[width];}
+    int big = max(height,width);
+    pixel_is_selected = new bool*[big];
+    for(int i = 0 ; i < big ; i++)
+     { pixel_is_selected[i] = new bool[big];}
     
     set_selection();
-
-    // for(int i=0;i<height;i++)
-    // {
-     
-    //     for(int j=0;j<width/2;j++)
-    // {
-
-    //         pixel_is_selected[i][j]=1;
-
-    // }
-
-
-    // }
 
 }
 
@@ -188,8 +180,10 @@ bool image::to_texture(Texture& out) const
 
 void image::Return_To_Oreginal_img()
 {
+         
     for(int i=0;i<total;i++)
        current_state[i]=img[i];
        conv_1d_3d();
+
 
 }

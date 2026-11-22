@@ -45,14 +45,16 @@ unsigned char*** image::create_matrix()
           if(val>255)return 255;
           return static_cast<unsigned char>(val);
      }
-    void image::convolution(unsigned char Size,signed char**kernel,int mult)
+    void image::convolution(unsigned char Size,float**kernel,int mult)
      {
        unsigned char***New_pix=create_matrix();
        for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
                     {
-                        int R_sum=0,G_sum=0,B_sum=0;
+                        if(pixel_is_selected[i][j])
+                        {
+                        float R_sum=0,G_sum=0,B_sum=0;
                         for(int row=0;row<Size;row++)
                             {
                                 for(int col=0;col<Size;col++)
@@ -78,6 +80,7 @@ unsigned char*** image::create_matrix()
                                          New_pix[i][j][0]=calibration(R_sum);
                                          New_pix[i][j][1]=calibration(G_sum);
                                          New_pix[i][j][2]=calibration(B_sum);
+                        }
                     }
             }
        copy_matrix(New_pix);
@@ -103,25 +106,25 @@ unsigned char*** image::create_matrix()
        copy_matrix(New_pix);
      }
 
-bool image::equal_dimensions() // returns the old value of smaller dimension 
+bool image::unify_dimensions() // returns the old value of smaller dimension 
 {                                         // the boolean is one if the smaller dimension was row , zero if colon
-    // get smaller dim
-    // increase it till bigger
+    if( height == width ) {return false;}
 
     bool smaller_isRow = height < width ;
 
-    int bigger = max(height,width) , smaller = min(height,width);
+    int bigger = max(height,width) ;
 
-    unsigned char*** temp = new unsigned char**[bigger];
+    unsigned char*** temp = pix;
+    pix = new unsigned char**[bigger];
 
     for(int i = 0 ; i < bigger ; i++)
-        temp[i] = new unsigned char*[bigger];
+        pix[i] = new unsigned char*[bigger];
 
     for(int i = 0 ; i < bigger ; i++)
     {
         for(int j = 0 ; j < bigger ; j++)
         {
-            temp[i][j] = new unsigned char[3];
+            pix[i][j] = new unsigned char[channels];
         }
     }
     
@@ -129,31 +132,9 @@ bool image::equal_dimensions() // returns the old value of smaller dimension
     {
         for(int j = 0 ; j < bigger ; j++)
         {
-            for(int k = 0 ; k < 3 ; k++)
+            for(int k = 0 ; k < channels ; k++)
             {
-                if(smaller_isRow)      // adding rows with white area to get equal dimensions
-                {
-                    if( i < smaller )
-                    {
-                        temp[i][j][k] = pix[i][j][k];
-                    }
-                    else
-                    {
-                        temp[i][j][k] = 255;
-                    }
-                }
-
-                else         // same but for colons
-                {
-                    if( j < smaller )
-                    {
-                        temp[i][j][k] = pix[i][j][k];
-                    }
-                    else
-                    {
-                        temp[i][j][k] = 255;
-                    }
-                }
+                pix[i][j][k] = ( i < height && j < width) ? temp[i][j][k] : 255 ;
             }   
         }
     }
@@ -162,21 +143,23 @@ bool image::equal_dimensions() // returns the old value of smaller dimension
         {
             for(int j=0;j<width;j++)
                 {
-                    delete[] pix[i][j];
+                    delete[] temp[i][j];
                 }
-            delete[] pix[i];
+            delete[] temp[i];
         }
-    delete[] pix;
+    delete[] temp;
 
-    pix = temp;
+   // pix = temp;
+   height = bigger;
+   width = bigger;
 
     return smaller_isRow;    // smaller dimension
 
 }
 
-void image::Transpose()
-{
-    for(int i = 0 ; i < height ; i++)
+void image::Transpose()      // applied only at Squared Maticies              
+{                                                     
+    for(int i = 0 ; i < min(height,width) ; i++)                      
     {
         for(int j = 0 ; j < i ; j++)
         {
@@ -190,7 +173,7 @@ void image::Transpose()
 void image::restore_dimensions()
 {
        
-    bool smaller_was_row = equal_dimensions();       // 1 for row  , 0 for colon
+    bool smaller_was_row = unify_dimensions();       // 1 for row  , 0 for colon
     int bigger = max(height,width);
     int smaller = min(height , width) ;
 
@@ -207,4 +190,18 @@ void image::restore_dimensions()
         }
     }
 
+}
+
+int image::GCD(int a , int b)
+{
+    int big = max(a,b);
+    int small = min(a,b);
+    while(small)
+    {
+        int c = big%small;
+        big =small;
+        small = c;
+    }
+
+    return big;
 }

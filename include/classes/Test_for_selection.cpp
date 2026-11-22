@@ -1,4 +1,4 @@
-#include <iostream>
+/*#include <iostream>
 using namespace std;
 class selection{
 
@@ -131,7 +131,7 @@ public:
                 }
             }
         } 
-        */
+        
     return ;   
 }
     void circle_selection(int x0 , int y0 , int x1 , int y1)
@@ -177,7 +177,7 @@ public:
 
 };
 
-/*int main()
+int main()
 {
     selection ss(20,20);
     ss.select_rectangular(-1,-1 , 22 , 22);
@@ -187,4 +187,5 @@ public:
    // ss.my_circle( 10 , 10 , 0 ,10);
    // ss.display();
     return 0;
-}*/
+}
+    */
