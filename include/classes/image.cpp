@@ -180,8 +180,10 @@ bool image::to_texture(Texture& out) const
 
 void image::Return_To_Oreginal_img()
 {
+         
     for(int i=0;i<total;i++)
        current_state[i]=img[i];
        conv_1d_3d();
+
 
 }
