@@ -155,7 +155,7 @@ static bool tool_button(const char* label, int id) // Draw & give buttons of too
 static void Draw_Test(); // test will be deleted 
 static bool Draw_Buttoms_of_Filters();// test will be deleted 
 static char Title_Left_window[20]=" ";// test will be deleted 
-
+static bool w=false;
 static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 {
     ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -191,6 +191,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     {
          g_img->undo();
         g_img->to_texture(g_tex);
+        
     }
     ImGui::SameLine();
 
@@ -198,6 +199,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     {
         g_img->redo();
         g_img->to_texture(g_tex);
+        w=false;
     }
     ImGui::SameLine();
 
@@ -218,7 +220,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     }
     ImGui::SameLine();
 
-    if (tool_button("Select_the_shap", TOOL_SELECT))
+    if (tool_button("Select", TOOL_SELECT))
     {              
         // g_status = "ARROW IS WORKING!"; // الجملة دي هتظهر جوه البرنامج نفسه
         strcpy(Title_Left_window,"Select_the_shapion");
@@ -238,8 +240,14 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
                    
     }
     ImGui::SameLine();
-    
 
+     if (tool_button("Sliders",TOOL_SLIDERS ))
+    {     
+        strcpy(Title_Left_window,"Sliders");
+        w=false;
+       
+    
+    }
     ImGui::End();
 
     ImGui::PopStyleColor(2);
@@ -250,6 +258,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
       static bool Draw_Buttoms_of_select();
    static bool Draw_Buttoms_of_Resize();
    static bool Draw_Buttons_Crop();
+   static bool Draw_Sliders();
 // ---------- Layers panel (شمال) ----------
 static ImVec2 origin; 
 
@@ -291,6 +300,8 @@ ImGui::SetNextWindowSize(
     // ... باقي الكود زي ما هو (الـ Select_the_shapable بتاع الطبقات) ...
 
           if(g_select_tool==TOOL_FILTERS)     Draw_Buttoms_of_Filters();
+
+        else if(g_select_tool==TOOL_SLIDERS) Draw_Sliders();
 
           else if(g_select_tool==TOOL_RESIZE) Draw_Buttoms_of_Resize();
 
@@ -524,21 +535,79 @@ static void Draw_Test()
 
 }    
  int Bright = 0;
- int contrast = 0;
- int Satration = 0;
+ float contrast = 1.5;
+ float Satration = 1.5;
+ float Blur = 0;
+  int Save_Filter=-1;
+ static bool ApplyFilter=false;
 static bool Draw_Buttoms_of_Filters()
-{               
+{                 
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+
+    if(ImGui::Button("Save Filter",ImVec2(150,50)))
+     {              
+        ApplyFilter=true; 
+//         switch (Save_Filter)
+// {
+//     case 0:   
+//        g_img->store_state();
+       
+//         break;
+
+//     case 1:
+//         g_img->apply_filter(&image::Color_inversion);
+      
+//         break;
+
+//     case 2:
+//              g_img->apply_filter(&image::sepia);
+     
+//         break;
+
+//     case 3:
+//            g_img->apply_filter(&image::threshold);
+      
+//         break;
+
+//     case 4:
+//              g_img->apply_filter(&image::Sharpen);
+      
+//         break;
+
+//     case 5:
+//         g_img->apply_filter(&image::color_channel_isolation,0);
+       
+//         break;
+
+//     case 6:
+//         g_img->apply_filter(&image::color_channel_isolation,1);
+       
+//         break;
+
+//     case 7:
+//          g_img->apply_filter(&image::color_channel_isolation,2);
+       
+//         break;
+
+//     default:
+//         // لو القيمة بره 0..7
+//         break;
+// }          
+          g_img->store_state();
+
+     }
+
      ImGui::Dummy(ImVec2(0, 15));// Vertical space 
 
     if(ImGui::Button("Grayscale",ImVec2(150,50)))
-     {            
-        g_img->apply_filter_without_saving(&image::Grayscale);
+     {           Save_Filter=0;
+        g_img->apply_filter(&image::Grayscale);
         g_img->to_texture(g_tex);
 
      }
      ImGui::Dummy(ImVec2(0, 15));
      if(ImGui::Button("Inversion",ImVec2(150,50)))
-     { 
+     { Save_Filter=1;
           g_img->apply_filter(&image::Color_inversion);
         g_img->to_texture(g_tex);
 
@@ -546,24 +615,48 @@ static bool Draw_Buttoms_of_Filters()
     ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
     if(ImGui::Button("Sepia",ImVec2(150,50)))
-     {
-            g_img->sepia();
+     {  Save_Filter=2;
+           g_img->apply_filter(&image::sepia);
         g_img->to_texture(g_tex);
 
      }
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
      if(ImGui::Button("threshold",ImVec2(150,50)))
-     {
-            g_img->threshold();
+     {       Save_Filter=3;
+            g_img->apply_filter(&image::threshold);
         g_img->to_texture(g_tex);
 
      }
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
      if(ImGui::Button("Sharpen",ImVec2(150,50)))
-     {
-            g_img->Sharpen();
+     {    Save_Filter=4;
+           g_img->apply_filter(&image::Sharpen);
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+
+
+     if(ImGui::Button("R_color_Iso",ImVec2(150,50)))
+     {     Save_Filter=5;
+         g_img->apply_filter(&image::color_channel_isolation,0);
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+     if(ImGui::Button("G_color_Iso",ImVec2(150,50)))
+     {     
+       Save_Filter=6;
+         g_img->apply_filter(&image::color_channel_isolation,1);
+        g_img->to_texture(g_tex);
+
+     }
+     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+     if(ImGui::Button("B_color_Iso",ImVec2(150,50)))
+     {     Save_Filter=7;
+         g_img->apply_filter(&image::color_channel_isolation,2);
         g_img->to_texture(g_tex);
 
      }
@@ -580,7 +673,7 @@ if(ImGui::SliderInt("Brightness",&Bright,-255,255))
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
 
-if(ImGui::SliderInt("contrast",&contrast,0,3))
+if(ImGui::SliderFloat2("contrast",&contrast,0.0,3.0))
 {
       g_img->Return_To_Oreginal_img();
    g_img->Brightness(Bright);
@@ -721,7 +814,7 @@ static bool Draw_Buttoms_of_select()
          
         ImGui::SameLine();
 
-            if(ImGui::Button("Applay",ImVec2(70,50)))
+            if(ImGui::Button("Applay",ImVec2(100,50)))
              {       
                     applay_polygon=true;
                     poly.clear();       // يوقف رسم الخطوط والخط اللايف مع الماوس فوراً
@@ -777,52 +870,124 @@ void draw_ui()
 }
 
 
+static bool t=false;
+static bool s=false;
+static  float finalVal=-1;
+bool Active[2]={false};
+ int indexToSlid=-1;
 static bool Draw_Sliders()
-{               
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+{                
+     if(!w){g_img->cpy_current_ForSlider(false);w=true;}
+     ImGui::Dummy(ImVec2(0, 15));
+           
+     if(ImGui::Button("Save",ImVec2(150,50)))
+    {       
+            
+                g_img->cpy_current_ForSlider(true);
+
+switch (indexToSlid)
+{
+    case 0:
+        g_img->apply_filter(&image::Brightness,finalVal);
+        break;
+
+    case 1:
+       g_img->apply_filter(&image::contrast,finalVal);
+        break;
+
+    case 2:
+        g_img->apply_filter(&image::saturation,finalVal);
+        break;
+
+    case 3:
+       g_img->apply_filter(&image::Blur,finalVal);
+        break;
+
+    case 4:
+        // الحالة 4
+        break;
+
+    case 5:
+        // الحالة 5
+        break;
+
+    case 6:
+        // الحالة 6
+        break;
+
+    case 7:
+        // الحالة 7
+        break;
+
+    default:
+        // لو القيمة بره 0..7
+        break;
+}
+         
+         
+         g_img->to_texture(g_tex); 
+        //  w=false;   
+        //  g_img->cpy_current_ForSlider(false);
+
+    }  
+      
+    
+    ImGui::Dummy(ImVec2(0, 15));
 
    if(ImGui::SliderInt("Brightness",&Bright,-255,255))
-{
-    //   g_img->Return_To_Oreginal_img();
-   g_img->Brightness(Bright);
+{                indexToSlid=0;
+               
+    finalVal=Bright;
+          g_img->cpy_current_ForSlider(true);
+   g_img->apply_filter_without_saving(&image::Brightness,Bright);
+   g_img->to_texture(g_tex);  
+
+}      
+
+    ImGui::Dummy(ImVec2(0, 15));
+    
+   if(ImGui::SliderFloat("contrast",&contrast,0.0,3.0))
+{                 
+                 indexToSlid=1;
+    finalVal=contrast;
+          g_img->cpy_current_ForSlider(true);
+   g_img->apply_filter_without_saving(&image::contrast,contrast);
    g_img->to_texture(g_tex);
 
-}
-     ImGui::Dummy(ImVec2(0, 15));
-     if(ImGui::Button("H mirror",ImVec2(150,50)))
-     { 
-            g_img->H_Mirror_gui();
-        g_img->to_texture(g_tex);
+}       
+   ImGui::Dummy(ImVec2(0, 15));
+    
+   if(ImGui::SliderFloat("saturation",&Satration,0.0,3.0))
+{                 
+                 indexToSlid=2;
+    finalVal=Satration;
+          g_img->cpy_current_ForSlider(true);
+   g_img->apply_filter_without_saving(&image::saturation,Satration);
+   g_img->to_texture(g_tex);
 
-     }
+}      
+   ImGui::Dummy(ImVec2(0, 15));
 
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+    
+   if(ImGui::SliderFloat("Blur",&Blur,1,25))
+{                 
+                 indexToSlid=3;
+    finalVal=Satration;
+          g_img->cpy_current_ForSlider(true);
+   g_img->apply_filter_without_saving(&image::Blur,Blur);
+   g_img->to_texture(g_tex);
 
-     if(ImGui::Button("Rotate 90 cw",ImVec2(200,50)))
-     {
-            g_img->Rotate(1);
-            // g_img->swapp();
-
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-
- if(ImGui::Button("Rotate 90 ccw",ImVec2(200,50)))
-     {
-          g_img->Rotate(0);
-        g_img->to_texture(g_tex);
-
-     }
-
+}  
+  
+   
           return true;
 
 }
   
 static bool Draw_Buttons_Crop()
 {               
-  
+        
+    
      ImGui::Dummy(ImVec2(0, 15));
      if(ImGui::Button("Crop_Rect",ImVec2(150,50))||select_the_shap==1)
      {  select_the_shap=1;
