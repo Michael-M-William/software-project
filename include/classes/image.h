@@ -111,7 +111,7 @@ class image{
     void copy_matrix(unsigned char***src);
     bool valid_indices(int i,int j);
     unsigned char calibration(int val);
-    void convolution(unsigned char Size,signed char**kernel,int mult);
+    void convolution(unsigned char Size,float**kernel,int mult);
     void multipication(float**matrix);
     bool unify_dimensions();
     void restore_dimensions();
