@@ -45,14 +45,16 @@ unsigned char*** image::create_matrix()
           if(val>255)return 255;
           return static_cast<unsigned char>(val);
      }
-    void image::convolution(unsigned char Size,signed char**kernel,int mult)
+    void image::convolution(unsigned char Size,float**kernel,int mult)
      {
        unsigned char***New_pix=create_matrix();
        for(int i=0;i<height;i++)
             {
                 for(int j=0;j<width;j++)
                     {
-                        int R_sum=0,G_sum=0,B_sum=0;
+                        if(pixel_is_selected[i][j])
+                        {
+                        float R_sum=0,G_sum=0,B_sum=0;
                         for(int row=0;row<Size;row++)
                             {
                                 for(int col=0;col<Size;col++)
@@ -78,6 +80,7 @@ unsigned char*** image::create_matrix()
                                          New_pix[i][j][0]=calibration(R_sum);
                                          New_pix[i][j][1]=calibration(G_sum);
                                          New_pix[i][j][2]=calibration(B_sum);
+                        }
                     }
             }
        copy_matrix(New_pix);

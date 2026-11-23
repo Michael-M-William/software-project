@@ -89,6 +89,7 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
      { pixel_is_selected[i] = new bool[big];}
     
     set_selection();
+    mask_is_on = false;
 
 }
 
