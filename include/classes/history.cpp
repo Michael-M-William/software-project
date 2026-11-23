@@ -39,6 +39,12 @@ void image::store_state(unsigned char* before_change,int h , int w)
         delete[] state;
 
     RedoFlow.clear();
+}  
+void image::store_state()
+{           conv_1d_3d();
+     store_state( current_state, height , width);
+     conv_1d_3d();
+
 }
 
 bool image::undo()

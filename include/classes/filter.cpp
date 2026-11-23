@@ -85,7 +85,7 @@
                      }
              }
      }
-    void image::color_channel_isolation(unsigned char Color)
+    void image::color_channel_isolation(int Color)
      {
          for(int i=0;i<height;i++)
              {

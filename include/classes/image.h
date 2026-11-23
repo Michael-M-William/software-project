@@ -95,7 +95,7 @@ class image{
     void Sharpen();
     void sepia();
     void threshold();
-    void color_channel_isolation(unsigned char c);
+    void color_channel_isolation(int c); //temporary test
     void saturation(float k);
     typedef void (image::*Filter)();
     typedef void (image::*I_Filter)(int);
@@ -146,6 +146,7 @@ private :
         int wdth;
     };
     unsigned char *current_state ;    // the image currently displayed
+    unsigned char *Slider;    // the image currently displayed
     vector<image_state*> UndoFlow ;    //stores images forward sequence
     vector<image_state*> RedoFlow;   // stores  images backward sequence
     const int max_states = 25 ;
@@ -155,6 +156,7 @@ public :
     unsigned char * get_current_state();
    //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation
     void store_state(unsigned char * recent, int h , int w);    // use it before applying any edit implementation !!
+    void store_state();
     bool undo();     // undo change
     bool redo();     // redo removed change
     bool can_undo();   // for GUI
@@ -181,7 +183,7 @@ public :
     vector<point> polygon;
 
 public :
-
+    void cpy_current_ForSlider(bool);//! member not function for test 
     bool selection_is_on; //! member not function for test 
 
     void add_point(int x , int y) ;   // collects polygon vertices
