@@ -180,7 +180,6 @@ void image::Crop(int x1 , int y1 , int x2 , int y2)
 
     height = dy;     
     width = dx;
-
     conv_to_1d();
 
 }

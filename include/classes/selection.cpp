@@ -370,8 +370,8 @@ void image::show_selected()
 
 void image::hide_selected()
 {
-    if(  mask_is_on ) { mask_is_on = false; conv_to_1d(); }
-    else cout<<"Mask is Already Hidden!\n";
+    reverse_selction();
+    show_selected(); 
 }
 
 

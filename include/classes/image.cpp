@@ -191,9 +191,13 @@ void image::Return_To_Oreginal_img()
 
 }
 void image::cpy_current_ForSlider(bool t)
-{
+ {    
+          total=height*width*channels;
          if(!t)
-       {    for(int i=0;i<total;i++)
+
+       {  
+             
+        for(int i=0;i<total;i++)
            Slider[i]=current_state[i];
              
  
