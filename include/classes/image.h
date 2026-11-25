@@ -176,7 +176,7 @@ public :
     
     bool ** pixel_is_selected ;     //  Mask to selected image Pixels
     bool selection_is_on;           //! member not function for test 
-    bool mask_is_on;               // true if image mask is displayed
+    bool mask_is_on;             // true if image mask is displayed
     struct point
     {
        int x;
@@ -186,7 +186,7 @@ public :
 
 public :
     void cpy_current_ForSlider(bool);//! member not function for test 
-    bool selection_is_on; //! member not function for test 
+   
 
     void add_point(int x , int y) ;   // collects polygon vertices
     void polygon_selection();

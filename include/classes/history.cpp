@@ -120,11 +120,15 @@ void image::remove_changes()
     RedoFlow.clear();
 
     delete[] current_state;
+    delete[] Slider;
 
     height = original_height;
     width = original_width;
-    current_state = new unsigned char[total];
-    for(int i = 0 ; i < total ; i++)
-     current_state[i] = img[i];
+    current_state = new unsigned char[height*width*channels];
+    Slider = new unsigned char[height*width*channels];
+    for(int i = 0 ; i < height*width*channels ; i++)
+    { current_state[i] = img[i];
+        Slider[i]=img[i];
+    }
     construct_pix();
 }

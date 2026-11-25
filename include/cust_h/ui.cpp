@@ -191,6 +191,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     {
          g_img->undo();
         g_img->to_texture(g_tex);
+        g_img->cpy_current_ForSlider(false);
         
     }
     ImGui::SameLine();
@@ -199,7 +200,8 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     {
         g_img->redo();
         g_img->to_texture(g_tex);
-        w=false;
+        g_img->cpy_current_ForSlider(false);
+        // w=false;
     }
     ImGui::SameLine();
 
@@ -630,13 +632,13 @@ static bool Draw_Buttoms_of_Filters()
      }
      ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
-     if(ImGui::Button("Sharpen",ImVec2(150,50)))
-     {    Save_Filter=4;
-           g_img->apply_filter(&image::Sharpen);
-        g_img->to_texture(g_tex);
+    //  if(ImGui::Button("Sharpen",ImVec2(150,50)))
+    //  {    Save_Filter=4;
+    //        g_img->apply_filter(&image::Sharpen,);
+    //     g_img->to_texture(g_tex);
 
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+    //  }
+    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
 
 
      if(ImGui::Button("R_color_Iso",ImVec2(150,50)))
@@ -759,8 +761,9 @@ static bool Draw_Buttoms_of_Resize()
             }
             return false;  
 
-   } 
-   
+   }   
+
+   int tolerance=25;
 static bool Draw_Buttoms_of_select()
 {               
      ImGui::Dummy(ImVec2(0, 15));// Vertical space 
@@ -776,7 +779,7 @@ static bool Draw_Buttoms_of_select()
     
     ImGui::Dummy(ImVec2(0, 15));
 
-     if(ImGui::Button("Circule",ImVec2(150,50))||select_the_shap==2)
+     if(ImGui::Button("Circle",ImVec2(150,50))||select_the_shap==2)
      {     
          select_the_shap=2;
                      
@@ -831,6 +834,74 @@ static bool Draw_Buttoms_of_select()
                   g_img->to_texture(g_tex);
                   Num_clecked=0;
              }
+                ImGui::Dummy(ImVec2(0, 15));
+           
+     if(ImGui::Button("Show only selected",ImVec2(300,50)))
+             {       
+                  g_img->show_selected();
+                  g_img->to_texture(g_tex);
+             }
+
+              ImGui::Dummy(ImVec2(0, 15));
+           
+     if(ImGui::Button("Hide only selected",ImVec2(300,50)))
+             {       
+                  g_img->hide_selected();
+                  g_img->to_texture(g_tex);
+             } 
+
+            
+
+            // ImGui::Dummy(ImVec2(0, 15));
+            ImGui::Dummy(ImVec2(0, 15)); 
+
+                   if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&& g_image_hovered)
+            {   Num_clecked++;
+                 ImVec2 mousePos = ImGui::GetMousePos();
+
+           
+                    sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
+                    sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos 1"<<std::endl;
+            //   g_img->narrow_magic_wand(sel_x1,sel_y1,tolerance);
+            
+                   
+             
+
+            }  
+            ImGui::Dummy(ImVec2(0, 15));
+
+
+                  if(ImGui::SliderInt("Tolerance",&tolerance,3,100))
+              {
+                        
+
+              }  
+
+
+               if(ImGui::Button("Narrow Magic wand",ImVec2(300,50)))
+             {  
+                    
+              
+                  g_img->narrow_magic_wand(sel_x1,sel_y1,tolerance);
+                  g_img->to_texture(g_tex);
+      
+
+
+            } 
+
+                if(ImGui::Button("Broad Magic wand",ImVec2(300,50)))
+             {  
+                    
+              
+                  g_img->broad_magic_wand(sel_x1,sel_y1,tolerance);
+                  g_img->to_texture(g_tex);
+      
+
+
+            } 
+
+
 
           return true;
 
@@ -877,13 +948,15 @@ bool Active[2]={false};
  int indexToSlid=-1;
 static bool Draw_Sliders()
 {                
-     if(!w){g_img->cpy_current_ForSlider(false);w=true;}
+     
+    if(!w){g_img->cpy_current_ForSlider(false);w=true;}
+
      ImGui::Dummy(ImVec2(0, 15));
            
      if(ImGui::Button("Save",ImVec2(150,50)))
     {       
             
-                g_img->cpy_current_ForSlider(true);
+                g_img->cpy_current_ForSlider(true); // Current=Slider
 
 switch (indexToSlid)
 {
@@ -923,11 +996,13 @@ switch (indexToSlid)
         // لو القيمة بره 0..7
         break;
 }
-         
-         
+            
+           Bright=0;
+           contrast=1.5;
+           contrast=1.5;
          g_img->to_texture(g_tex); 
         //  w=false;   
-        //  g_img->cpy_current_ForSlider(false);
+         g_img->cpy_current_ForSlider(false); //Slider=current
 
     }  
       
