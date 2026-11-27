@@ -60,6 +60,12 @@ void image::conv_to_1d()//over wrire over img
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
+image::image(int l,int w)
+{
+    //here constructor
+
+}
+
 image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!=url)copy_URL(url);                          //solve the 2 problems
@@ -113,6 +119,20 @@ void image::change_image()
     image(URL);                                         //not most effichent :it will copy itself to itself//prob2
     return;
 }
+
+
+image::~image()
+{
+    delete[]URL;
+    delete[]img;
+    delete[]current_state;
+    h.delete_3d_arr(pix,height,width,channels);
+    h.delete_2d_arr(pixel_is_selected,height,width);
+
+}
+
+
+
 
 ///////////////////////////////////////////////////private fun/////////////////////////////////////////////////
 
@@ -189,6 +209,16 @@ void image::Return_To_Oreginal_img()
        conv_1d_3d();
 
 
+}
+
+//for brush
+void image::change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned char bb,unsigned char alph)
+{
+    int a= (w*channels)+(l* width *channels);
+    current_state[a]=rr;
+    current_state[a+1]=gg;
+    current_state[a+2]=bb;
+    current_state[a+3]=alph;
 }
 void image::cpy_current_ForSlider(bool t)
  {    

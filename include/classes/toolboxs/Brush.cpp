@@ -1,0 +1,80 @@
+#include <iostream>
+#include <Brush.h>
+#include <cmath>
+using namespace std;
+
+
+    brush ::brush(int l ,int w)
+    {
+    height =l;
+    width = w;
+    img =new image(l,w);
+    }
+
+
+    void brush :: change_color(unsigned char rr,unsigned char gg,unsigned char bb)
+    {
+    r=rr;
+    b=bb;
+    g=gg;
+    }
+
+    void brush ::draw_line(int x1 , int y1 , int x2 , int y2)
+{
+    int dx = abs(x2-x1);      //  dx = ∆j
+    int dy = abs(y2-y1);      //  dy = ∆i
+
+    int xdir = x2 > x1 ? 1 : -1 ;
+    if( x1 == x2 ) { xdir = 0 ;}    // xdir is the direction of horizontal movement ( j axis ) 
+    
+    int ydir = y2 > y1 ? 1 : -1 ;
+    if( y2 == y1 ) { ydir = 0 ;}   // ydir is the direction of movement on the vertical axis ( i axis )
+    
+    int err = dx - dy ;      // error factor of Bresenham algorihtm
+
+    img->change_pix(x1,y1,r,g,b,0);  //starting pixel is always true , so i made it true before making any modifications in axes
+    while( x1 != x2 || y1 != y2)
+    {
+        int e = 2 * err ;
+        if( e > -dy)
+        {
+            err -= dy;
+            x1 += xdir ;
+        }
+        if( e < dx )
+        {
+            err += dx;
+            y1 += ydir ;
+        }
+        img->change_pix(x1,y1,r,g,b,0);
+    }
+    return;
+}
+
+void brush::circle_selection(int x0 , int y0 , int x1 , int y1)
+    {
+        // if( !selection_is_on ) {return ;}
+        //x0 , y0  are the center
+        //x1 , y1 random point on the circumference
+        int r_squared = (x0-x1)*(x0-x1) + (y0-y1)*(y0-y1) ;
+        int r = round(sqrt(r_squared));
+        int x_min = max(0,x0-r);  //j
+        int y_min = max(0,y0-r);  //i
+        int y_max = min(height,y0+r+1);
+        int x_max = min(width,x0+r+1);
+
+        // shaping bounds of the square holds the circle and looping to get points acheive circle equation
+
+        for(int i = y_min ; i < y_max ; i++)    // moving around rows is on y-axis
+        {
+            for(int j = x_min ; j < x_max ; j++ ) //moving around coloms is on x-axis
+            {
+                int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
+                if( d <= r_squared )
+                    {img->change_pix(i,j,r,g,b,0);}
+            }
+        }
+        return;
+    }
+
+    
