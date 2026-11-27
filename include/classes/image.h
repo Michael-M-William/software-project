@@ -1,6 +1,8 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+#include "cmodel_changer.h"
+#include "cmodel_editor.h"
 // #include "selection.h"
 #include <vector>
 using namespace std;
@@ -14,6 +16,9 @@ class selection;
 class image{
     
     friend class selection;
+    friend class cmodel_changer;
+    friend class cmodel_editor;
+    //friend class cmodel_editor;
 
     protected:
         
@@ -46,9 +51,12 @@ class image{
     
     image(const char*);
     image();
+    image(image*);
+    image(int l,int w);
     void change_image();
 
     bool is_loaded() const { return pix != nullptr; }
+    void change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned char bb,unsigned char alph);
 
     //infos
     int  get_width()  const { return width; }
