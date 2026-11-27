@@ -3,13 +3,15 @@
 #include <iostream>
 #include <vector>
 #include <stack>
+#include <queue>
 #include <algorithm>
 #include <cmath>
 
 using namespace std;
 
-void image::reset_selection()
+void image::reset_selection()           
 {  
+    selection_is_on = true;
     int big = max(height,width);
     for(int i = 0 ; i < big; i++)
      {  
@@ -19,8 +21,9 @@ void image::reset_selection()
     return;     
 }
 
-void image::set_selection()
-{      
+void image::set_selection()         
+{
+    selection_is_on = false;
     polygon.clear();
     int big = max(height,width);
     for(int i = 0 ; i < big ; i++)
@@ -33,34 +36,173 @@ void image::set_selection()
 
 bool image::reverse_selction()
 {
+    if( !selection_is_on ) {cout<<"NO Selection Applied\n"; return false;}
+
     int big = max(height,width);
+
     for(int i = 0 ; i < big ; i++)
      {  
         for(int j = 0 ; j < big ; j++)
          {pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;}
      }    
-    return 1;
+    return true;
 }
 
-void image::narrow_magic_wand(int x, int y)
+void image::narrow_magic_wand(int x, int y , int tolerance )
 {
-    if( !selection_is_on ) {return ;}
+    if( x >= width || x < 0 || y >= height || y < 0) 
+        {cout<<"Error bounds Accessing in narrow_magic_wand\n"; return;}
     reset_selection();
-    char *temp = new char[total];
-    for(int i =0 ; i < total; i++)
-        { temp[i] = img[i] ; }
+    conv_1d_3d();
+    int pix_diff;
+    queue<point> neighbour;    // stores indicies of connected points to ref point
+    point ref;                  //reference point
+    ref.x = x; ref.y =y;
+
+    bool **visited = new bool*[height];
+
+    for(int i =0 ; i < height ; ++i)
+        visited[i] = new bool[width];
+
+    for(int i = 0 ; i < height ; i++)
+        for(int j = 0 ; j < width ; j++)
+        {
+            visited[i][j] = 0;
+        }
+
+    neighbour.push(ref);
+
+    while( !neighbour.empty() )
+    {
+        point p;              // the point compared to ref 
+
+        p.x = neighbour.front().x;         // setting point compared indices
+        p.y = neighbour.front().y;
+        neighbour.pop();
+        pix_diff=0;
+
+        for( int k = 0 ; k < channels ; k++)
+            pix_diff = max( abs(pix[p.y][p.x][k]-pix[y][x][k]) , pix_diff );
+        
+        if( pix_diff > tolerance) { continue; }   // Invalid Point 
+
+        pixel_is_selected[p.y][p.x] = 1;
+        // setting directions
+
+        int right = p.x + 1;
+        int left = p.x - 1;
+        int up = p.y -1;
+        int down = p.y + 1;
+        int x_curr = p.x;
+        int y_curr = p.y;
+
+        if( down < height && right < width  )
+        {
+            if( ! visited[down][right] )    // not selected before , that avoids infinte loop
+            {
+                visited[down][right] = 1;       // select it
+                p.x = right; p.y = down;
+                neighbour.push(p);     // compare its neighbours later
+            }
+        }
+        if ( down < height )
+        {
+            if( ! visited[down][x_curr] )  
+            {
+               visited[down][x_curr] = 1;       
+                p.x = x_curr; p.y = down;
+                neighbour.push(p);     
+            }
+        }
+        if ( down < height && left >= 0 )
+        {
+            if( ! visited[down][left] )  
+            {
+               visited[down][left] = 1;       
+                p.x = left; p.y = down;
+                neighbour.push(p);     
+            }
+        }
+
+        ////////////////////// finished the row below , go to the row above ////////////
+
+        if ( up >= 0 && right < width )
+        {
+            if( ! visited[up][right] )  
+            {
+               visited[up][right] = 1;       
+                p.x = right; p.y = up;
+                neighbour.push(p);     
+            }
+        }
+        if ( up >= 0 )
+        {
+            if( ! visited[up][x_curr] )  
+            {
+               visited[up][x_curr] = 1;       
+                p.x = x_curr; p.y = up;
+                neighbour.push(p);     
+            }
+        }
+        if ( up>=0 && left >= 0 )
+        {
+            if( ! visited[up][left] )  
+            {
+              visited[up][left] = 1;       
+                p.x = left; p.y = up;
+                neighbour.push(p);     
+            }
+        }
+
+        ////////////// finished row above , go to check right and left neighbours ////////
+        if ( right < width )
+        {
+            if( ! visited[y_curr][right] )  
+            {
+               visited[y_curr][right] = 1;       
+                p.x = right; p.y = y_curr;
+                neighbour.push(p);     
+            }
+        }
+        if ( left >= 0 )
+        {
+            if( ! visited[y_curr][left] )  
+            {
+               visited[y_curr][left] = 1;       
+                p.x = left; p.y = y_curr;
+                neighbour.push(p);     
+            }
+        }
+
+    }
+
+    for(int i = 0 ; i< height ; i++)
+        delete[] visited[i];
+    delete[] visited;
     
 }
 
-void image::broad_magic_wand(int x , int y)
+void image::broad_magic_wand(int x , int y , int tolerance)
 {
-    if( !selection_is_on ) {return ;}
+    reset_selection();
+    conv_1d_3d();
+    int pix_diff;                  // pixel color diff from ref point (y,x)
+    for(int i = 0 ; i < height ; ++i)
+    {
+        for(int j =0 ; j < width ; ++j)
+        {
+            pix_diff=0;
+            for(int k =0 ; k < 3 ; k++)
+               { pix_diff = max(pix_diff,abs(pix[y][x][k]-pix[i][j][k])); }
+            if(pix_diff <= tolerance)
+                {pixel_is_selected[i][j] = 1;}
+        }
+    }
 
 }
 
 void image::rec_selection(int x1 , int y1 , int x2 , int y2)
 { 
-    // if( !selection_is_on ) {return ;}
     reset_selection();
 
    int y_max = y1 > y2 ? y1 : y2 ;
@@ -83,7 +225,6 @@ void image::rec_selection(int x1 , int y1 , int x2 , int y2)
 
 void image::circle_selection(int x0 , int y0 , int x1 , int y1)
     {
-        // if( !selection_is_on ) {return ;}
         reset_selection();
         //x0 , y0  are the center
         //x1 , y1 random point on the circumference
@@ -115,7 +256,6 @@ void image::add_point(int x , int y)
 
 void  image::polygon_selection()
 {
-    // if( !selection_is_on ) {return ;}
     reset_selection();
     if( polygon.size() < 3 ) { cout<<"At least 3 non-straight Points needed !\n"; return ;}
     if( !isLine() ) {return;}
@@ -189,8 +329,10 @@ void image::fill_area()
                 r =1 ;
             }
             
-            // if both sides are true that means we are on the outer boundries
-            // of the polygongon , so we start to fill it with ones
+            // if both sides are true that means we are on the outer boundries and going in
+            // if this state comes again we are on boundries but going out
+            // so exit loop and wait for the same state again 
+            // what means we fill if we get this state in an odd number
 
             while(r && l && right>=left )           
             {
@@ -210,8 +352,26 @@ void image::fill_area()
             if( !r ) {right--;}    
         }
     }
-
     return; 
+}
+
+void image::show_selected()
+{
+    if( !selection_is_on ) { cout<<"No Selection Applied\n"; return;}
+    store_state(current_state,height,width);
+    conv_1d_3d();
+    for(int i = 0 ; i < height ; i++)
+     for(int j =0 ; j < width ; j++)
+        for(int k = 0 ; k < channels ; k++)
+            if( !pixel_is_selected[i][j] )
+                pix[i][j][k] = 255;        // not selected becomes white area
+    conv_to_1d();
+}
+
+void image::hide_selected()
+{
+    reverse_selction();
+    show_selected(); 
 }
 
 

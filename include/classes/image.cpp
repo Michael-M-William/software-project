@@ -3,6 +3,7 @@
 #include <iostream>
 #include <GLFW/glfw3.h>
 #include "image.h"
+#include<cstring>
 using namespace std;
 /////////////////////////////////////////////////support funs///////////////////////////////
 //check the impont
@@ -79,6 +80,7 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
     total=height*width*channels;
 
     current_state = new unsigned char [total];
+    Slider = new unsigned char [total];
     for(long long i=0  ; i< total ; i++)
     {current_state[i] = img[i]; }
 
@@ -93,6 +95,7 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
      { pixel_is_selected[i] = new bool[big];}
     
     set_selection();
+    mask_is_on = false;
 
 }
 
@@ -216,4 +219,24 @@ void image::change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned ch
     current_state[a+1]=gg;
     current_state[a+2]=bb;
     current_state[a+3]=alph;
+}
+void image::cpy_current_ForSlider(bool t)
+ {    
+          total=height*width*channels;
+         if(!t)
+
+       {  
+             
+        for(int i=0;i<total;i++)
+           Slider[i]=current_state[i];
+             
+ 
+       }  
+    else 
+    {
+      for(int i=0;i<total;i++)
+          current_state[i]=Slider[i];
+            conv_1d_3d();
+    }
+
 }
