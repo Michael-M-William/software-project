@@ -105,6 +105,7 @@ class image{
     void threshold();
     void color_channel_isolation(int c); //temporary test
     void saturation(float k);
+    void Edge_detection(int);
     typedef void (image::*Filter)();
     typedef void (image::*I_Filter)(int);
     typedef void (image::*F_Filter)(float);
@@ -119,7 +120,10 @@ class image{
     void copy_matrix(unsigned char***src);
     bool valid_indices(int i,int j);
     unsigned char calibration(int val);
-    void convolution(unsigned char Size,float**kernel,int mult);
+    void convolution(unsigned char Size,signed float**kernel,int mult);
+    int** convolution(signed char kernel[3][3]);
+    void magnitude(int**x,int**y,int&Max);
+    void scale(int**x,int s);
     void multipication(float**matrix);
     bool unify_dimensions();
     void restore_dimensions();
