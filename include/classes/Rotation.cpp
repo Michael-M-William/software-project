@@ -12,7 +12,7 @@ void image::v_mirror()      // swap left half with right half
         {
             unsigned char* temp = pix[i][j];
             pix[i][j] = pix[i][width-1-j];
-            pix[i][width-1-j] = temp;
+            pix[i][width-1-j] = temp;   
         }
     }
 }
@@ -61,18 +61,16 @@ void image::rotate_90_ccw()
     store_state(current_state,height,width);
     conv_1d_3d();
     //unify_dimensions();
-    v_mirror();
-
+    v_mirror(); 
     Transpose();
     conv_to_1d() ;
 }
 
-void image::Rotate(bool direction)
+void image::Rotate(bool direction)      
 {
     store_state(current_state,height,width);
     conv_1d_3d();
-    set_selection();
-  //  set_selection();            // no meaning for old selection after rotation
+    set_selection();            // no meaning for old selection after rotation
 
     int new_height = width;
     int new_width = height;
@@ -125,9 +123,7 @@ void image::Rotate(bool direction)
 
 void image::Crop(int x1 , int y1 , int x2 , int y2)
 { 
-    // if( !selection_is_on ) {return ;}
     store_state(current_state,height,width);
-    set_selection();
     conv_1d_3d();
 
    int y_max = y1 > y2 ? y1 : y2 ;
@@ -180,7 +176,7 @@ void image::Crop(int x1 , int y1 , int x2 , int y2)
 
     height = dy;     
     width = dx;
-
+    set_selection();
     conv_to_1d();
 
 }

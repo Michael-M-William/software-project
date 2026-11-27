@@ -12,11 +12,14 @@ using namespace std;
 void image::reset_selection()           
 {  
     selection_is_on = true;
-    int big = max(height,width);
-    for(int i = 0 ; i < big; i++)
+  //  int big = max(height,width);
+    for(int i = 0 ; i < height; i++)
      {  
-        for(int j = 0 ; j < big ; j++)
-         {pixel_is_selected[i][j] = 0 ;}
+        for(int j = 0 ; j < width ; j++)
+         {
+            pixel_is_selected[i][j] = 0 ;
+            mask[i*width*channels + j*channels + 3] = 0;
+        }
      }    
     return;     
 }
@@ -25,27 +28,38 @@ void image::set_selection()
 {
     selection_is_on = false;
     polygon.clear();
-    int big = max(height,width);
-    for(int i = 0 ; i < big ; i++)
+  //  int big = max(height,width);
+    for(int i = 0 ; i < height ; i++)
      {  
-        for(int j = 0 ; j < big ; j++)
-         {pixel_is_selected[i][j] = 1 ;}
+        for(int j = 0 ; j < width ; j++)
+         {
+            pixel_is_selected[i][j] = 1 ;
+            mask[i*width*channels + j*channels + 3] = 0;
+        }
      }    
     return;
 }
 
-bool image::reverse_selction()
+bool image::reverse_selection()
 {
     if( !selection_is_on ) {cout<<"NO Selection Applied\n"; return false;}
 
-    int big = max(height,width);
+   // int big = max(height,width);
 
-    for(int i = 0 ; i < big ; i++)
+    for(int i = 0 ; i < height ; i++)
      {  
-        for(int j = 0 ; j < big ; j++)
-         {pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;}
+        for(int j = 0 ; j < width ; j++)
+         {
+            pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;
+            mask[i*width*channels + j*channels + 3] = pixel_is_selected[i][j] ? 100 : 0 ;
+        }
      }    
     return true;
+}
+
+bool image::selection_is_applied()
+{
+    return selection_is_on;
 }
 
 void image::narrow_magic_wand(int x, int y , int tolerance )
@@ -54,10 +68,14 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
         {cout<<"Error bounds Accessing in narrow_magic_wand\n"; return;}
     reset_selection();
     conv_1d_3d();
-    int pix_diff;
     queue<point> neighbour;    // stores indicies of connected points to ref point
-    point ref;                  //reference point
-    ref.x = x; ref.y =y;
+    point ref(x,y);                  //reference point
+    neighbour.push(ref);
+    unsigned char r1,r2,g1,g2,b1,b2;
+    r1 = pix[y][x][0];
+    g1 = pix[y][x][1];
+    b1 = pix[y][x][2];
+    Lab p1 = RGB_to_Lab(r1, g1, b1);    // ref point in LAB
 
     bool **visited = new bool*[height];
 
@@ -67,135 +85,98 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
     for(int i = 0 ; i < height ; i++)
         for(int j = 0 ; j < width ; j++)
         {
-            visited[i][j] = 0;
+            visited[i][j] = false;
         }
-
-    neighbour.push(ref);
 
     while( !neighbour.empty() )
     {
         point p;              // the point compared to ref 
-
         p.x = neighbour.front().x;         // setting point compared indices
         p.y = neighbour.front().y;
-        neighbour.pop();
-        pix_diff=0;
+        r2 = pix[p.y][p.x][0];            // converting it to LAB 
+        g2 = pix[p.y][p.x][1]; 
+        b2 = pix[p.y][p.x][2];
+        Lab p2 = RGB_to_Lab(r2, g2, b2);
+        neighbour.pop();                   // no need for it now as we saved its indicies
+       /* int  pix_diff=0;
 
-        for( int k = 0 ; k < channels ; k++)
+        for( int k = 0 ; k < 3 ; k++)    // Transparency is not needed
             pix_diff = max( abs(pix[p.y][p.x][k]-pix[y][x][k]) , pix_diff );
         
         if( pix_diff > tolerance) { continue; }   // Invalid Point 
+        */
+        double dL = p1.L - p2.L;
+        double da = p1.a - p2.a;
+        double db = p1.b - p2.b;
+
+        double distance_squared = dL*dL + da*da + db*db;
+
+        if (distance_squared > tolerance * tolerance) { continue; }
 
         pixel_is_selected[p.y][p.x] = 1;
+        mask[p.y*width*channels + p.x*channels +3 ] = 100;
         // setting directions
-
         int right = p.x + 1;
         int left = p.x - 1;
         int up = p.y -1;
         int down = p.y + 1;
-        int x_curr = p.x;
-        int y_curr = p.y;
 
-        if( down < height && right < width  )
+        for(int i = up ; i<= down ; i++)     // verical movement goes down
         {
-            if( ! visited[down][right] )    // not selected before , that avoids infinte loop
+         for(int j = left ; j<= right ; j++)   // horizontal movement goes right
+         {
+            if( i>=0 && i<height && j>=0 && j<width)     // check pixel location
             {
-                visited[down][right] = 1;       // select it
-                p.x = right; p.y = down;
-                neighbour.push(p);     // compare its neighbours later
+                if( !visited[i][j] )        // pixel wasn't stored before , to avoid infinite loop
+                {
+                    visited[i][j] = true ;      // mark pixel visited 
+                    p.x = j; p.y = i;           // set pixel location in the image
+                    neighbour.push(p);          // store it for later test
+                }
             }
+         }
         }
-        if ( down < height )
-        {
-            if( ! visited[down][x_curr] )  
-            {
-               visited[down][x_curr] = 1;       
-                p.x = x_curr; p.y = down;
-                neighbour.push(p);     
-            }
-        }
-        if ( down < height && left >= 0 )
-        {
-            if( ! visited[down][left] )  
-            {
-               visited[down][left] = 1;       
-                p.x = left; p.y = down;
-                neighbour.push(p);     
-            }
-        }
-
-        ////////////////////// finished the row below , go to the row above ////////////
-
-        if ( up >= 0 && right < width )
-        {
-            if( ! visited[up][right] )  
-            {
-               visited[up][right] = 1;       
-                p.x = right; p.y = up;
-                neighbour.push(p);     
-            }
-        }
-        if ( up >= 0 )
-        {
-            if( ! visited[up][x_curr] )  
-            {
-               visited[up][x_curr] = 1;       
-                p.x = x_curr; p.y = up;
-                neighbour.push(p);     
-            }
-        }
-        if ( up>=0 && left >= 0 )
-        {
-            if( ! visited[up][left] )  
-            {
-              visited[up][left] = 1;       
-                p.x = left; p.y = up;
-                neighbour.push(p);     
-            }
-        }
-
-        ////////////// finished row above , go to check right and left neighbours ////////
-        if ( right < width )
-        {
-            if( ! visited[y_curr][right] )  
-            {
-               visited[y_curr][right] = 1;       
-                p.x = right; p.y = y_curr;
-                neighbour.push(p);     
-            }
-        }
-        if ( left >= 0 )
-        {
-            if( ! visited[y_curr][left] )  
-            {
-               visited[y_curr][left] = 1;       
-                p.x = left; p.y = y_curr;
-                neighbour.push(p);     
-            }
-        }
-
     }
-
     for(int i = 0 ; i< height ; i++)
         delete[] visited[i];
-    delete[] visited;
-    
+    delete[] visited;  
 }
 
 void image::broad_magic_wand(int x , int y , int tolerance)
 {
     reset_selection();
     conv_1d_3d();
-    int pix_diff;                  // pixel color diff from ref point (y,x)
+   // int pix_diff;                  // pixel color diff from ref point (y,x)
+    unsigned char r1,r2,g1,g2,b1,b2;
+    r1 = pix[y][x][0];
+    g1 = pix[y][x][1];
+    b1 = pix[y][x][2];
+    Lab p1 = RGB_to_Lab(r1, g1, b1);
+
     for(int i = 0 ; i < height ; ++i)
     {
         for(int j =0 ; j < width ; ++j)
         {
-            pix_diff=0;
-            for(int k =0 ; k < 3 ; k++)
-               { pix_diff = max(pix_diff,abs(pix[y][x][k]-pix[i][j][k])); }
-            if(pix_diff <= tolerance)
-                {pixel_is_selected[i][j] = 1;}
+            r2 = pix[i][j][0];
+            g2 = pix[i][j][1];
+            b2 = pix[i][j][2];
+            Lab p2 = RGB_to_Lab(r2, g2, b2);
+          //  pix_diff=0;
+          //  for(int k =0 ; k < 3 ; k++)
+          //     { pix_diff = max(pix_diff,abs(pix[y][x][k]-pix[i][j][k])); }
+          //  if(pix_diff <= tolerance)
+          //      {pixel_is_selected[i][j] = 1;}
+            double dL = p1.L - p2.L;
+            double da = p1.a - p2.a;
+            double db = p1.b - p2.b;
+
+            double distance_squared = dL*dL + da*da + db*db;
+
+            if (distance_squared <= tolerance * tolerance)
+            {
+                pixel_is_selected[i][j] = 1;
+                mask[i*width*channels + j*channels +3] = 100;
+            }
         }
     }
 
@@ -219,6 +200,7 @@ void image::rec_selection(int x1 , int y1 , int x2 , int y2)
     for(int j= x_min ; j < x_max ; j++)
     {
         pixel_is_selected[i][j] = 1 ;
+        mask[i*width*channels + j*channels +3] = 100; 
     }
    }
 }
@@ -243,7 +225,10 @@ void image::circle_selection(int x0 , int y0 , int x1 , int y1)
             {
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
                 if( d <= r_squared )
-                    {pixel_is_selected[i][j] = 1 ;}
+                    {
+                        pixel_is_selected[i][j] = 1 ;
+                        mask[i*width*channels + j*channels +3] = 100;
+                    }
             }
         }
         return;
@@ -303,6 +288,7 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
             y1 += ydir ;
         }
         pixel_is_selected[y1][x1] = 1;
+        mask[y1*width*channels + x1*channels +3 ] = 100;
     }
     return;
 }
@@ -337,8 +323,11 @@ void image::fill_area()
             while(r && l && right>=left )           
             {
                      pixel_is_selected[i][left++]=1;
+                     mask[i*width*channels + left*channels + 3] = 100;
 
                      pixel_is_selected[i][right--]=1;
+                     mask[i*width*channels + right*channels + 3] = 100;
+
                       if(pixel_is_selected[i][left] && !pixel_is_selected[i][left+1] )  
                                  l=0 ;
                       if(pixel_is_selected[i][right] && !pixel_is_selected[i][right-1] )
@@ -355,24 +344,44 @@ void image::fill_area()
     return; 
 }
 
-void image::show_selected()
+
+void image::remove_not_selected()
 {
     if( !selection_is_on ) { cout<<"No Selection Applied\n"; return;}
     store_state(current_state,height,width);
     conv_1d_3d();
     for(int i = 0 ; i < height ; i++)
      for(int j =0 ; j < width ; j++)
-        for(int k = 0 ; k < channels ; k++)
-            if( !pixel_is_selected[i][j] )
-                pix[i][j][k] = 255;        // not selected becomes white area
+        if(!pixel_is_selected[i][j])
+        pix[i][j][3] = 0;        // not selected becomes totally Transparent
     conv_to_1d();
 }
 
-void image::hide_selected()
+void image::remove_selected()
 {
-    if(  mask_is_on ) { mask_is_on = false; conv_to_1d(); }
-    else cout<<"Mask is Already Hidden!\n";
+    if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
+    reverse_selection();
+    remove_not_selected(); 
 }
+
+void image::hide_selection()
+{
+    if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
+   // int big = max(height,width);
+    for(int i = 0 ; i < height*width ; i++)
+        mask[i*channels+3] = 0;
+}
+void image::show_selection()
+{
+    if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
+  //  int big = max(height,width);
+    for(int i = 0 ; i < height ; i++)
+        for(int j = 0 ; j < width ; j++)
+            if(pixel_is_selected[i][j])
+                mask[i*width*channels + j*channels + 3] = 100;
+}
+    
+    
 
 
 
