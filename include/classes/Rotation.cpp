@@ -50,7 +50,6 @@ void image::rotate_90_clockwise()
 {
     store_state(current_state,height,width);
     conv_1d_3d();
-    //unify_dimensions();        // height = width = big_dim
     Transpose();
     v_mirror();
     conv_to_1d();
@@ -60,7 +59,6 @@ void image::rotate_90_ccw()
 {
     store_state(current_state,height,width);
     conv_1d_3d();
-    //unify_dimensions();
     v_mirror(); 
     Transpose();
     conv_to_1d() ;

@@ -4,12 +4,6 @@
 #include "image.h"
 
 using namespace std;
-/*image::history() 
-{
-    current_state = new unsigned char [total];
-    for(long long i  ; i< total ; i++)
-    {current_state[i] = img[i]; }
-}*/
 
 void image::store_state(unsigned char* before_change,int h , int w)
 {

@@ -135,6 +135,7 @@ class image{
 
     unsigned char* paint_layer;       // don't use " new operator " except in constructor
 
+    ////////////////////////////////////////////////////////////
   //3bSabour 
 
     //History

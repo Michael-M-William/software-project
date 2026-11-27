@@ -20,7 +20,7 @@ static std::string g_status = "No image loaded";  // رسالة الحالة
 static const float PANEL_W = 400.0f;              // عرض لوحة الطبقات
 static const float TOOLBAR_H = 70.0f;
 
-static Texture g_mask_tex;      // 3bSabour
+static Texture g_mask_tex;      // 3bSabour 
 static Texture g_paint_layer;  // michael    
             // عرض لوحة الطبقات
 
@@ -61,9 +61,9 @@ static void open_image()
 
     delete g_img;                                                         // 3) امسح الصورة القديمة
     g_img = fresh;
-    g_img->to_texture(g_tex);  
-    g_img->to_texture(g_mask_tex,1);  //3bSabour 
-    g_img->to_texture(g_paint_layer,0);     //michael                                      // 4) ارفعها للكارت (الـ texture بس)
+    g_img->to_texture(g_tex);  // Abo Tarek
+    g_img->to_texture(g_mask_tex,1);  //3bSabour  , the base for selection mask 
+    g_img->to_texture(g_paint_layer,0);     //michael                                   // 4) ارفعها للكارت (الـ texture بس)
     g_status = path;
 }
 

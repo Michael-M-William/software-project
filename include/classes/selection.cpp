@@ -12,7 +12,6 @@ using namespace std;
 void image::reset_selection()           
 {  
     selection_is_on = true;
-  //  int big = max(height,width);
     for(int i = 0 ; i < height; i++)
      {  
         for(int j = 0 ; j < width ; j++)
@@ -28,7 +27,6 @@ void image::set_selection()
 {
     selection_is_on = false;
     polygon.clear();
-  //  int big = max(height,width);
     for(int i = 0 ; i < height ; i++)
      {  
         for(int j = 0 ; j < width ; j++)
@@ -43,8 +41,6 @@ void image::set_selection()
 bool image::reverse_selection()
 {
     if( !selection_is_on ) {cout<<"NO Selection Applied\n"; return false;}
-
-   // int big = max(height,width);
 
     for(int i = 0 ; i < height ; i++)
      {  
@@ -367,14 +363,12 @@ void image::remove_selected()
 void image::hide_selection()
 {
     if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
-   // int big = max(height,width);
     for(int i = 0 ; i < height*width ; i++)
         mask[i*channels+3] = 0;
 }
 void image::show_selection()
 {
     if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
-  //  int big = max(height,width);
     for(int i = 0 ; i < height ; i++)
         for(int j = 0 ; j < width ; j++)
             if(pixel_is_selected[i][j])

@@ -209,7 +209,6 @@ bool image::to_texture(Texture& out,bool user) const
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, shown_on_screen);
     //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, current_state);
 
-
     out.w = width;
     out.h = height;
     return true;

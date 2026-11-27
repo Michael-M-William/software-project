@@ -49,6 +49,7 @@ void init_backends(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Init(glsl_version); 
 
     // Enable transparency
+    // useful for layers , painting and selection mask display
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
