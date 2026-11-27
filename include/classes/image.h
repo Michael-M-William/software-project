@@ -120,7 +120,7 @@ class image{
     void copy_matrix(unsigned char***src);
     bool valid_indices(int i,int j);
     unsigned char calibration(int val);
-    void convolution(unsigned char Size,signed float**kernel,int mult);
+    void convolution(unsigned char Size,float**kernel,int mult);
     int** convolution(signed char kernel[3][3]);
     void magnitude(int**x,int**y,int&Max);
     void scale(int**x,int s);
