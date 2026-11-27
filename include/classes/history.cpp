@@ -4,12 +4,6 @@
 #include "image.h"
 
 using namespace std;
-/*image::history() 
-{
-    current_state = new unsigned char [total];
-    for(long long i  ; i< total ; i++)
-    {current_state[i] = img[i]; }
-}*/
 
 void image::store_state(unsigned char* before_change,int h , int w)
 {
@@ -126,6 +120,7 @@ void image::remove_changes()
     width = original_width;
     current_state = new unsigned char[height*width*channels];
     Slider = new unsigned char[height*width*channels];
+
     for(int i = 0 ; i < height*width*channels ; i++)
     { current_state[i] = img[i];
         Slider[i]=img[i];
