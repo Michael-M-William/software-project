@@ -1,6 +1,8 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+#include "cmodel_changer.h"
+#include "cmodel_editor.h"
 // #include "selection.h"
 #include <vector>
 using namespace std;
@@ -14,6 +16,9 @@ class selection;
 class image{
     
     friend class selection;
+    friend class cmodel_changer;
+    friend class cmodel_editor;
+    //friend class cmodel_editor;
 
     protected:
         
@@ -46,9 +51,12 @@ class image{
     
     image(const char*);
     image();
+    image(image*);
+    image(int l,int w);
     void change_image();
 
     bool is_loaded() const { return pix != nullptr; }
+    void change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned char bb,unsigned char alph);
 
     //infos
     int  get_width()  const { return width; }
@@ -92,10 +100,10 @@ class image{
     void Grayscale();
     void Color_inversion();
     void Blur(int k);
-    void Sharpen();
+    void Sharpen(float k);
     void sepia();
     void threshold();
-    void color_channel_isolation(unsigned char c);
+    void color_channel_isolation(int c); //temporary test
     void saturation(float k);
     void Edge_detection(int);
     typedef void (image::*Filter)();
@@ -150,6 +158,7 @@ private :
         int wdth;
     };
     unsigned char *current_state ;    // the image currently displayed
+    unsigned char *Slider;    // the image currently displayed
     vector<image_state*> UndoFlow ;    //stores images forward sequence
     vector<image_state*> RedoFlow;   // stores  images backward sequence
     const int max_states = 25 ;
@@ -159,6 +168,7 @@ public :
     unsigned char * get_current_state();
    //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation
     void store_state(unsigned char * recent, int h , int w);    // use it before applying any edit implementation !!
+    void store_state();
     bool undo();     // undo change
     bool redo();     // redo removed change
     bool can_undo();   // for GUI
@@ -177,6 +187,8 @@ public :
     private :
     
     bool ** pixel_is_selected ;     //  Mask to selected image Pixels
+    bool selection_is_on;           //! member not function for test 
+    bool mask_is_on;             // true if image mask is displayed
     struct point
     {
        int x;
@@ -185,27 +197,30 @@ public :
     vector<point> polygon;
 
 public :
-
-    bool selection_is_on; //! member not function for test 
+    void cpy_current_ForSlider(bool);//! member not function for test 
+   
 
     void add_point(int x , int y) ;   // collects polygon vertices
     void polygon_selection();
     void clear_polygon();
 
-    void narrow_magic_wand(int x, int y);  // selects neighbour pixels of similar colors  
-    void broad_magic_wand(int x, int y);  // selects every similar pixel in color in the whole image
+    void narrow_magic_wand(int x, int y, int tolerance =25);  // selects neighbour pixels of similar colors  
+    void broad_magic_wand(int x, int y, int tolerance =25);  // selects every similar pixel in color in the whole image
 
     void rec_selection(int x1 , int y1 , int x2 , int y2); // rec needs two points 
     void circle_selection(int x0 , int y0 , int x1 , int y1);  // first is center and second is point on circumference 
 
-    void reset_selection(); 
-    void set_selection(); 
-    bool reverse_selction();   //reverses pixels boolean state
+    void reset_selection();     // Clears the Selection , Avoids Selection Accumaltion if wasnot needed 
+    void set_selection();       // Disables Selection  , Every Pixel can be modified now
+    bool reverse_selction();   //reverses Selection , returns False if no selection applied
     
     void draw_line(int,int,int,int);
     bool isLine();   // returns true a set of points foram a straight line
 
     void fill_area() ;
+
+    void show_selected();    // Only Selected Area Appears 
+    void hide_selected();    // Not Selected Area Appears
 
 
     //Rotation

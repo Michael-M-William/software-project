@@ -1,4 +1,4 @@
-#include<iostream>
+/*#include<iostream>
 #include"image.h"
 
 using namespace std;
@@ -21,3 +21,4 @@ void image::print1d()
         
     }
 
+*/
