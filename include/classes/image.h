@@ -1,6 +1,8 @@
 #pragma once
 #include "stb_image.h"
 #include "texture.h"
+#include "cmodel_changer.h"
+#include "cmodel_editor.h"
 // #include "selection.h"
 #include <vector>
 using namespace std;
@@ -19,6 +21,9 @@ class selection;
 class image{
     
     friend class selection;
+    friend class cmodel_changer;
+    friend class cmodel_editor;
+    //friend class cmodel_editor;
 
     protected:
         
@@ -51,9 +56,12 @@ class image{
     
     image(const char*);
     image();
+    image(image*);
+    image(int l,int w);
     void change_image();
 
     bool is_loaded() const { return pix != nullptr; }
+    void change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned char bb,unsigned char alph);
 
     //infos
     int  get_width()  const { return width; }
@@ -98,6 +106,7 @@ class image{
     void threshold();
     void color_channel_isolation(int c); //temporary test
     void saturation(float k);
+    void Edge_detection(int);
     typedef void (image::*Filter)();
     typedef void (image::*I_Filter)(int);
     typedef void (image::*F_Filter)(float);
@@ -113,6 +122,9 @@ class image{
     bool valid_indices(int i,int j);
     unsigned char calibration(int val);
     void convolution(unsigned char Size,float**kernel,int mult);
+    int** convolution(signed char kernel[3][3]);
+    void magnitude(int**x,int**y,int&Max);
+    void scale(int**x,int s);
     void multipication(float**matrix);
     bool unify_dimensions();
     void restore_dimensions();

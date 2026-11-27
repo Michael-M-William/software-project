@@ -236,6 +236,31 @@
                     }
             }
     }
+    void image::Edge_detection(int Thershold)
+    {
+       Grayscale();
+       signed char Kx[3][3]={{-1,0,1},{-2,0,2},{-1,0,1}};
+       signed char Ky[3][3]={{-1,-2,-1},{0,0,0},{1,2,1}};
+       int**Gx=convolution(Kx);
+       int**Gy=convolution(Ky);
+       int Max;
+       magnitude(Gx,Gy,Max);
+       scale(Gx,Max);
+      // unsigned char Thershold=100;
+       for(int i=0;i<height;i++)
+           {
+               for(int j=0;j<width;j++)
+                   {
+                    if(pixel_is_selected[i][j])
+                     {
+                       unsigned char t=(pix[i][j][0]>=Thershold)?255:0;
+                       pix[i][j][0]=t;
+                       pix[i][j][1]=t;
+                       pix[i][j][2]=t;
+                     }
+                   }
+           }
+    }
 void image::apply_filter(Filter filter)
 {
     store_state(current_state,height,width);
