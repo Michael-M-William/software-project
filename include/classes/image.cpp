@@ -61,11 +61,48 @@ void image::conv_to_1d()//over wrire over img
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
-image::image(int l,int w)
+image::image(int l)//:URL(url)                       //will it copy right //prob1
 {
-    //here constructor
+    if(URL!="brush")copy_URL("brush");                          //solve the 2 problems
+    channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
+    height =l;
+    original_height=l;
+    width = l;
+    original_width=l;
+    total=height*width*channels;
+    //test;
+
+
+    img = new unsigned char [total];
+    current_state = new unsigned char [total];
+    Slider = new unsigned char [total];
+
+    for(long long i=0  ; i< total ; i++)
+    {
+        if(i<total/4)img[i]=255;
+        else if(i<total/2)img[i]=100;
+        else img[i]=50;
+
+    }
+
+    for(long long i=0  ; i< total ; i++)
+    {current_state[i] = img[i]; }
+
+    if (pix==NULL)construct_pix();
+    conv_1d_3d();
+    //delete[]img;
+
+    //3bSabour
+   // int big = max(height,width);
+    //pixel_is_selected = new bool*[big];
+    //for(int i = 0 ; i < big ; i++)
+    // { pixel_is_selected[i] = new bool[big];}
+    
+    //set_selection();
+    //mask_is_on = false;
 
 }
+
 
 image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
@@ -136,8 +173,8 @@ image::~image()
     delete[]URL;
     delete[]img;
     delete[]current_state;
-    h.delete_3d_arr(pix,height,width,channels);
-    h.delete_2d_arr(pixel_is_selected,height,width);
+    hlp.delete_3d_arr(pix,height,width,channels);
+    hlp.delete_2d_arr(pixel_is_selected,height,width);
 
 }
 

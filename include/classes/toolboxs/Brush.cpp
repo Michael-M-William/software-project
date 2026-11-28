@@ -1,18 +1,21 @@
 #include <iostream>
-#include <Brush.h>
+#include "Brush.h"
 #include <cmath>
 using namespace std;
 
 
-    brush ::brush(int l ,int w)
+    brush ::brush(image*& ii)
     {
-    height =l;
-    width = w;
-    img =new image(l,w);
+    img=ii;
+    height =img->get_height();
+    width = img->get_width();
+    r = 255;
+    b = 0;
+    g = 0;
     }
 
 
-    void brush :: change_color(unsigned char rr,unsigned char gg,unsigned char bb)
+    void brush :: change_color(unsigned char rr ,unsigned char gg ,unsigned char bb )
     {
     r=rr;
     b=bb;
@@ -32,7 +35,7 @@ using namespace std;
     
     int err = dx - dy ;      // error factor of Bresenham algorihtm
 
-    img->change_pix(x1,y1,r,g,b,0);  //starting pixel is always true , so i made it true before making any modifications in axes
+    img->change_pix(x1,y1,r,g,b,255);  //starting pixel is always true , so i made it true before making any modifications in axes
     while( x1 != x2 || y1 != y2)
     {
         int e = 2 * err ;
@@ -46,7 +49,7 @@ using namespace std;
             err += dx;
             y1 += ydir ;
         }
-        img->change_pix(x1,y1,r,g,b,0);
+        img->change_pix(x1,y1,r,g,b,255);
     }
     return;
 }
@@ -71,7 +74,7 @@ void brush::circle_selection(int x0 , int y0 , int x1 , int y1)
             {
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
                 if( d <= r_squared )
-                    {img->change_pix(i,j,r,g,b,0);}
+                    {img->change_pix(i,j,r,g,b,255);}
             }
         }
         return;
