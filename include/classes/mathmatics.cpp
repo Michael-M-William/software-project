@@ -85,6 +85,65 @@ unsigned char*** image::create_matrix()
             }
        copy_matrix(New_pix);
      }
+     int** image::convolution(signed char kernel[3][3])
+     {
+        int**Result=new int*[height];
+        for(int i=0;i<height;i++)
+        Result[i]=new int[width];
+        for(int i=0;i<height;i++)
+            {
+                for(int j=0;j<width;j++)
+                    {
+                        int sum=0;
+                        for(int row=0;row<3;row++)
+                            {
+                                for(int col=0;col<3;col++)
+                                    {
+                                         int i_ind=i-3/2+row;
+                                         int j_ind=j-3/2+col;
+                                         if(!valid_indices(i_ind,j_ind))
+                                         {
+                                         sum+=pix[i][j][0]*kernel[row][col];
+                                         }
+                                         else{
+                                         sum+=pix[i_ind][j_ind][0]*kernel[row][col];
+                                         } 
+                                    }
+                            }
+                                         Result[i][j]=sum;
+                    }
+            }
+            return Result;
+     }
+     void image::magnitude(int**x,int**y,int&Max)
+     {
+        Max=-99999;
+        for(int i=0;i<height;i++)
+        {
+            for(int j=0;j<width;j++)
+            {
+                x[i][j]=sqrt(x[i][j]*x[i][j]+y[i][j]+y[i][j]);
+                if(x[i][j]>Max)
+                Max=x[i][j];
+            }
+        }
+     }
+     void image::scale(int**x,int s)
+     {
+        
+        for(int i=0;i<height;i++)
+         {
+            for(int j=0;j<width;j++)
+            {
+              if(pixel_is_selected[i][j])
+              {
+                 pix[i][j][0]=(static_cast<float>(x[i][j])/s)*255;
+                 pix[i][j][1]=(static_cast<float>(x[i][j])/s)*255;
+                 pix[i][j][2]=(static_cast<float>(x[i][j])/s)*255;
+              }
+            }
+         }
+     }
     void image::multipication(float**matrix)
      {
        unsigned char***New_pix=create_matrix();

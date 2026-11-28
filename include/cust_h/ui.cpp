@@ -19,7 +19,10 @@ static image*      g_img = nullptr;               // الصورة المفتوح
 static Texture     g_tex;                         // نسختها على كارت الشاشة عشان تظهر
 static std::string g_status = "No image loaded";  // رسالة الحالة
 static const float PANEL_W = 400.0f;              // عرض لوحة الطبقات
-static const float TOOLBAR_H = 80.0f;
+static const float TOOLBAR_H = 70.0f;
+
+static Texture g_mask_tex;      // 3bSabour 
+static Texture g_paint_layer;  // michael    
             // عرض لوحة الطبقات
 
 static const ImGuiWindowFlags kFixedFlags = // تحملخصائص البرنامج 
@@ -48,6 +51,7 @@ static void open_image()
     if (path.empty()) { std::cout << "error in path" << std::endl; return; }   // المستخدم لغى
 
     image* fresh = new image (path.c_str());
+    //image* overlay = new image
     
                                    // 2) الكلاس يقرأ الملف ويطلّع البكسلات
     if (!fresh->is_loaded()) {                                           //    فشل؟ نسيب الصورة القديمة زي ما هي
@@ -58,7 +62,9 @@ static void open_image()
 
     delete g_img;                                                         // 3) امسح الصورة القديمة
     g_img = fresh;
-    g_img->to_texture(g_tex);                                             // 4) ارفعها للكارت (الـ texture بس)
+    g_img->to_texture(g_tex);  // Abo Tarek
+    g_img->to_texture(g_mask_tex,1);  //3bSabour  , the base for selection mask 
+    g_img->to_texture(g_paint_layer,0);     //michael                                   // 4) ارفعها للكارت (الـ texture بس)
     g_status = path;
 }
 
@@ -69,7 +75,6 @@ static bool Store_last_state_img = false;
  float Satration = 1;
  float Blur = 0;
  float  sharpen= 0;
-
 
 static int g_select_tool = -1;  //Which tool is select_the_shaped by index.
 
@@ -186,6 +191,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
         cancel_filter_preview();
         g_img->undo();
         g_img->to_texture(g_tex);
+        g_img->to_texture(g_mask_tex,1);
         g_img->cpy_current_ForSlider(false);
         The_Last_Cpy_img = false;
     }
@@ -196,6 +202,7 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
         cancel_filter_preview();
         g_img->redo();
         g_img->to_texture(g_tex);
+        g_img->to_texture(g_mask_tex,1);
         g_img->cpy_current_ForSlider(false);
         The_Last_Cpy_img = false;
     }
@@ -207,6 +214,13 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     // ---------------- الأدوات ----------------
     icon_button_pal("##reset", TI_RESET, ui_colors::Danger(), false, "Reset", ImVec2(TOOLBAR_H + 20, TOOLBAR_H), 30.0f);
     if (ImGui::IsItemClicked()) show_warning = true;   // (لو الـ tool_icon_button بيرجع الضغط، شوف ملاحظة 2)
+    // ---------------- الأدوات (كل واحدة ورا التانية) ----------------
+    if (tool_button("Reset", TOOL_RESET))
+    {
+        g_img->remove_changes();
+        g_img->to_texture(g_tex);
+        g_img->to_texture(g_mask_tex,1);
+    }
     ImGui::SameLine();
 
     tool_icon_button(TI_CROP, TOOL_CROP, "##crop", "Crop", wide);
@@ -471,6 +485,21 @@ ImGui::SetNextWindowSize(
        
             ImGui::Image((ImTextureID)(intptr_t)g_tex.id, size);
 
+            ImVec2 image_min = ImGui::GetItemRectMin();
+            ImVec2 image_max = ImGui::GetItemRectMax();
+
+            ImGui::GetWindowDrawList()->AddImage(           // michael painting
+                (ImTextureID)(intptr_t)g_paint_layer.id,
+                image_min,
+                image_max
+            );
+
+            ImGui::GetWindowDrawList()->AddImage(           // 3bSabour  selection
+                (ImTextureID)(intptr_t)g_mask_tex.id,
+                image_min,
+                image_max
+            );
+
        origin = ImGui::GetItemRectMin();  //! 
        g_scale = scale;
        g_image_hovered = ImGui::IsItemHovered(); //  اتأكد اني جو حدود الصورة
@@ -606,15 +635,17 @@ static bool Draw_Buttoms_of_Resize()
 
     if(ImGui::Button("V mirror",ImVec2(150,50)))
      {            
-            g_img->V_Mirror_gui();
-        g_img->to_texture(g_tex);
+        g_img->V_Mirror_gui();
+        g_img->update_texture(g_tex);
+        g_img->update_texture(g_mask_tex,1);
 
      }
       ImGui::Dummy(vertical_offset);
      if(ImGui::Button("H mirror",ImVec2(150,50)))
      { 
-            g_img->H_Mirror_gui();
-        g_img->to_texture(g_tex);
+        g_img->H_Mirror_gui();
+        g_img->update_texture(g_tex);
+        g_img->update_texture(g_mask_tex,1);
 
      }
 
@@ -626,6 +657,7 @@ static bool Draw_Buttoms_of_Resize()
             // g_img->swapp();
 
         g_img->to_texture(g_tex);
+        g_img->to_texture(g_mask_tex,1);
 
      }
       ImGui::Dummy(vertical_offset);// Vertical space
@@ -756,16 +788,35 @@ static bool Draw_Buttoms_of_select()
            
      if(ImGui::Button("Show only selected",ImVec2(300,50)))
              {       
-                  g_img->show_selected();
-                  g_img->to_texture(g_tex);
+                 if(g_img->selection_is_applied())              //3bSabour
+                 {
+                    g_img->show_selection();
+                    g_img->to_texture(g_mask_tex,1);           //3bSabour
+                 }
+                 // g_img->update_texture(g_tex);
              }
 
                ImGui::Dummy(vertical_offset);
            
-     if(ImGui::Button("Hide only selected",ImVec2(300,50)))
+     if(ImGui::Button("Reverse Selection",ImVec2(300,50)))
              {       
-                  g_img->hide_selected();
-                  g_img->to_texture(g_tex);
+                  g_img->reverse_selection();                  //3bSabour
+                  g_img->to_texture(g_mask_tex,1);
+             } 
+
+             ImGui::Dummy(ImVec2(0, 15));
+           
+     if(ImGui::Button("Hide Selection",ImVec2(300,50)))
+             {       
+                  g_img->hide_selection();                  //3bSabour
+                  g_img->to_texture(g_mask_tex,1);
+             } 
+
+             if(ImGui::Button("Remove not Selected",ImVec2(300,50)))
+             {       
+                  g_img->remove_not_selected();                  //3bSabour
+                  g_img->update_texture(g_tex);
+               //   g_img->to_texture(g_mask_tex,1);
              } 
 
             
