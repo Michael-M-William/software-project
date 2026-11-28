@@ -22,7 +22,7 @@ using namespace std;
     g=gg;
     }
 
-    void brush ::draw_line(int x1 , int y1 , int x2 , int y2)
+    void brush ::draw_line(int x1 , int y1 , int x2 , int y2,int thickness)
 {
     int dx = abs(x2-x1);      //  dx = ∆j
     int dy = abs(y2-y1);      //  dy = ∆i
@@ -35,7 +35,7 @@ using namespace std;
     
     int err = dx - dy ;      // error factor of Bresenham algorihtm
 
-    img->change_pix(x1,y1,r,g,b,255);  //starting pixel is always true , so i made it true before making any modifications in axes
+    img->change_pix(y1,x1,r,g,b,255);  //starting pixel is always true , so i made it true before making any modifications in axes
     while( x1 != x2 || y1 != y2)
     {
         int e = 2 * err ;
@@ -49,22 +49,29 @@ using namespace std;
             err += dx;
             y1 += ydir ;
         }
-        img->change_pix(x1,y1,r,g,b,255);
-    }
-    return;
+                
+        for(int i = 0 ; i < thickness ; i++)
+        {
+            for(int j = 0 ; j < thickness ; j++)
+            {
+                img->change_pix(y1+i,x1+j,r,g,b,255);
+            }
+        }
+
+}
 }
 
-void brush::circle_selection(int x0 , int y0 , int x1 , int y1)
+void brush::Draw_Circle(int x0 , int y0 , int x1 , int y1)
     {
         // if( !selection_is_on ) {return ;}
         //x0 , y0  are the center
         //x1 , y1 random point on the circumference
         int r_squared = (x0-x1)*(x0-x1) + (y0-y1)*(y0-y1) ;
-        int r = round(sqrt(r_squared));
-        int x_min = max(0,x0-r);  //j
-        int y_min = max(0,y0-r);  //i
-        int y_max = min(height,y0+r+1);
-        int x_max = min(width,x0+r+1);
+        int rd = round(sqrt(r_squared));
+        int x_min = max(0,x0-rd);  //j
+        int y_min = max(0,y0-rd);  //i
+        int y_max = min(height,y0+rd+1);
+        int x_max = min(width,x0+rd+1);
 
         // shaping bounds of the square holds the circle and looping to get points acheive circle equation
 

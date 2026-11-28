@@ -61,14 +61,14 @@ void image::conv_to_1d()//over wrire over img
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
-image::image(int l)//:URL(url)                       //will it copy right //prob1
+image::image(int l,int w)//:URL(url)                       //will it copy right //prob1
 {
     if(URL!="brush")copy_URL("brush");                          //solve the 2 problems
     channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
     height =l;
     original_height=l;
-    width = l;
-    original_width=l;
+    width = w;
+    original_width=w;
     total=height*width*channels;
     //test;
 
@@ -77,12 +77,12 @@ image::image(int l)//:URL(url)                       //will it copy right //prob
     current_state = new unsigned char [total];
     Slider = new unsigned char [total];
 
-    for(long long i=0  ; i< total ; i++)
+    for(long long i=0  ; i< l*w ; i++)
     {
-        if(i<total/4)img[i]=255;
-        else if(i<total/2)img[i]=100;
-        else img[i]=50;
-
+        img[i*channels] = 255;         ///R
+        img[i*channels +1] = 255;    //G    
+        img[i*channels + 2] = 255;     //B
+        img[i*channels +3] = 0;      //T
     }
 
     for(long long i=0  ; i< total ; i++)
@@ -94,10 +94,21 @@ image::image(int l)//:URL(url)                       //will it copy right //prob
 
     //3bSabour
    // int big = max(height,width);
-    //pixel_is_selected = new bool*[big];
-    //for(int i = 0 ; i < big ; i++)
-    // { pixel_is_selected[i] = new bool[big];}
+    pixel_is_selected = new bool*[l];
+    for(int i = 0 ; i < l ; i++)
+     { pixel_is_selected[i] = new bool[l];}
+    for(int i = 0 ; i < l ; i++)
+        for(int j = 0 ; j < l ; j++)
+            pixel_is_selected[i][j] = 1;
     
+    mask = new unsigned char[l*l*4];   //must be 4 not channels , it always use transparency
+    for(int i = 0 ; i < l*l ; i++)  // mask is initially transparent and has green color
+    {
+        mask[i*channels] = 0;
+        mask[i*channels +1] = 0;        
+        mask[i*channels + 2] = 100;
+        mask[i*channels +3] = 0;
+    }
     //set_selection();
     //mask_is_on = false;
 
