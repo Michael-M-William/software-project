@@ -12,6 +12,7 @@
 #include <iostream>
 #include <cmath>
 #include <vector>
+#include "toolbar_icons.h"
 
 // ---------- Globals ----------
 static image*      g_img = nullptr;               // الصورة المفتوحة حالياً (البكسلات + المسار)
@@ -67,60 +68,40 @@ static void open_image()
     g_status = path;
 }
 
-
-
-// ---------- Menu bar ----------
-static void draw_menu_bar()
-{
-    if (ImGui::BeginMainMenuBar())
-    {
-        if (ImGui::BeginMenu("File"))
-        {
-            if (ImGui::MenuItem("Open", "Ctrl+O")) open_image();
-            if (ImGui::MenuItem("Save", "Ctrl+S")) { /* لسه */ }
-            ImGui::Separator();
-            if (ImGui::MenuItem("Exit"))
-                glfwSetWindowShouldClose(glfwGetCurrentContext(), true);
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("Edit"))
-        {
-            ImGui::MenuItem("No thing yet");
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("View"))
-        {
-            ImGui::MenuItem("No thing yet");
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("Tools"))
-        {
-            ImGui::MenuItem("Crop");
-            ImGui::MenuItem("Brush");
-            ImGui::MenuItem("Eraser");
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("Help"))
-        {
-            ImGui::MenuItem("About");
-            ImGui::EndMenu();
-        }
-        ImGui::EndMainMenuBar();
-    }
-
-    // اختصار Ctrl+O
-    if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_O, false))
-        open_image();
-
-}
 /**************Intlization of toolbar******************/
+static bool Store_last_state_img = false;
+ int Bright = 0;
+ float contrast = 1;
+ float Satration = 1;
+ float Blur = 0;
+ float  sharpen= 0;
 
 static int g_select_tool = -1;  //Which tool is select_the_shaped by index.
+
 enum ToolId {
     //  Determine which buttom is pressed.
     TOOL_RESET, TOOL_CROP,
-    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS
+    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS, TI_SLIDERS      // جديد
 };
+static bool slider_preview_pending()
+{
+    return Bright != 0 || contrast != 1 || Satration != 1 || Blur != 0;
+}
+
+
+int Save_Filter=-1;
+static void cancel_filter_preview()
+{
+    if (Save_Filter != -1 || slider_preview_pending())
+        g_img->cpy_current_ForSlider(true);   // نرجع للأصل (Slider)
+
+    Save_Filter = -1;
+    Bright    = 0;
+    contrast  = 1;
+    Satration = 1;
+    Blur      = 0;
+    Store_last_state_img = false;
+}
 
 static bool tool_button(const char* label, int id) // Draw & give buttons of toolbar a color when you press on it (green)
 {
@@ -156,11 +137,22 @@ static bool tool_button(const char* label, int id) // Draw & give buttons of too
     if (clicked) g_select_tool = id;     // الأداة دي بقت هي المختارة
     return clicked;
 }
+
+bool The_Last_Cpy_img=false;
+
  static int select_the_shap=-1;//For Selection
 static void Draw_Test(); // test will be deleted 
 static bool Draw_Buttoms_of_Filters();// test will be deleted 
 static char Title_Left_window[20]=" ";// test will be deleted 
-static bool w=false;
+
+static bool show_warning = false;
+
+static void tool_icon_button(ToolIcon icon, int id, const char* id_str, const char* tip, ImVec2 size)
+{
+    if (icon_button(id_str, icon, g_select_tool == id, tip, size, 30.0f))
+        g_select_tool = id;      // tool_button update g_selected
+}
+
 static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
 {
     ImGuiViewport* vp = ImGui::GetMainViewport();
@@ -182,39 +174,46 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
         ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoScrollbar
-    );
+    );  
 
-    // ---------------- File / Undo / Redo ----------------
-    if (ImGui::Button("File", ImVec2(TOOLBAR_H, TOOLBAR_H)))
+     const ImVec2 sq(TOOLBAR_H, TOOLBAR_H);          // زرار مربع
+    const ImVec2 wide(TOOLBAR_H + 20, TOOLBAR_H);   // زرار الأدوات
+
+     // ---------------- File / Undo / Redo ----------------
+    if (icon_button("##file", TI_IMAGE_ADD, false, "Open image", sq, 30.0f))
     {
         open_image();
     }
     ImGui::SameLine();
 
-
-    if (ImGui::Button("Undo",ImVec2(TOOLBAR_H,TOOLBAR_H)))
+    if (icon_button("##undo", TI_UNDO, false, "Undo", sq, 30.0f) && g_img)
     {
+        cancel_filter_preview();
         g_img->undo();
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex,1);
         g_img->cpy_current_ForSlider(false);
-        
+        The_Last_Cpy_img = false;
     }
     ImGui::SameLine();
 
-    if (ImGui::Button("Redo",ImVec2(TOOLBAR_H,TOOLBAR_H)))
+    if (icon_button("##redo", TI_REDO, false, "Redo", sq, 30.0f) && g_img)
     {
+        cancel_filter_preview();
         g_img->redo();
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex,1);
         g_img->cpy_current_ForSlider(false);
-        // w=false;
+        The_Last_Cpy_img = false;
     }
     ImGui::SameLine();
 
     ImGui::Dummy(ImVec2(10, 0));
     ImGui::SameLine();
 
+    // ---------------- الأدوات ----------------
+    icon_button_pal("##reset", TI_RESET, ui_colors::Danger(), false, "Reset", ImVec2(TOOLBAR_H + 20, TOOLBAR_H), 30.0f);
+    if (ImGui::IsItemClicked()) show_warning = true;   // (لو الـ tool_icon_button بيرجع الضغط، شوف ملاحظة 2)
     // ---------------- الأدوات (كل واحدة ورا التانية) ----------------
     if (tool_button("Reset", TOOL_RESET))
     {
@@ -224,59 +223,83 @@ static void draw_toolbar()  //Draw toolbar like undo, redo, filters etc
     }
     ImGui::SameLine();
 
-    if (tool_button("Crop", TOOL_CROP))
-    {
-         select_the_shap=1;
+    tool_icon_button(TI_CROP, TOOL_CROP, "##crop", "Crop", wide);
+    if (ImGui::IsItemClicked())
+    { select_the_shap = 1;
+    g_select_tool=TOOL_CROP;
     }
     ImGui::SameLine();
 
-    if (tool_button("Select", TOOL_SELECT))
-    {              
-        // g_status = "ARROW IS WORKING!"; // الجملة دي هتظهر جوه البرنامج نفسه
-        strcpy(Title_Left_window,"Select_the_shapion");
-    }
-    ImGui::SameLine();
-
-    if (tool_button("Filters", TOOL_FILTERS))
-    {
-          strcpy(Title_Left_window,"  Filter types") ;
-    
-    }
-     ImGui::SameLine();
-
-     if (tool_button("Resize", TOOL_RESIZE))
-    {     
-        strcpy(Title_Left_window,"Resizing");
-                   
-    }
-    ImGui::SameLine();
-
-     if (tool_button("Sliders",TOOL_SLIDERS ))
-    {     
-        strcpy(Title_Left_window,"Sliders");
-        w=false;
+    tool_icon_button(TI_SELECT_RECT, TOOL_SELECT, "##select", "Select", wide);
+    if (ImGui::IsItemClicked()) 
+    {strcpy(Title_Left_window, "Selection");
        
-    
+      g_select_tool=TOOL_SELECT;
     }
+    ImGui::SameLine();
+
+    tool_icon_button(TI_FILTERS, TOOL_FILTERS, "##filters", "Filters", wide);
+    if (ImGui::IsItemClicked()) {strcpy(Title_Left_window, "  Filter types");
+    g_select_tool=TOOL_FILTERS;
+    }
+    ImGui::SameLine();
+
+    tool_icon_button(TI_ARROW, TOOL_RESIZE, "##resize", "Resize", wide);
+    if (ImGui::IsItemClicked()){ strcpy(Title_Left_window, "Resizing");
+        g_select_tool=TOOL_RESIZE;
+    }
+    ImGui::SameLine();
+
+    tool_icon_button(TI_WAND, TOOL_SLIDERS, "##sliders", "Sliders", wide);
+    if (ImGui::IsItemClicked())
+    {
+        strcpy(Title_Left_window, "Sliders");
+        Store_last_state_img = false;
+        g_select_tool=TOOL_SLIDERS;
+    }
+
     ImGui::End();
 
     ImGui::PopStyleColor(2);
     ImGui::PopStyleVar(2);
 }
 
- 
+     static void Draw_Warning_Popup();
       static bool Draw_Buttoms_of_select();
    static bool Draw_Buttoms_of_Resize();
    static bool Draw_Buttons_Crop();
    static bool Draw_Sliders();
 // ---------- Layers panel (شمال) ----------
 static ImVec2 origin; 
-
    static int Num_clecked=0; 
    static int sel_x1=0,sel_x2=0,sel_y1=0,sel_y2=0;
    static float  g_scale = 1.0f; // لحفظ نسبة تصغير/تكبير الصورة
    static bool   g_image_hovered = false; // للتأكد إن الدوسة جوه الصورة مش على الزراير
+  
 
+   static void leave_filters_tool()   // To solve problem of didn't save
+{
+    if (Save_Filter != -1)
+    {
+        g_img->cpy_current_ForSlider(true);   // نرجع للأصل (Slider)
+        g_img->to_texture(g_tex);
+        Save_Filter = -1;
+    }
+    The_Last_Cpy_img = false;                 // المرة الجاية نعمل snapshot جديد للأصل
+}
+static void leave_sliders_tool()
+{
+    if (slider_preview_pending())
+    {
+        g_img->cpy_current_ForSlider(true);   // نرجع للأصل ونلغي المعاينة
+        g_img->to_texture(g_tex);
+    }
+    Bright    = 0;
+    contrast  = 1;
+    Satration = 1;
+    Blur      = 0;
+    Store_last_state_img = false;
+}
   
 static void draw_layers_panel()
 {        
@@ -286,7 +309,7 @@ static void draw_layers_panel()
 ImGui::SetNextWindowPos(
     ImVec2(
         vp->WorkPos.x,
-        vp->WorkPos.y + TOOLBAR_H+5
+        vp->WorkPos.y + TOOLBAR_H
     )
 );
 
@@ -305,11 +328,21 @@ ImGui::SetNextWindowSize(
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D لما الماوس فوقه
     ImGui::PushStyleColor(ImGuiCol_HeaderActive,  ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D وقت الضغط
 
+   static int prev_tool = -1;
+if (prev_tool != g_select_tool)
+{
+    if (prev_tool == TOOL_FILTERS) leave_filters_tool();
+    if (prev_tool == TOOL_SLIDERS) leave_sliders_tool();
+}
+prev_tool = g_select_tool;
+
     ImGui::Begin(Title_Left_window, nullptr, kFixedFlags);
 
     // ... باقي الكود زي ما هو (الـ Select_the_shapable بتاع الطبقات) ...
 
-          if(g_select_tool==TOOL_FILTERS)     Draw_Buttoms_of_Filters();
+         
+          if(g_select_tool==TOOL_FILTERS)  
+             Draw_Buttoms_of_Filters();
 
         else if(g_select_tool==TOOL_SLIDERS) Draw_Sliders();
 
@@ -319,46 +352,6 @@ ImGui::SetNextWindowSize(
 
           else if(g_select_tool==TOOL_CROP) Draw_Buttons_Crop();
 
-        // else if(g_select_tool==TOOL_SELECT)
-        // {           
-        //        ImGui::Dummy(ImVec2(0, 15));
-
-        //      if(ImGui::Button("Cancel Select_the_shapion",ImVec2(300,50)))
-        //      {       
-        //           g_img->set_select_the_shapion();
-        //           g_img->to_texture(g_tex);
-        //           Num_clecked=0;
-        //      }
-
-        //     else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&Num_clecked<3&& g_image_hovered)
-        //     {   Num_clecked++;
-        //     ImVec2 mousePos = ImGui::GetMousePos();
-
-        //     if(Num_clecked==1)
-        //     {
-        //             sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
-        //             sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
-        //       std::cout<<"done pos 1"<<std::endl;
-        //     }
-        //      else if(Num_clecked==2)
-        //      {
-        //       sel_x2 = (int)((mousePos.x - origin.x) / g_scale);
-        //             sel_y2= (int)((mousePos.y - origin.y) / g_scale);
-        //       std::cout<<"done pos 2"<<std::endl;
-
-        //       g_img->rec_select_the_shapion(sel_x1=0,sel_y1,sel_x2,sel_y2=0);
-
-        //      }
-            
-
-        //      else Num_clecked=0;
-
-                
-                        
-
-        //     }
-             
-        // }
             else strcpy(Title_Left_window," ");
 
     ImGui::End();
@@ -559,168 +552,86 @@ static void Draw_Test()
     ImGui::End();
 
 }    
- int Bright = 0;
- float contrast = 1.5;
- float Satration = 1.5;
- float Blur = 0;
-  int Save_Filter=-1;
+ImVec2 vertical_offset(ImVec2(0,30));
+
  static bool ApplyFilter=false;
+ 
+  void run_pipeline(bool save)   // Helper function to apply filters 
+    {         
+        g_img->cpy_current_ForSlider(true);   // current = الأصل (مش آخر معاينة)
+        if(save) g_img->store_state();        // الـ undo يرجع للأصل
+
+        switch(Save_Filter)
+        {
+            case 0: g_img->apply_filter_without_saving(&image::Grayscale); break;
+            case 1: g_img->apply_filter_without_saving(&image::Color_inversion); break;
+            case 2: g_img->apply_filter_without_saving(&image::sepia); break;
+            case 3: g_img->apply_filter_without_saving(&image::threshold); break;
+            case 5: g_img->apply_filter_without_saving(&image::color_channel_isolation, 0); break;
+            case 6: g_img->apply_filter_without_saving(&image::color_channel_isolation, 1); break;
+            case 7: g_img->apply_filter_without_saving(&image::color_channel_isolation, 2); break;
+            default: break;                   // -1 يعني مفيش فلتر
+        }
+
+        g_img->to_texture(g_tex);
+    }
+
 static bool Draw_Buttoms_of_Filters()
-{                 
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+{         
+     if(!g_img) return false;   
 
-    if(ImGui::Button("Save Filter",ImVec2(150,50)))
-     {              
-        ApplyFilter=true; 
-//         switch (Save_Filter)
-// {
-//     case 0:   
-//        g_img->store_state();
-       
-//         break;
+    if(!The_Last_Cpy_img)
+    {
+        g_img->cpy_current_ForSlider(false); // Slider = الأصل قبل أي فلتر
+        The_Last_Cpy_img = true;
+    }
 
-//     case 1:
-//         g_img->apply_filter(&image::Color_inversion);
-      
-//         break;
+    // بيبدأ من الأصل ويطبق الفلتر المختار + البرايتنس + الكونتراست مرة واحدة
+    // save=true: بيحفظ الأصل في الـ undo قبل التطبيق
+   
 
-//     case 2:
-//              g_img->apply_filter(&image::sepia);
-     
-//         break;
+     ImGui::Dummy(vertical_offset);
 
-//     case 3:
-//            g_img->apply_filter(&image::threshold);
-      
-//         break;
+    if(ImGui::Button("Save Filter", ImVec2(150, 50)))
+    {
+        bool changed = (Save_Filter != -1) || Bright != 0 || contrast != 1;
+        if(changed)
+        {      
+            run_pipeline(true);
+            g_img->cpy_current_ForSlider(false); // Slider = النتيجة الجديدة (أساس للفلتر الجاي)
+        }
+        Save_Filter = -1;
+    }
 
-//     case 4:
-//              g_img->apply_filter(&image::Sharpen);
-      
-//         break;
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("Grayscale", ImVec2(150, 50)))   { Save_Filter = 0; run_pipeline(false); }
 
-//     case 5:
-//         g_img->apply_filter(&image::color_channel_isolation,0);
-       
-//         break;
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("Inversion", ImVec2(150, 50)))   { Save_Filter = 1; run_pipeline(false); }
 
-//     case 6:
-//         g_img->apply_filter(&image::color_channel_isolation,1);
-       
-//         break;
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("Sepia", ImVec2(150, 50)))       { Save_Filter = 2; run_pipeline(false); }
 
-//     case 7:
-//          g_img->apply_filter(&image::color_channel_isolation,2);
-       
-//         break;
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("threshold", ImVec2(150, 50)))   { Save_Filter = 3; run_pipeline(false); }
 
-//     default:
-//         // لو القيمة بره 0..7
-//         break;
-// }          
-          g_img->store_state();
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("R_color_Iso", ImVec2(150, 50))) { Save_Filter = 5; run_pipeline(false); }
 
-     }
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("G_color_Iso", ImVec2(150, 50))) { Save_Filter = 6; run_pipeline(false); }
 
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+     ImGui::Dummy(vertical_offset);
+    if(ImGui::Button("B_color_Iso", ImVec2(150, 50))) { Save_Filter = 7; run_pipeline(false); }
 
-    if(ImGui::Button("Grayscale",ImVec2(150,50)))
-     {           Save_Filter=0;
-        g_img->apply_filter(&image::Grayscale);
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));
-     if(ImGui::Button("Inversion",ImVec2(150,50)))
-     { Save_Filter=1;
-          g_img->apply_filter(&image::Color_inversion);
-        g_img->to_texture(g_tex);
-
-     }
-    ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-    if(ImGui::Button("Sepia",ImVec2(150,50)))
-     {  Save_Filter=2;
-           g_img->apply_filter(&image::sepia);
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-     if(ImGui::Button("threshold",ImVec2(150,50)))
-     {       Save_Filter=3;
-            g_img->apply_filter(&image::threshold);
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-    //  if(ImGui::Button("Sharpen",ImVec2(150,50)))
-    //  {    Save_Filter=4;
-    //        g_img->apply_filter(&image::Sharpen,);
-    //     g_img->to_texture(g_tex);
-
-    //  }
-    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-
-     if(ImGui::Button("R_color_Iso",ImVec2(150,50)))
-     {     Save_Filter=5;
-         g_img->apply_filter(&image::color_channel_isolation,0);
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-     if(ImGui::Button("G_color_Iso",ImVec2(150,50)))
-     {     
-       Save_Filter=6;
-         g_img->apply_filter(&image::color_channel_isolation,1);
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-     if(ImGui::Button("B_color_Iso",ImVec2(150,50)))
-     {     Save_Filter=7;
-         g_img->apply_filter(&image::color_channel_isolation,2);
-        g_img->to_texture(g_tex);
-
-     }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-
-if(ImGui::SliderInt("Brightness",&Bright,-255,255))
-{
-    //    g_img->Return_To_Oreginal_img();
-     g_img->apply_filter_without_saving(&image::Brightness,Bright);
-   g_img->to_texture(g_tex);
-
-}
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-
-if(ImGui::SliderFloat2("contrast",&contrast,0.0,3.0))
-{
-      g_img->Return_To_Oreginal_img();
-   g_img->Brightness(Bright);
-   g_img->to_texture(g_tex);
-
-}
-  
-    //  ImGui::Dummy(ImVec2(0, 15));// Vertical space
-
-    //  if(ImGui::Button("contrast",ImVec2(150,50)))  //What is This ? 
-    //  {
-    //         g_img->contrast();
-    //     g_img->to_texture(g_tex);
-
-    //  }
-          return true;
-
+    return true;
 }
 
 static bool Draw_Buttoms_of_Resize()
-{               
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+{             
+     if(!g_img) return false;
+
+      ImGui::Dummy(vertical_offset);// Vertical space 
 
     if(ImGui::Button("V mirror",ImVec2(150,50)))
      {            
@@ -729,7 +640,7 @@ static bool Draw_Buttoms_of_Resize()
         g_img->update_texture(g_mask_tex,1);
 
      }
-     ImGui::Dummy(ImVec2(0, 15));
+      ImGui::Dummy(vertical_offset);
      if(ImGui::Button("H mirror",ImVec2(150,50)))
      { 
         g_img->H_Mirror_gui();
@@ -738,7 +649,7 @@ static bool Draw_Buttoms_of_Resize()
 
      }
 
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+      ImGui::Dummy(vertical_offset);// Vertical space
 
      if(ImGui::Button("Rotate 90 cw",ImVec2(200,50)))
      {
@@ -749,7 +660,7 @@ static bool Draw_Buttoms_of_Resize()
         g_img->to_texture(g_mask_tex,1);
 
      }
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space
+      ImGui::Dummy(vertical_offset);// Vertical space
 
 
  if(ImGui::Button("Rotate 90 ccw",ImVec2(200,50)))
@@ -782,17 +693,44 @@ static bool Draw_Buttoms_of_Resize()
               sel_x2 = (int)((mousePos.x - origin.x) / g_scale);
                     sel_y2= (int)((mousePos.y - origin.y) / g_scale);
               std::cout<<"done pos 2"<<std::endl; 
+              Num_clecked=0;
               return true; 
              }
             }
             return false;  
 
-   }   
+   }     
+   
+   bool Take_One_pos() 
+   {
+                           if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&& g_image_hovered)
+    {
+                ImVec2 mousePos = ImGui::GetMousePos();
+            
+                    sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
+                    sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
+              std::cout<<"done pos "<<Num_clecked<<std::endl;
+               return true;
+    }  
+    return false;
+
+   }
 
    int tolerance=25;
 static bool Draw_Buttoms_of_select()
 {               
-     ImGui::Dummy(ImVec2(0, 15));// Vertical space 
+     if(!g_img) return false;
+
+      ImGui::Dummy(vertical_offset);// Vertical space 
+
+        if(ImGui::Button("Cancel Selection",ImVec2(300,50)))
+             {       
+                  g_img->set_selection();
+                  g_img->to_texture(g_tex);
+                  Num_clecked=0;
+             }
+
+             ImGui::Dummy(vertical_offset);// Vertical space 
 
     if(ImGui::Button("Rectangle",ImVec2(150,50))||select_the_shap==1)
      {               
@@ -803,7 +741,7 @@ static bool Draw_Buttoms_of_select()
          }
     }
     
-    ImGui::Dummy(ImVec2(0, 15));
+     ImGui::Dummy(vertical_offset);
 
      if(ImGui::Button("Circle",ImVec2(150,50))||select_the_shap==2)
      {     
@@ -816,54 +754,37 @@ static bool Draw_Buttoms_of_select()
 
 
      }
-      ImGui::Dummy(ImVec2(0, 15));
+       ImGui::Dummy(vertical_offset);
 
      if(ImGui::Button("Polygon",ImVec2(150,50))||select_the_shap==3)
      {     
          select_the_shap=3;
-          if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&& g_image_hovered)
-    {                Num_clecked++;
-                ImVec2 mousePos = ImGui::GetMousePos();
-            
-                    sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
-                    sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
-              std::cout<<"done pos "<<Num_clecked<<std::endl;
-              poly.push_back(point(sel_x1, sel_y1));
+
+        if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+                   {    
+                       
+                    g_img->polygon_selection();
+                      poly.clear();       // Stop drawing the lines
+                    Num_clecked = 0;
+                   }
+
+         if(Take_One_pos())
+         {
+              poly.push_back(point(sel_x1,sel_y1));
              g_img->add_point(sel_x1,sel_y1);
 
-    }    
-    if(applay_polygon)
-    {
-        g_img->polygon_selection();
-        applay_polygon=false;
-        g_img->update_texture(g_mask_tex,1);             // 3bSabour
-    }
+         }
+
      
     
 }
          
-        ImGui::SameLine();
+        
 
-            if(ImGui::Button("Apply",ImVec2(100,50)))
-             {       
-                    applay_polygon=true;
-                    poly.clear();       // يوقف رسم الخطوط والخط اللايف مع الماوس فوراً
-                    Num_clecked = 0;    // يرجع العداد للصفر عشان تبدأ شكل جديد براحتك
-             }
-
-
-
-      ImGui::Dummy(ImVec2(0, 15));
+     
            
-
-     if(ImGui::Button("Cancel Selection",ImVec2(300,50)))
-             {       
-                  g_img->set_selection();
-                 // g_img->to_texture(g_tex);                   // 3bSabour
-                  g_img->to_texture(g_mask_tex,1);              // 3bSabour
-                  Num_clecked=0;
-             }
-                ImGui::Dummy(ImVec2(0, 15));
+   
+                 ImGui::Dummy(vertical_offset);
            
      if(ImGui::Button("Show only selected",ImVec2(300,50)))
              {       
@@ -875,7 +796,7 @@ static bool Draw_Buttoms_of_select()
                  // g_img->update_texture(g_tex);
              }
 
-              ImGui::Dummy(ImVec2(0, 15));
+               ImGui::Dummy(vertical_offset);
            
      if(ImGui::Button("Reverse Selection",ImVec2(300,50)))
              {       
@@ -900,24 +821,8 @@ static bool Draw_Buttoms_of_select()
 
             
 
-            // ImGui::Dummy(ImVec2(0, 15));
-            ImGui::Dummy(ImVec2(0, 15)); 
-
-                   if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&& g_image_hovered)
-            {   Num_clecked++;
-                 ImVec2 mousePos = ImGui::GetMousePos();
-
-           
-                    sel_x1 = (int)((mousePos.x - origin.x) / g_scale);
-                    sel_y1 = (int)((mousePos.y - origin.y) / g_scale);
-              std::cout<<"done pos 1"<<std::endl;
-            //   g_img->narrow_magic_wand(sel_x1,sel_y1,tolerance);
-            
-                   
-             
-
-            }  
-            ImGui::Dummy(ImVec2(0, 15));
+            //  ImGui::Dummy(vertical_offset);
+             ImGui::Dummy(vertical_offset);
 
 
                   if(ImGui::SliderInt("Tolerance",&tolerance,3,100))
@@ -925,27 +830,38 @@ static bool Draw_Buttoms_of_select()
                         
 
               }  
+              ImGui::Dummy(vertical_offset);
 
 
-               if(ImGui::Button("Narrow Magic wand",ImVec2(300,50)))
-             {  
+               if(ImGui::Button("Narrow Magic wand",ImVec2(300,50))||select_the_shap==4)
+             {   select_the_shap=4;  
+                
                     
-              
-                  g_img->narrow_magic_wand(sel_x1,sel_y1,tolerance);
-                  g_img->to_texture(g_tex);
-                  g_img->update_texture(g_mask_tex,1);
+                  if(Take_One_pos())
+                  {
+
+                      g_img->narrow_magic_wand(sel_x1,sel_y1,tolerance);
+                      g_img->to_texture(g_tex);
+
+                  }
       
 
 
             } 
+            ImGui::Dummy(vertical_offset);
 
-                if(ImGui::Button("Broad Magic wand",ImVec2(300,50)))
-             {  
+                if(ImGui::Button("Broad Magic wand",ImVec2(300,50))||  select_the_shap==6)
+             {    select_the_shap=6;
+                       
                     
-              
-                  g_img->broad_magic_wand(sel_x1,sel_y1,tolerance);
-                  g_img->to_texture(g_tex);
-                  g_img->update_texture(g_mask_tex,1);
+                
+                 if(Take_One_pos())
+                  {
+
+                      g_img->broad_magic_wand(sel_x1,sel_y1,tolerance);
+                      g_img->to_texture(g_tex);
+                     
+                  }
       
 
 
@@ -960,11 +876,49 @@ static bool Draw_Buttoms_of_select()
 
 
 
+static void Draw_Warning_Popup() // Warning message 
+{    
+     if(!g_img) return ;
 
+    if (!show_warning) return;
 
+    ImGuiViewport* vp = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Appearing);
 
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize;
 
+    if (ImGui::Begin("Warning", &show_warning, flags))
+    {
+        ImGui::Text("Are you sure you want to reset all changes?");
+        ImGui::Text("Unsaved changes might be lost.");
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
 
+        if (ImGui::Button("Yes", ImVec2(140.0f, 40.0f)))
+        {
+            if (g_img)
+            {
+                g_img->remove_changes();
+                g_img->to_texture(g_tex);
+                g_img->cpy_current_ForSlider(false);
+                The_Last_Cpy_img = false;
+                Store_last_state_img = false;
+                Save_Filter = -1;
+            }
+            show_warning = false;
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Cancel", ImVec2(140.0f, 40.0f)))
+        {
+            show_warning = false;
+        }
+    }
+    ImGui::End();
+}
 
 
 
@@ -977,33 +931,35 @@ void draw_ui()
     static bool ready = false;
     if (!ready) { init_ui(); ready = true; }   // مرة واحدة بس
 
-    // draw_menu_bar();
+    
      draw_toolbar();
     draw_layers_panel();
     draw_image_window();
-
-
-
-
+    Draw_Warning_Popup();
 
 //    Draw_Test();
    
 }
 
+ 
 
-static bool t=false;
-static bool s=false;
+
 static  float finalVal=-1;
-bool Active[2]={false};
  int indexToSlid=-1;
-static bool Draw_Sliders()
-{                
-     
-    if(!w){g_img->cpy_current_ForSlider(false);w=true;}
 
-     ImGui::Dummy(ImVec2(0, 15));
-           
-     if(ImGui::Button("Save",ImVec2(150,50)))
+static bool Draw_Sliders()
+{                  
+     if(!g_img) return false;
+
+    if(!Store_last_state_img)
+    {    g_img->cpy_current_ForSlider(false);
+         Store_last_state_img=true;
+    }
+
+     ImGui::Dummy(vertical_offset);
+
+    
+     if( centered_button("Save", ImVec2(150, 45), ui_colors::Blue()))
     {       
             
                 g_img->cpy_current_ForSlider(true); // Current=Slider
@@ -1012,22 +968,27 @@ switch (indexToSlid)
 {
     case 0:
         g_img->apply_filter(&image::Brightness,finalVal);
+        finalVal=0;
         break;
 
     case 1:
        g_img->apply_filter(&image::contrast,finalVal);
+       finalVal=1;
         break;
 
     case 2:
         g_img->apply_filter(&image::saturation,finalVal);
+        finalVal=1;
         break;
 
     case 3:
        g_img->apply_filter(&image::Blur,finalVal);
+       finalVal=0;
         break;
 
     case 4:
-        // الحالة 4
+       g_img->apply_filter(&image::Sharpen,sharpen);
+       finalVal=0;
         break;
 
     case 5:
@@ -1048,8 +1009,10 @@ switch (indexToSlid)
 }
             
            Bright=0;
-           contrast=1.5;
-           contrast=1.5;
+           contrast=1;
+           contrast=1;
+           Satration=1;
+           sharpen=0;
          g_img->to_texture(g_tex); 
         //  w=false;   
          g_img->cpy_current_ForSlider(false); //Slider=current
@@ -1057,7 +1020,7 @@ switch (indexToSlid)
     }  
       
     
-    ImGui::Dummy(ImVec2(0, 15));
+     ImGui::Dummy(vertical_offset);
 
    if(ImGui::SliderInt("Brightness",&Bright,-255,255))
 {                indexToSlid=0;
@@ -1069,7 +1032,7 @@ switch (indexToSlid)
 
 }      
 
-    ImGui::Dummy(ImVec2(0, 15));
+    ImGui::Dummy(vertical_offset);
     
    if(ImGui::SliderFloat("contrast",&contrast,0.0,3.0))
 {                 
@@ -1080,7 +1043,7 @@ switch (indexToSlid)
    g_img->to_texture(g_tex);
 
 }       
-   ImGui::Dummy(ImVec2(0, 15));
+   ImGui::Dummy(vertical_offset);
     
    if(ImGui::SliderFloat("saturation",&Satration,0.0,3.0))
 {                 
@@ -1091,7 +1054,7 @@ switch (indexToSlid)
    g_img->to_texture(g_tex);
 
 }      
-   ImGui::Dummy(ImVec2(0, 15));
+    ImGui::Dummy(vertical_offset);
 
     
    if(ImGui::SliderFloat("Blur",&Blur,1,25))
@@ -1100,6 +1063,17 @@ switch (indexToSlid)
     finalVal=Satration;
           g_img->cpy_current_ForSlider(true);
    g_img->apply_filter_without_saving(&image::Blur,Blur);
+   g_img->to_texture(g_tex);
+
+}  
+ ImGui::Dummy(vertical_offset);
+
+   if(ImGui::SliderFloat("Sharpen",&sharpen,0.0,3.0))
+{                 
+                 indexToSlid=4;
+    finalVal=sharpen;
+          g_img->cpy_current_ForSlider(true);
+   g_img->apply_filter_without_saving(&image::Sharpen,sharpen);
    g_img->to_texture(g_tex);
 
 }  
@@ -1112,8 +1086,9 @@ switch (indexToSlid)
 static bool Draw_Buttons_Crop()
 {               
         
-    
-     ImGui::Dummy(ImVec2(0, 15));
+     if(!g_img) return false;
+
+      ImGui::Dummy(vertical_offset);
      if(ImGui::Button("Crop_Rect",ImVec2(150,50))||select_the_shap==1)
      {  select_the_shap=1;
         if(Take_Two_pos())
