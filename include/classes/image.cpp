@@ -15,7 +15,7 @@ bool check_image(unsigned char* img)
 }
 /////////////////////////////////////////////////pixel handeling///////////////////////////////////
 
-//make pixel materix
+// make pixel materix
 void image::construct_pix()
 {
     int i=0,j=0,k=0;
@@ -193,7 +193,7 @@ void image::Return_To_Oreginal_img()
 void image::cpy_current_ForSlider(bool t)
  {    
           total=height*width*channels;
-         if(!t)
+         if(!t)  //  Slider=current
 
        {  
              
@@ -205,7 +205,7 @@ void image::cpy_current_ForSlider(bool t)
     else 
     {
       for(int i=0;i<total;i++)
-          current_state[i]=Slider[i];
+          current_state[i]=Slider[i]; //  Current=Slider
             conv_1d_3d();
     }
 
