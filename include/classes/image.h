@@ -5,13 +5,15 @@
 #include "cmodel_editor.h"
 // #include "selection.h"
 #include <vector>
+#include "helper.cpp"
 using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
-enum {RGB=0,YUV,HSV};
+
 enum {CCW=0,CW=1};
 
 class selection;
+//class help;
 
 class image{
     
@@ -21,7 +23,11 @@ class image{
     //friend class cmodel_editor;
 
     protected:
-        
+    //    tool boxs
+
+        cmodel_changer cmc;
+        help hlp;
+
     //    void copy_URL(const char* url);
         int original_height=0;
         int original_width=0;
@@ -53,7 +59,10 @@ class image{
     image();
     image(image*);
     image(int l,int w);
+    image(int l);
     void change_image();
+
+    ~image();
 
     bool is_loaded() const { return pix != nullptr; }
     void change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned char bb,unsigned char alph);

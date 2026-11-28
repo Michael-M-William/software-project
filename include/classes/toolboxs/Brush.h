@@ -2,8 +2,11 @@
 #include "image.h"
 class brush 
 {
+    //thic is not use
+
     private:
     int height ,width ;
+    int thic;
     unsigned char r=0 ,g=0 ,b=0;
     image * img ;
 

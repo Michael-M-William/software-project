@@ -34,17 +34,26 @@ file(GLOB CUST_classes
     include/classes/*.h
 )
 
+file(GLOB CUST_toolboxs 
+
+    include/classes/toolboxs/*.cpp
+    include/classes/toolboxs/*h
+)
+
 add_executable(${PROJECT_NAME}
     ${SRC_FILES}
     ${IMGUI_SOURCES}
     ${CUST_SOURCES}
+    ${CUST_toolboxs}
     ${CUST_classes}
+
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     include
     include/cust_h
     include/classes
+    include/classes/toolboxs
     libs/imgui
 )
 # target_include_directories(PhotoEditor PRIVATE
