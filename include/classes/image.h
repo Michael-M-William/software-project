@@ -11,6 +11,11 @@ enum {R=0,G,B};
 enum {Y=0,U,V};
 
 enum {CCW=0,CW=1};
+enum {michael=0,sabour=1};   // used in to_texture and update_texture functions below
+struct Lab
+{
+    double L, a, b;
+};
 
 class selection;
 //class help;
@@ -75,6 +80,9 @@ class image{
 
     //show on screen
     bool to_texture(Texture& out) const;
+    bool to_texture(Texture& out,bool pixel) const;   // give 0 if michael , 1 if 3bSabour using
+    bool update_texture(Texture& out) const;        // it updates the displayed content without needing to allocate and deacllocate new memory for GPU
+    bool update_texture(Texture& out ,bool x) const;   // does the same thing but for mask not current state
     
     //show
         void red_view();
@@ -91,19 +99,12 @@ class image{
     //YUV / YCbCr
     void convert_to_YUV();
     void RGB_to_YUV();
-
+    Lab RGB_to_Lab(unsigned char R, unsigned char G, unsigned char B);
 
 
     //sliders of
     void Brightness(int beta);
     void contrast(float k);
-
-
-    //void draw();
-    void Select();
-    void Copy();
-    void Paste();
-
 
     //filter
     void Grayscale();
@@ -114,6 +115,7 @@ class image{
     void threshold();
     void color_channel_isolation(int c); //temporary test
     void saturation(float k);
+    void Edge_detection(int);
     typedef void (image::*Filter)();
     typedef void (image::*I_Filter)(int);
     typedef void (image::*F_Filter)(float);
@@ -129,6 +131,9 @@ class image{
     bool valid_indices(int i,int j);
     unsigned char calibration(int val);
     void convolution(unsigned char Size,float**kernel,int mult);
+    int** convolution(signed char kernel[3][3]);
+    void magnitude(int**x,int**y,int&Max);
+    void scale(int**x,int s);
     void multipication(float**matrix);
     bool unify_dimensions();
     void restore_dimensions();
@@ -147,9 +152,11 @@ class image{
     void print1d();
     void print3d();
 
+    //////////////////////////// Painting /////////////////////////
 
+    unsigned char* paint_layer;       // don't use " new operator " except in constructor
 
-
+    ////////////////////////////////////////////////////////////
   //3bSabour 
 
     //History
@@ -179,7 +186,7 @@ public :
     bool can_undo();   // for GUI
     bool can_redo();   // GUI
 
-    void remove_changes();
+    void remove_changes();    //Resets the image
 
     //_______________________________________________//
 
@@ -188,16 +195,20 @@ public :
 
     // Selection class
 
-
     private :
     
     bool ** pixel_is_selected ;     //  Mask to selected image Pixels
+
+    // don't use " new operator " except in constructor in using mask
+    unsigned char* mask;   // shows the selected pixels on screen over the displayed image
+
     bool selection_is_on;           //! member not function for test 
-    bool mask_is_on;             // true if image mask is displayed
     struct point
     {
        int x;
        int y;
+       point() {}
+       point(int xx , int yy ) : x(xx) , y(yy) {}
     }; 
     vector<point> polygon;
 
@@ -217,15 +228,18 @@ public :
 
     void reset_selection();     // Clears the Selection , Avoids Selection Accumaltion if wasnot needed 
     void set_selection();       // Disables Selection  , Every Pixel can be modified now
-    bool reverse_selction();   //reverses Selection , returns False if no selection applied
+    bool reverse_selection();   //reverses Selection , returns False if no selection applied
     
     void draw_line(int,int,int,int);
     bool isLine();   // returns true a set of points foram a straight line
 
     void fill_area() ;
 
-    void show_selected();    // Only Selected Area Appears 
-    void hide_selected();    // Not Selected Area Appears
+    void remove_not_selected();    // Only Selected Area Appears 
+    void remove_selected();    // Not Selected Area Appears
+    bool selection_is_applied();
+    void show_selection();
+    void hide_selection();
 
 
     //Rotation
