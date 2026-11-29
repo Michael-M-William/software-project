@@ -247,7 +247,6 @@
        int Max;
        magnitude(Gx,Gy,Max);
        scale(Gx,Max);
-      // unsigned char Thershold=100;
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -261,6 +260,47 @@
                      }
                    }
            }
+           for(int i=0;i<height;i++)
+           delete[] Gx[i];
+           delete[]Gx;
+           for(int i=0;i<height;i++)
+           delete[] Gy[i];
+           delete[]Gy;
+    }
+    void image::Pixlate(int k)
+    {
+        if(k<=1)return;
+        int r_sum,g_sum,b_sum;
+        for(int i=0;i<height;i+=k)
+        {
+            for(int j=0;j<width;j+=k)
+            {   r_sum=0,g_sum=0,b_sum=0;
+                for(int x=i;x<i+k;x++)
+                {
+                    for(int y=j;y<j+k;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           r_sum+=pix[x][y][0];
+                           g_sum+=pix[x][y][1];
+                           b_sum+=pix[x][y][2];
+                        }
+                    }
+                }
+                for(int x=i;x<i+k;x++)
+                {
+                    for(int y=j;y<j+k;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           pix[x][y][0]=static_cast<unsigned char>(static_cast<float>(r_sum)/(k*k));
+                           pix[x][y][1]=static_cast<unsigned char>(static_cast<float>(g_sum)/(k*k));
+                           pix[x][y][2]=static_cast<unsigned char>(static_cast<float>(b_sum)/(k*k));
+                        }
+                    }
+                }
+            }
+        }
     }
 void image::apply_filter(Filter filter)
 {
