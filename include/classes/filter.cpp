@@ -236,6 +236,72 @@
                     }
             }
     }
+    void image::Edge_detection(int Thershold)
+    {    
+        if(Thershold==0){return;}
+       Grayscale();
+       signed char Kx[3][3]={{-1,0,1},{-2,0,2},{-1,0,1}};
+       signed char Ky[3][3]={{-1,-2,-1},{0,0,0},{1,2,1}};
+       int**Gx=convolution(Kx);
+       int**Gy=convolution(Ky);
+       int Max;
+       magnitude(Gx,Gy,Max);
+       scale(Gx,Max);
+       for(int i=0;i<height;i++)
+           {
+               for(int j=0;j<width;j++)
+                   {
+                    if(pixel_is_selected[i][j])
+                     {
+                       unsigned char t=(pix[i][j][0]>=Thershold)?255:0;
+                       pix[i][j][0]=t;
+                       pix[i][j][1]=t;
+                       pix[i][j][2]=t;
+                     }
+                   }
+           }
+           for(int i=0;i<height;i++)
+           delete[] Gx[i];
+           delete[]Gx;
+           for(int i=0;i<height;i++)
+           delete[] Gy[i];
+           delete[]Gy;
+    }
+    void image::Pixlate(int k)
+    {
+        if(k<=1)return;
+        int r_sum,g_sum,b_sum;
+        for(int i=0;i<height;i+=k)
+        {
+            for(int j=0;j<width;j+=k)
+            {   r_sum=0,g_sum=0,b_sum=0;
+                for(int x=i;x<i+k;x++)
+                {
+                    for(int y=j;y<j+k;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           r_sum+=pix[x][y][0];
+                           g_sum+=pix[x][y][1];
+                           b_sum+=pix[x][y][2];
+                        }
+                    }
+                }
+                for(int x=i;x<i+k;x++)
+                {
+                    for(int y=j;y<j+k;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           pix[x][y][0]=static_cast<unsigned char>(static_cast<float>(r_sum)/(k*k));
+                           pix[x][y][1]=static_cast<unsigned char>(static_cast<float>(g_sum)/(k*k));
+                           pix[x][y][2]=static_cast<unsigned char>(static_cast<float>(b_sum)/(k*k));
+                        }
+                    }
+                }
+            }
+        }
+    }
 void image::apply_filter(Filter filter)
 {
     store_state(current_state,height,width);
