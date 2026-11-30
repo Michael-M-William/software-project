@@ -16,7 +16,7 @@ bool check_image(unsigned char* img)
 }
 /////////////////////////////////////////////////pixel handeling///////////////////////////////////
 
-//make pixel materix
+// make pixel materix
 void image::construct_pix()
 {
     int i=0,j=0,k=0;
@@ -61,11 +61,59 @@ void image::conv_to_1d()//over wrire over img
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
 
-image::image(int l,int w)
+image::image(int l,int w)//:URL(url)                       //will it copy right //prob1
 {
-    //here constructor
+    if(URL!="brush")copy_URL("brush");                          //solve the 2 problems
+    channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
+    height =l;
+    original_height=l;
+    width = w;
+    original_width=w;
+    total=height*width*channels;
+    //test;
+
+
+    img = new unsigned char [total];
+    current_state = new unsigned char [total];
+    Slider = new unsigned char [total];
+
+    for(long long i=0  ; i< l*w ; i++)
+    {
+        img[i*channels] = 255;         ///R
+        img[i*channels +1] = 255;    //G    
+        img[i*channels + 2] = 255;     //B
+        img[i*channels +3] = 0;      //T
+    }
+
+    for(long long i=0  ; i< total ; i++)
+    {current_state[i] = img[i]; }
+
+    if (pix==NULL)construct_pix();
+    conv_1d_3d();
+    //delete[]img;
+
+    //3bSabour
+   // int big = max(height,width);
+    pixel_is_selected = new bool*[l];
+    for(int i = 0 ; i < l ; i++)
+     { pixel_is_selected[i] = new bool[l];}
+    for(int i = 0 ; i < l ; i++)
+        for(int j = 0 ; j < l ; j++)
+            pixel_is_selected[i][j] = 1;
+    
+    mask = new unsigned char[l*l*4];   //must be 4 not channels , it always use transparency
+    for(int i = 0 ; i < l*l ; i++)  // mask is initially transparent and has green color
+    {
+        mask[i*channels] = 0;
+        mask[i*channels +1] = 0;        
+        mask[i*channels + 2] = 100;
+        mask[i*channels +3] = 0;
+    }
+    //set_selection();
+    //mask_is_on = false;
 
 }
+
 
 image::image(const char* url)//:URL(url)                       //will it copy right //prob1
 {
@@ -136,8 +184,8 @@ image::~image()
     delete[]URL;
     delete[]img;
     delete[]current_state;
-    h.delete_3d_arr(pix,height,width,channels);
-    h.delete_2d_arr(pixel_is_selected,height,width);
+    hlp.delete_3d_arr(pix,height,width,channels);
+    hlp.delete_2d_arr(pixel_is_selected,height,width);
 
 }
 
@@ -295,7 +343,7 @@ void image::change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned ch
 void image::cpy_current_ForSlider(bool t)
  {    
           total=height*width*channels;
-         if(!t)
+         if(!t)  //  Slider=current
 
        {  
              
@@ -307,7 +355,7 @@ void image::cpy_current_ForSlider(bool t)
     else 
     {
       for(int i=0;i<total;i++)
-          current_state[i]=Slider[i];
+          current_state[i]=Slider[i]; //  Current=Slider
             conv_1d_3d();
     }
 

@@ -5,10 +5,11 @@
 #include "cmodel_editor.h"
 // #include "selection.h"
 #include <vector>
+#include "helper.cpp"
 using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
-enum {RGB=0,YUV,HSV};
+
 enum {CCW=0,CW=1};
 enum {michael=0,sabour=1};   // used in to_texture and update_texture functions below
 struct Lab
@@ -17,6 +18,7 @@ struct Lab
 };
 
 class selection;
+//class help;
 
 class image{
     
@@ -26,7 +28,11 @@ class image{
     //friend class cmodel_editor;
 
     protected:
-        
+    //    tool boxs
+
+        cmodel_changer cmc;
+        help hlp;
+
     //    void copy_URL(const char* url);
         int original_height=0;
         int original_width=0;
@@ -58,7 +64,10 @@ class image{
     image();
     image(image*);
     image(int l,int w);
+    image(int l);
     void change_image();
+
+    ~image();
 
     bool is_loaded() const { return pix != nullptr; }
     void change_pix(int l,int w,unsigned char rr,unsigned char gg,unsigned char bb,unsigned char alph);
@@ -107,6 +116,7 @@ class image{
     void color_channel_isolation(int c); //temporary test
     void saturation(float k);
     void Edge_detection(int);
+    void Pixlate(int k);
     typedef void (image::*Filter)();
     typedef void (image::*I_Filter)(int);
     typedef void (image::*F_Filter)(float);
