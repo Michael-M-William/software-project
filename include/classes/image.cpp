@@ -3,6 +3,7 @@
 #include <iostream>
 #include <GLFW/glfw3.h>
 #include "image.h"
+#include "history.h"
 #include <cmath>
 #include<cstring>
 using namespace std;
@@ -152,7 +153,8 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
      { 
         pixel_is_selected[i] = new bool[big];
      }
-    
+
+     history = new History();
     set_selection();
 
 }

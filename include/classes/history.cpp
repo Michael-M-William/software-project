@@ -4,7 +4,7 @@
 #include "image.h"
 
 using namespace std;
-
+/*
 void image::store_state(unsigned char* before_change,int h , int w)
 {
     if (before_change == nullptr  || max_states == 0)
@@ -18,7 +18,7 @@ void image::store_state(unsigned char* before_change,int h , int w)
     incoming_state -> hgt = h;
     incoming_state -> wdth = w;
 
-    // Remove the oldest state if history is full.
+    // Remove the oldest state if History is full.
     if (UndoFlow.size() >= max_states)
     {
         delete[] UndoFlow.front();
@@ -28,7 +28,7 @@ void image::store_state(unsigned char* before_change,int h , int w)
     // Add the new snapshot.
     UndoFlow.push_back(incoming_state);
 
-    // A new edit invalidates the redo history.
+    // A new edit invalidates the redo History.
     for (auto state : RedoFlow)
         delete[] state;
 
@@ -121,6 +121,182 @@ void image::remove_changes()
 
     for(int i = 0 ; i < height*width*channels ; i++)
     { current_state[i] = img[i];
+        Slider[i]=img[i];
+    }
+    construct_pix();
+}
+    */
+
+
+///////////////////////////////// History Class ////////////////////
+
+void History::store_state(unsigned char* before_change, int h , int w, int c, int edit_type)
+{
+    if (before_change == nullptr  || max_states == 0)
+        return;
+
+    display_state* incoming_state = new display_state;
+    long long pixels_of_state = h*w*c;
+    incoming_state -> snapshot = new unsigned char[pixels_of_state];
+    for(long long i = 0 ; i < pixels_of_state ; i++ )
+    (incoming_state->snapshot)[i]  = before_change[i];
+    incoming_state -> hgt = h;
+    incoming_state -> wdth = w;
+    incoming_state -> status = edit_type;
+
+    // Remove the oldest state if History is full.
+    if (UndoFlow.size() >= max_states)
+    {
+        delete[] UndoFlow.front();
+        UndoFlow.erase(UndoFlow.begin());
+    }
+
+    // Add the new snapshot.
+    UndoFlow.push_back(incoming_state);
+
+    // A new edit invalidates the redo History.
+    for (auto state : RedoFlow)
+        delete[] state;
+
+    RedoFlow.clear();
+}  
+
+bool History::undo(unsigned char*& present , int& h , int& w ,int& edit_type)
+{
+    if(present == nullptr) {cout<<"No Displayed Image!\n"; return false;}
+    if( !can_undo() ) 
+    {
+        cout<<"Undo Limit has been reached\n";
+        return false;
+    }
+
+    display_state* removed_state = new display_state;    // set the snapshot for saving in redo 
+    removed_state -> snapshot = present;
+    removed_state -> hgt = h;
+    removed_state -> wdth = w;
+
+    RedoFlow.push_back(removed_state);        //saved in redo
+         // present bacomes past
+
+    present = UndoFlow.back() -> snapshot;    // set current state details
+    h = UndoFlow.back() -> hgt;
+    w = UndoFlow.back() ->wdth;
+    edit_type = UndoFlow.back() -> status;
+   // construct_pix();           // after each call for undo , redo you must reconstruct the image
+    UndoFlow.pop_back();                    // last prev degraded once
+
+    return true;
+}
+
+bool History::redo(unsigned char*& past , int& h , int& w , int& edit_type)
+{
+    if(past == nullptr) {return false;}
+    if( !can_redo() )
+    {
+        cout<<"Redo Limit has been reached\n";
+        return false;
+    }
+
+    display_state* restored_state = new display_state;
+    restored_state -> snapshot = past;
+    restored_state -> hgt = h;
+    restored_state -> wdth = w;
+
+    UndoFlow.push_back(restored_state);
+        // past becomes present
+    past = RedoFlow.back() -> snapshot;
+    h = RedoFlow.back() ->hgt;
+    w = RedoFlow.back() -> wdth;
+    edit_type = UndoFlow.back() -> status;
+    // construct_pix();           // after each call for undo , redo you must reconstruct the image
+    RedoFlow.pop_back();
+
+    return true;
+}
+
+bool History::can_undo()
+{ return !UndoFlow.empty(); }
+
+bool History::can_redo()
+{ return !RedoFlow.empty(); }
+
+bool History::isDuplicate()
+{ return dupl > 0; }
+
+void History::store_dummy()
+{ ++dupl; }
+
+void History::remove_dummy()
+{ --dupl; }
+
+void History::clear_history()
+{     
+   // set_selection();
+    for(auto state : UndoFlow)
+        delete[] state;
+    UndoFlow.clear();
+
+    for(auto state : RedoFlow)
+        delete[] state;
+    RedoFlow.clear();
+
+    dupl = 0;
+
+    /*
+    delete[] current_state;
+    delete[] Slider;
+
+    height = original_height;
+    width = original_width;
+    current_state = new unsigned char[height*width*channels];
+    Slider = new unsigned char[height*width*channels];
+
+    for(int i = 0 ; i < height*width*channels ; i++)
+    { current_state[i] = img[i];
+        Slider[i]=img[i];
+    }
+    construct_pix();
+    */
+}
+
+void image::store_state()
+{
+    history -> store_state(current_state,height,width,channels,edit_type);
+}
+
+bool image::undo()
+{
+    if( history -> isDuplicate() ) { history -> remove_dummy(); edit_type = Was_Dummy; return false;}
+
+    history -> undo(current_state,height,width,edit_type);
+    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    return true;
+}
+
+bool image::redo()
+{
+    if( edit_type == Was_Dummy ) { history -> store_dummy(); return false;}
+
+    history -> redo(current_state,height,width,edit_type);
+    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    return true;
+}
+
+void image::remove_changes()
+{
+    history -> clear_history();
+
+    delete[] current_state;
+    delete[] Slider;
+
+    height = original_height;
+    width = original_width;
+    current_state = new unsigned char[height*width*channels];
+    Slider = new unsigned char[height*width*channels];
+
+    for(int i = 0 ; i < height*width*channels ; i++)
+    { 
+        current_state[i] = img[i];
         Slider[i]=img[i];
     }
     construct_pix();

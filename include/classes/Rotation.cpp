@@ -34,7 +34,7 @@ void image::H_Mirror_gui()
 {         
     
     set_selection();           // no meaning for old selection after rotation
-    store_state(current_state,height,width);
+    history->store_state(current_state,height,width,channels,Was_Resize);
     conv_1d_3d();
     h_mirror();
     conv_to_1d();
@@ -42,17 +42,17 @@ void image::H_Mirror_gui()
 
 void image::V_Mirror_gui()
 { 
-     set_selection(); 
-    store_state(current_state,height,width);
+    set_selection(); 
+    history->store_state(current_state,height,width,channels,Was_Resize);
     conv_1d_3d();
     v_mirror();
     conv_to_1d();
 }
-
+/*
 void image::rotate_90_clockwise()
 {  
-     set_selection(); 
-    store_state(current_state,height,width);
+    set_selection(); 
+    history->store_state(current_state,height,width,channels,Was_Resize);
     conv_1d_3d();
     Transpose();
     v_mirror();
@@ -61,17 +61,18 @@ void image::rotate_90_clockwise()
 
 void image::rotate_90_ccw()
 {   
-     set_selection(); 
+    set_selection(); 
     store_state(current_state,height,width);
     conv_1d_3d();
     v_mirror(); 
     Transpose();
     conv_to_1d() ;
 }
+    */
 
 void image::Rotate(bool direction)      
 {
-    store_state(current_state,height,width);
+    history->store_state(current_state,height,width,channels,Was_Resize);
     conv_1d_3d();
     set_selection();            // no meaning for old selection after rotation
 
@@ -126,7 +127,7 @@ void image::Rotate(bool direction)
 
 void image::Crop(int x1 , int y1 , int x2 , int y2)
 { 
-    store_state(current_state,height,width);
+    history->store_state(current_state,height,width,channels,Was_Resize);
     conv_1d_3d();
 
    int y_max = y1 > y2 ? y1 : y2 ;

@@ -344,7 +344,7 @@ void image::fill_area()
 void image::remove_not_selected()
 {
     if( !selection_is_on ) { cout<<"No Selection Applied\n"; return;}
-    store_state(current_state,height,width);
+   history->store_state(current_state,height,width,channels,Was_Filter);
     conv_1d_3d();
     for(int i = 0 ; i < height ; i++)
      for(int j =0 ; j < width ; j++)
