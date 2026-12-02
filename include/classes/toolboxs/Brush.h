@@ -7,7 +7,7 @@ class brush
     private:
     int height ,width ;
     int thic;
-    unsigned char r=0 ,g=0 ,b=0;
+    unsigned char r=0 ,g=0 ,b=0,T=0;
     image * img ;
 
 
