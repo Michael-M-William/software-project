@@ -116,6 +116,8 @@ class image{
     void color_channel_isolation(int c); //temporary test
     void saturation(float k);
     void Edge_detection(int);
+    void Pixlate(int k);
+    void Pixel_Art(int);
     typedef void (image::*Filter)();
     typedef void (image::*I_Filter)(int);
     typedef void (image::*F_Filter)(float);

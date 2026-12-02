@@ -31,7 +31,9 @@ void image::h_mirror()              // swap upper and lower halves of the image
 }
 
 void image::H_Mirror_gui()
-{
+{         
+    
+    set_selection();           // no meaning for old selection after rotation
     store_state(current_state,height,width);
     conv_1d_3d();
     h_mirror();
@@ -39,7 +41,8 @@ void image::H_Mirror_gui()
 }
 
 void image::V_Mirror_gui()
-{
+{ 
+     set_selection(); 
     store_state(current_state,height,width);
     conv_1d_3d();
     v_mirror();
@@ -47,7 +50,8 @@ void image::V_Mirror_gui()
 }
 
 void image::rotate_90_clockwise()
-{
+{  
+     set_selection(); 
     store_state(current_state,height,width);
     conv_1d_3d();
     Transpose();
@@ -56,7 +60,8 @@ void image::rotate_90_clockwise()
 }
 
 void image::rotate_90_ccw()
-{
+{   
+     set_selection(); 
     store_state(current_state,height,width);
     conv_1d_3d();
     v_mirror(); 

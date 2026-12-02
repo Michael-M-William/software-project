@@ -14,7 +14,7 @@ enum ToolIcon {
     TI_DROP, TI_IMAGE_ADD, TI_FILTERS, TI_WAND, TI_CROP,
     TI_BRUSH,      // فرشة رسم
     TI_RESIZE,     // تغيير الحجم
-    // TI_SLIDERS     // ضبط الصورة (Sliders)
+    TI_SLIDERS     // ضبط الصورة (Sliders)
 };
 
 // =====================================================================
@@ -359,15 +359,15 @@ inline void Crop(const Ctx& k)
     k.dl->AddPolyline(b, 3, k.col, 0, k.th);
 }
 
-// inline void Sliders(const Ctx& k)        // 3 خطوط أفقية كل واحد فيه مقبض
-// {
-//     const float ys[3] = { 0.25f, 0.50f, 0.75f };   // ارتفاع كل خط
-//     const float kx[3] = { 0.30f, 0.68f, 0.44f };   // مكان المقبض على كل خط
-//     for (int i = 0; i < 3; i++) {
-//         k.Line(0.12f, ys[i], 0.88f, ys[i]);
-//         k.dl->AddCircleFilled(k.P(kx[i], ys[i]), k.R(0.085f), k.col, 12);
-//     }
-// }
+inline void Sliders(const Ctx& k)        // 3 خطوط أفقية كل واحد فيه مقبض
+{
+    const float ys[3] = { 0.25f, 0.50f, 0.75f };   // ارتفاع كل خط
+    const float kx[3] = { 0.30f, 0.68f, 0.44f };   // مكان المقبض على كل خط
+    for (int i = 0; i < 3; i++) {
+        k.Line(0.12f, ys[i], 0.88f, ys[i]);
+        k.dl->AddCircleFilled(k.P(kx[i], ys[i]), k.R(0.085f), k.col, 12);
+    }
+}
 
 } // namespace tbicons
 
@@ -395,7 +395,7 @@ inline void draw_tool_icon(ImDrawList* dl, ToolIcon icon, ImVec2 center, float s
         case TI_CROP:        tbicons::Crop(k);       break;
         case TI_BRUSH:       tbicons::Brush(k);      break;
         case TI_RESIZE:      tbicons::Resize(k);     break;
-        // case TI_SLIDERS:     tbicons::Sliders(k);    break;
+     case TI_SLIDERS:     tbicons::Sliders(k);    break;
     }
 }
 
