@@ -12,6 +12,8 @@ using namespace std;
     r = 255;
     b = 0;
     g = 0;
+
+    thic=11;
     }
 
 
@@ -60,11 +62,11 @@ void brush::circle_selection(int x0 , int y0 , int x1 , int y1)
         //x0 , y0  are the center
         //x1 , y1 random point on the circumference
         int r_squared = (x0-x1)*(x0-x1) + (y0-y1)*(y0-y1) ;
-        int r = round(sqrt(r_squared));
-        int x_min = max(0,x0-r);  //j
-        int y_min = max(0,y0-r);  //i
-        int y_max = min(height,y0+r+1);
-        int x_max = min(width,x0+r+1);
+        int r_ckl = round(sqrt(r_squared));
+        int x_min = max(0,x0-r_ckl);  //j
+        int y_min = max(0,y0-r_ckl);  //i
+        int y_max = min(height,y0+r_ckl+1);
+        int x_max = min(width,x0+r_ckl+1);
 
         // shaping bounds of the square holds the circle and looping to get points acheive circle equation
 
