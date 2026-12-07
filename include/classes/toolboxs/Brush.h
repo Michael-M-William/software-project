@@ -18,4 +18,10 @@ class brush
     void draw_line(int x1 , int y1 , int x2 , int y2,int thickness=10);
     void Draw_Circle(int x0 , int y0 , int x1 , int y1);
 
+    void undo();
+    void redo();
+    void store_state();
+    void store_dummy();
+    void remove_changes();
+
 };

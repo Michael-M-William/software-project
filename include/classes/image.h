@@ -6,9 +6,11 @@
 // #include "selection.h"
 #include <vector>
 #include "helper.cpp"
+#include "history.h"
 using namespace std;
 enum {R=0,G,B};
 enum {Y=0,U,V};
+enum { Was_Filter = 0 , Was_Resize = 1 , Was_Dummy = 2};    // saving edit status in history to decide if recosntructing the image or not
 
 enum {CCW=0,CW=1};
 enum {michael=0,sabour=1};   // used in to_texture and update_texture functions below
@@ -18,6 +20,7 @@ struct Lab
 };
 
 class selection;
+class History;
 //class help;
 
 class image{
@@ -154,10 +157,19 @@ class image{
     void print1d();
     void print3d();
 
-    //////////////////////////// Painting /////////////////////////
+    //////////////////////////// History /////////////////////////
 
     unsigned char* paint_layer;       // don't use " new operator " except in constructor
-
+    unsigned char *Slider;    // the image currently displayed
+    unsigned char *current_state ;    // the image currently displayed
+    History* history;
+    int edit_type;
+    void store_state(int editType = 0);    // store Filter as default
+   // void store_dummy();
+    bool undo();     // undo change
+    bool redo();     // redo removed change
+    void remove_changes();    //Resets the image
+    /*
     ////////////////////////////////////////////////////////////
   //3bSabour 
 
@@ -171,8 +183,6 @@ private :
         int hgt;
         int wdth;
     };
-    unsigned char *current_state ;    // the image currently displayed
-    unsigned char *Slider;    // the image currently displayed
     vector<image_state*> UndoFlow ;    //stores images forward sequence
     vector<image_state*> RedoFlow;   // stores  images backward sequence
     const int max_states = 25 ;
@@ -185,10 +195,11 @@ public :
     void store_state();
     bool undo();     // undo change
     bool redo();     // redo removed change
+    void remove_changes();    //Resets the image
     bool can_undo();   // for GUI
     bool can_redo();   // GUI
 
-    void remove_changes();    //Resets the image
+    */
 
     //_______________________________________________//
 
@@ -236,7 +247,9 @@ public :
     bool isLine();   // returns true a set of points foram a straight line
 
     void fill_area() ;
-
+    void fill_area(int x_min, int y_min,int x_max,int y_max);
+    bool is_on_line(vector<point> line , point p);
+    
     void remove_not_selected();    // Only Selected Area Appears 
     void remove_selected();    // Not Selected Area Appears
     bool selection_is_applied();
