@@ -247,7 +247,6 @@
        int Max;
        magnitude(Gx,Gy,Max);
        scale(Gx,Max);
-      // unsigned char Thershold=100;
        for(int i=0;i<height;i++)
            {
                for(int j=0;j<width;j++)
@@ -261,6 +260,135 @@
                      }
                    }
            }
+           for(int i=0;i<height;i++)
+           delete[] Gx[i];
+           delete[]Gx;
+           for(int i=0;i<height;i++)
+           delete[] Gy[i];
+           delete[]Gy;
+    }
+    void image::Pixlate(int k)
+    {
+        if(k<=1)return;
+        int r_sum,g_sum,b_sum;
+        for(int i=0;i<height;i+=k)
+        {
+            for(int j=0;j<width;j+=k)
+            {   r_sum=0,g_sum=0,b_sum=0;
+                for(int x=i;x<i+k;x++)
+                {
+                    for(int y=j;y<j+k;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           r_sum+=pix[x][y][0];
+                           g_sum+=pix[x][y][1];
+                           b_sum+=pix[x][y][2];
+                        }
+                    }
+                }
+                for(int x=i;x<i+k;x++)
+                {
+                    for(int y=j;y<j+k;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           pix[x][y][0]=static_cast<unsigned char>(static_cast<float>(r_sum)/(k*k));
+                           pix[x][y][1]=static_cast<unsigned char>(static_cast<float>(g_sum)/(k*k));
+                           pix[x][y][2]=static_cast<unsigned char>(static_cast<float>(b_sum)/(k*k));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    void image::Pixel_Art(int num)
+    {if(num==1)return;
+        int pixels=4;
+        int h=(height+pixels-1)/pixels;
+        int w=(width+pixels-1)/pixels;
+        int ii=0,jj=0;
+         unsigned char arr[h][w][3];
+         int r_sum,g_sum,b_sum;
+        for(int i=0;i<height;i+=pixels)
+        {
+            for(int j=0;j<width;j+=pixels)
+            {   r_sum=0,g_sum=0,b_sum=0;int count=0;
+                for(int x=i;x<i+pixels;x++)
+                {
+                    for(int y=j;y<j+pixels;y++)
+                    {
+                        if(valid_indices(x,y))
+                        {
+                           r_sum+=pix[x][y][0];
+                           g_sum+=pix[x][y][1];
+                           b_sum+=pix[x][y][2];
+                           count++;
+                        }
+                    }
+                }
+                    if(ii<h&&jj<w){
+                    arr[ii][jj][0]=static_cast<unsigned char>(static_cast<float>(r_sum)/(count));
+                    arr[ii][jj][1]=static_cast<unsigned char>(static_cast<float>(g_sum)/(count));
+                    arr[ii][jj][2]=static_cast<unsigned char>(static_cast<float>(b_sum)/(count));
+                    }
+                    jj++;
+                    if(jj==w){jj=0;ii++;}
+            }
+        }
+      
+        struct colors{unsigned char red,green,blue;};
+         //num=4;
+        colors quantized[num*num*num];
+        int counter=0;
+for (int r=0;r<num;r++)
+{
+    for (int g=0;g<num;g++)
+    {
+        for (int b=0;b<num;b++)
+        {
+            quantized[counter].red=r*(255/(num-1));
+            quantized[counter].green=g*(255/(num-1));
+            quantized[counter].blue =b*(255/(num-1));
+            counter++;
+        }
+    }
+}
+        for(int i=0;i<h;i++)
+        {
+            for(int j=0;j<w;j++)
+            {
+                int Min=999999;
+                int index=0;
+                for(int k=0;k<num*num*num;k++)
+                {
+                    int diff=abs((int)arr[i][j][0]-(int)quantized[k].red)+
+                    abs((int)arr[i][j][1]-(int)quantized[k].green)+
+                    abs((int)arr[i][j][2]-(int)quantized[k].blue);
+                    if(diff<Min){Min=diff;index=k;}
+                }
+                arr[i][j][0]=quantized[index].red;
+                arr[i][j][1]=quantized[index].green;
+                arr[i][j][2]=quantized[index].blue;
+            }
+        }
+        for(int i=0;i<height;i+=pixels)
+        {
+            for(int j=0;j<width;j+=pixels)
+            {
+              for(int x=i;x<i+pixels;x++)
+              {
+                for(int y=j;y<j+pixels;y++)
+                {
+                    if(valid_indices(x,y)&&i/pixels<h&&j/pixels<w){
+                    pix[x][y][0]=arr[i/pixels][j/pixels][0];
+                    pix[x][y][1]=arr[i/pixels][j/pixels][1];
+                    pix[x][y][2]=arr[i/pixels][j/pixels][2];
+                    }
+                }
+              }
+            }
+        }
     }
 void image::apply_filter(Filter filter)
 {
