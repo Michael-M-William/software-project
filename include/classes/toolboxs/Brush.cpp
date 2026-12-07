@@ -70,8 +70,8 @@ void brush::Draw_Circle(int x0 , int y0 , int x1 , int y1)
         int rd = round(sqrt(r_squared));
         int x_min = max(0,x0-rd);  //j
         int y_min = max(0,y0-rd);  //i
-        int y_max = min(height,y0+rd+1);
-        int x_max = min(width,x0+rd+1);
+        int y_max = min(img->get_height(),y0+rd+1);
+        int x_max = min(img->get_width(),x0+rd+1);
 
         // shaping bounds of the square holds the circle and looping to get points acheive circle equation
 
@@ -85,6 +85,25 @@ void brush::Draw_Circle(int x0 , int y0 , int x1 , int y1)
             }
         }
         return;
+    }
+
+    void brush::undo()
+    {
+        img->undo();
+    }
+    void brush::redo()
+    {
+        img->redo();
+    }
+    void brush::store_state()
+    {
+        img->store_state(Was_Filter);
+    }
+    void brush::remove_changes()
+    {
+        img->remove_changes();
+        for(int i = 0 ; i < height*width*4 ; i++)
+                img->current_state[i] = 0;
     }
 
     

@@ -72,7 +72,7 @@ image::image(int l,int w)//:URL(url)                       //will it copy right 
     original_width=w;
     total=height*width*channels;
     //test;
-
+    history = new History();
 
     img = new unsigned char [total];
     current_state = new unsigned char [total];
@@ -94,16 +94,16 @@ image::image(int l,int w)//:URL(url)                       //will it copy right 
     //delete[]img;
 
     //3bSabour
-   // int big = max(height,width);
-    pixel_is_selected = new bool*[l];
-    for(int i = 0 ; i < l ; i++)
-     { pixel_is_selected[i] = new bool[l];}
-    for(int i = 0 ; i < l ; i++)
-        for(int j = 0 ; j < l ; j++)
+    int big = max(l,w);
+    pixel_is_selected = new bool*[big];
+    for(int i = 0 ; i < big ; i++)
+     { pixel_is_selected[i] = new bool[big];}
+    for(int i = 0 ; i < big ; i++)
+        for(int j = 0 ; j < big ; j++)
             pixel_is_selected[i][j] = 1;
     
-    mask = new unsigned char[l*l*4];   //must be 4 not channels , it always use transparency
-    for(int i = 0 ; i < l*l ; i++)  // mask is initially transparent and has green color
+    mask = new unsigned char[big*big*4];   //must be 4 not channels , it always use transparency
+    for(int i = 0 ; i < big*big ; i++)  // mask is initially transparent and has green color
     {
         mask[i*channels] = 0;
         mask[i*channels +1] = 0;        
@@ -155,6 +155,7 @@ image::image(const char* url)//:URL(url)                       //will it copy ri
      }
 
      history = new History();
+     edit_type = Was_Filter;
     set_selection();
 
 }

@@ -190,10 +190,13 @@ static void draw_toolbar()
     {
         cancel_filter_preview();
         g_img->undo();
+        p_img->undo();                // 3bSabour history Brush
         g_img->to_texture(g_tex);
+        p_img->to_texture(p_paint_layer);  // 3bSabour history Brush
         g_img->to_texture(g_mask_tex, 1);
         g_img->cpy_current_ForSlider(false);
         The_Last_Cpy_img = false;
+
     }
     ImGui::SameLine();
 
@@ -201,6 +204,8 @@ static void draw_toolbar()
     {
         cancel_filter_preview();
         g_img->redo();
+        p_img->redo();             // 3bSabour history Brush
+        p_img->to_texture(p_paint_layer); // 3bSabour history Brush
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex, 1);
         g_img->cpy_current_ForSlider(false);
@@ -600,7 +605,8 @@ static bool Draw_Buttoms_of_Filters()
     {
         bool changed = (Save_Filter != -1) || Bright != 0 || contrast != 1;
         if(changed)
-        {      
+        {   
+            p_img->store_state();  
             run_pipeline(true);
             g_img->cpy_current_ForSlider(false); // Slider = النتيجة الجديدة (أساس للفلتر الجاي)
         }
@@ -640,6 +646,8 @@ static bool Draw_Buttoms_of_Resize()
     if(ImGui::Button("V mirror",ImVec2(150,50)))
      {            
         g_img->V_Mirror_gui();
+        p_img->V_Mirror_gui();                      // 3bSabour history Brush
+        p_img->update_texture(p_paint_layer);       // 3bSabour history Brush
         g_img->update_texture(g_tex);
         g_img->update_texture(g_mask_tex,1);
 
@@ -648,6 +656,8 @@ static bool Draw_Buttoms_of_Resize()
      if(ImGui::Button("H mirror",ImVec2(150,50)))
      { 
         g_img->H_Mirror_gui();
+        p_img->H_Mirror_gui();                      // 3bSabour history Brush
+        p_img->update_texture(p_paint_layer);       // 3bSabour history Brush
         g_img->update_texture(g_tex);
         g_img->update_texture(g_mask_tex,1);
 
@@ -657,9 +667,10 @@ static bool Draw_Buttoms_of_Resize()
 
      if(ImGui::Button("Rotate 90 cw",ImVec2(200,50)))
      {
+            p_img->Rotate(1);       // 3bSabour history Brush
             g_img->Rotate(1);
             // g_img->swapp();
-
+        p_img->to_texture(p_paint_layer);       // 3bSabour history Brush
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex,1);
 
@@ -669,7 +680,9 @@ static bool Draw_Buttoms_of_Resize()
 
  if(ImGui::Button("Rotate 90 ccw",ImVec2(200,50)))
      {
+        p_img->Rotate(0);            // 3bSabour history Brush
           g_img->Rotate(0);
+        p_img->to_texture(p_paint_layer);       // 3bSabour history Brush
         g_img->to_texture(g_tex);
           g_img->to_texture(g_mask_tex,1);
 
@@ -911,7 +924,9 @@ static void Draw_Warning_Popup() // Warning message
         if (ImGui::Button("Yes", ImVec2(140.0f, 40.0f)))
         {
             if (g_img)
-            {            
+            {         
+                p_img->remove_changes();             // 3bSabour history Brush  
+                p_img->to_texture(p_paint_layer);      // 3bSabour history Brush   
                  g_img->to_texture(g_mask_tex, 1);   // 3bSabour
                 g_img->remove_changes();
                 g_img->to_texture(g_tex);
@@ -980,31 +995,37 @@ static bool Draw_Sliders()
 switch (indexToSlid)
 {
     case 0:
+        p_img->store_state();                     // 3bSabour history Brush
         g_img->apply_filter(&image::Brightness,finalVal);
         finalVal=0;
         break;
 
     case 1:
+        p_img->store_state();                 // 3bSabour history Brush
        g_img->apply_filter(&image::contrast,finalVal);
        finalVal=1;
         break;
 
     case 2:
+        p_img->store_state();                 // 3bSabour history Brush
         g_img->apply_filter(&image::saturation,finalVal);
         finalVal=1;
         break;
 
     case 3:
+        p_img->store_state();             // 3bSabour history Brush
        g_img->apply_filter(&image::Blur,finalVal);
        finalVal=0;
         break;
 
     case 4:
+        p_img->store_state();                 // 3bSabour history Brush
        g_img->apply_filter(&image::Sharpen,sharpen);
        finalVal=0;
         break;
 
     case 5:
+        p_img->store_state();                         // 3bSabour history Brush
          g_img->apply_filter(&image::Edge_detection,Edge_det);
        finalVal=0;
         break;
@@ -1028,6 +1049,7 @@ switch (indexToSlid)
            Satration=1;
            sharpen=0;
          g_img->to_texture(g_tex); 
+         p_img->to_texture(p_paint_layer);        // 3bSabour history Brush
         //  w=false;   
          g_img->cpy_current_ForSlider(false); //Slider=current
 
@@ -1118,6 +1140,8 @@ static bool Draw_Buttons_Crop()
         if(Take_Two_pos())
         {
             g_img->Crop(sel_x1,sel_y1,sel_x2,sel_y2);
+            p_img->Crop(sel_x1,sel_y1,sel_x2,sel_y2);
+            p_img->to_texture(p_paint_layer);
             g_img->to_texture(g_tex);
              g_img->to_texture(g_mask_tex, 1);   
         }
@@ -1140,7 +1164,8 @@ static bool Draw_paint()
               select_the_shap=2;
         if(Take_Two_pos())
         {         
-           
+           p_img->store_state();          // 3bSabour history Brush
+           g_img->store_state();            // 3bSabour history Brush
             p_brush->Draw_Circle(sel_x1, sel_y1, sel_x2, sel_y2);
             p_img->to_texture(p_paint_layer);
          
@@ -1156,7 +1181,8 @@ static bool Draw_paint()
               select_the_shap=3;
         if(Take_Two_pos())
         {         
-           
+           p_img->store_state();              // 3bSabour history Brush
+           g_img->store_state();                // 3bSabour history Brush
             p_brush->draw_line(sel_x1, sel_y1, sel_x2, sel_y2);
             p_img->to_texture(p_paint_layer);
          

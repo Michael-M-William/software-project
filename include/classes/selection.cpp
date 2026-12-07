@@ -34,7 +34,7 @@ void image::set_selection()
             pixel_is_selected[i][j] = 1 ;
             mask[i*width*channels + j*channels + 3] = 0;
         }
-     }    
+     }  
     return;
 }
 
@@ -60,9 +60,9 @@ bool image::selection_is_applied()
 
 void image::narrow_magic_wand(int x, int y , int tolerance )
 {
+    reset_selection();
     if( x >= width || x < 0 || y >= height || y < 0) 
         {cout<<"Error bounds Accessing in narrow_magic_wand\n"; return;}
-    reset_selection();
     conv_1d_3d();
     queue<point> neighbour;    // stores indicies of connected points to ref point
     point ref(x,y);                  //reference point
@@ -231,24 +231,33 @@ void image::circle_selection(int x0 , int y0 , int x1 , int y1)
     }
 void image::add_point(int x , int y)
 {
-    point p; p.x = x ; p.y = y; polygon.push_back(p);   
+    point p; p.x = x ; p.y = y; polygon.push_back(p); 
 }
 
 
 void  image::polygon_selection()
 {
-    reset_selection();
     if( polygon.size() < 3 ) { cout<<"At least 3 non-straight Points needed !\n"; return ;}
     if( !isLine() ) {return;}
-
+    reset_selection();
+    int x_max=0 , x_min=width-1 , y_min = height-1 , y_max = 0;
+    vector<point> line;
     for(int i = 0 ; i < polygon.size() ; i++)
     {
         point p1 = polygon[i];
         point p2 = polygon[(i+1)%polygon.size()];
-        draw_line( p1.x  ,p1.y , p2.x , p2.y );
-       
+        x_max = max(x_max,p1.x);
+        x_min = min(x_min,p1.x);
+        y_max = max(y_max,p1.y);
+        y_min = min(y_min,p1.y);
+        draw_line( p1.x  ,p1.y , p2.x , p2.y);    
+        line.clear();
     }
-     fill_area();
+    x_max = min(x_max,width-1);
+    x_min = max(x_min,0);
+    y_max = min(y_max,height-1);
+    y_min = max(y_min,0);
+    fill_area(x_min,y_min,x_max,y_max);
 }
 
 bool image::isLine()
@@ -260,7 +269,6 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
 {
     int dx = abs(x2-x1);      //  dx = ∆j
     int dy = abs(y2-y1);      //  dy = ∆i
-
     int xdir = x2 > x1 ? 1 : -1 ;
     if( x1 == x2 ) { xdir = 0 ;}    // xdir is the direction of horizontal movement ( j axis ) 
     
@@ -270,6 +278,7 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
     int err = dx - dy ;      // error factor of Bresenham algorihtm
 
     pixel_is_selected[y1][x1] = 1;  //starting pixel is always true , so i made it true before making any modifications in axes
+    mask[y1*width*channels + x1*channels + 3] = 100;
     while( x1 != x2 || y1 != y2)
     {
         int e = 2 * err ;
@@ -291,7 +300,6 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
 
 void image::fill_area() 
 {
-
     for(int i = 0 ; i < height ; i++)  // moving around each row
     {
         int left = 0 , right = width-1 ;  
@@ -340,6 +348,111 @@ void image::fill_area()
     return; 
 }
 
+/*
+void image::fill_area(int x_min , int y_min , int x_max , int y_max)
+{
+    queue<int> interval;
+    for(int i = y_min ; i <= y_max ; i++)
+    {
+        int j ;
+        for( j = x_min ; j <= x_max ; j++)
+        {
+            if(pixel_is_selected[i][j] && !pixel_is_selected[i][j+1])
+            {
+                
+                for( int k = 0 ; k < boundry.size() ; k++)
+                {
+                    if( binary_search(boundry[k],point(j,i)) )
+                        interval.push(j);
+                }
+            }
+        }
+        if(pixel_is_selected[i][j] && !pixel_is_selected[i][j-1])
+        {
+            for( int k = 0 ; k < boundry.size() ; k++)
+            {
+                if( binary_search( boundry[k],point(j,i)) )
+                    interval.push(j);
+            }
+        }
+        while( !interval.empty() )
+        {
+          int  start = - 1 , end = -1;
+            start = interval.front();
+            interval.pop();
+            if( !interval.empty())
+            {
+                end = interval.front();
+                interval.pop();
+            }
+            if( start>= 0 && end >= 0)
+            {
+                for(j = start ; j <= end ; j++)
+                {
+                    pixel_is_selected[i][j] = 1;
+                    mask[i*width*channels + j*channels + 3] = 100;
+                }
+            }
+        }
+    }
+}
+*/
+
+void image::fill_area(int x_min, int y_min, int x_max, int y_max)
+{
+    vector<double> intersections;
+
+    for (int i = y_min; i <= y_max; i++)
+    {
+        intersections.clear();
+
+        double scan_y = i + 0.5;
+
+        // Find intersections with polygon edges
+        for (int k = 0; k < polygon.size(); k++)
+        {
+            point p1 = polygon[k];
+            point p2 = polygon[(k + 1) % polygon.size()];
+
+            // Ignore horizontal edges and handle shared vertices
+            if (p1.y == p2.y)
+                continue;
+
+            double ymin = min(p1.y, p2.y);
+            double ymax = max(p1.y, p2.y);
+
+            if (scan_y >= ymin && scan_y < ymax)
+            {
+                double x = p1.x +
+                    (scan_y - p1.y) *
+                    (p2.x - p1.x) /
+                    (double)(p2.y - p1.y);
+
+                intersections.push_back(x);
+            }
+        }
+
+        // Sort intersections from left to right
+        sort(intersections.begin(), intersections.end());
+
+        // Fill between pairs
+        for (int k = 0; k + 1 < intersections.size(); k += 2)
+        {
+            int start = ceil(intersections[k] - 0.5);
+            int end   = floor(intersections[k + 1] - 0.5);
+
+            start = max(start, x_min);
+            end   = min(end, x_max);
+
+            for (int j = start; j <= end; j++)
+            {
+                pixel_is_selected[i][j] = 1;
+
+                mask[i * width * channels + j * channels + 3] = 100;
+            }
+        }
+    }
+}
 
 void image::remove_not_selected()
 {
@@ -351,6 +464,14 @@ void image::remove_not_selected()
         if(!pixel_is_selected[i][j])
         pix[i][j][3] = 0;        // not selected becomes totally Transparent
     conv_to_1d();
+}
+bool image::is_on_line(vector<point> line , point p)
+{
+    for(int i = 0 ; i < line.size() ; i++)
+    {
+        if( p.x == line[i].x && p.y == line[i].y) { return true;}
+    }
+    return false;
 }
 
 void image::remove_selected()

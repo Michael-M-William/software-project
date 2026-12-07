@@ -163,7 +163,8 @@ class image{
     unsigned char *current_state ;    // the image currently displayed
     History* history;
     int edit_type;
-    void store_state();
+    void store_state(int editType = 0);    // store Filter as default
+   // void store_dummy();
     bool undo();     // undo change
     bool redo();     // redo removed change
     void remove_changes();    //Resets the image
@@ -245,7 +246,9 @@ public :
     bool isLine();   // returns true a set of points foram a straight line
 
     void fill_area() ;
-
+    void fill_area(int x_min, int y_min,int x_max,int y_max);
+    bool is_on_line(vector<point> line , point p);
+    
     void remove_not_selected();    // Only Selected Area Appears 
     void remove_selected();    // Not Selected Area Appears
     bool selection_is_applied();

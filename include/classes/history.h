@@ -7,13 +7,16 @@ class History {
 
 private :
 
-    int dupl;             // (duplicate) if continuous sequence of states is identical don't save but increase the count
+    bool first_was_dummy;
     struct display_state       // the needed details for the image displayed
     {
         unsigned char *snapshot;
         int hgt;
         int wdth;
         int status;
+        int dupl;             // (duplicate) if continuous sequence of states is identical don't save but increase the count
+        int dupl_limit;       // informs redo when to stop restoring dummies
+        display_state() : dupl(0) , dupl_limit(0) {}
     };
    // unsigned char *current_state ;    // the image currently displayed
    // unsigned char *Slider;    // the image currently displayed
@@ -23,10 +26,11 @@ private :
     
 public :
 
-    History() : dupl(0) {}
+    History() : first_was_dummy(0) {}
 
     bool isDuplicate();
-    void store_dummy();
+    bool store_dummy();
+    bool wasDummy();
     void remove_dummy();
     unsigned char * get_current_state();
    //void set_current_state(unsigned char* recent);  // use it after applying any edit implementation

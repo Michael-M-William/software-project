@@ -304,21 +304,21 @@
     }
 void image::apply_filter(Filter filter)
 {
-    history->store_state(current_state,height,width,channels,Was_Filter);
+     store_state();
      conv_1d_3d();
      (this->*filter)();
      conv_to_1d();
 }
 void image::apply_filter(I_Filter filter,int val)
 {
-    history->store_state(current_state,height,width,channels,Was_Filter);
+     store_state();
       conv_1d_3d();
      (this->*filter)(val);
      conv_to_1d();
 }
 void image::apply_filter(F_Filter filter,float val)
 {
-     history->store_state(current_state,height,width,channels,Was_Filter);
+     store_state();
      conv_1d_3d();
      (this->*filter)(val);
      conv_to_1d();

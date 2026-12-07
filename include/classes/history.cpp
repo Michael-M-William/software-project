@@ -144,21 +144,31 @@ void History::store_state(unsigned char* before_change, int h , int w, int c, in
     incoming_state -> wdth = w;
     incoming_state -> status = edit_type;
 
-    // Remove the oldest state if History is full.
+    // Remove the oldest state if History is full
     if (UndoFlow.size() >= max_states)
     {
+        // if(UndoFlow.front() -> dupl > 0 )   // remove one dummy of the begin and decrement their number
+        // {
+        //     UndoFlow.front() -> dupl--;
+        //     UndoFlow.front() -> dupl_limit--;
+        // }
+        // else        // first stored state wasnot dummy so delete immediatally
+        // {
         delete[] UndoFlow.front();
         UndoFlow.erase(UndoFlow.begin());
+       // }
     }
 
-    // Add the new snapshot.
+    // Add the new state
     UndoFlow.push_back(incoming_state);
 
-    // A new edit invalidates the redo History.
-    for (auto state : RedoFlow)
-        delete[] state;
 
-    RedoFlow.clear();
+   // if(edit_type != Was_Dummy)
+   // {
+        for (auto state : RedoFlow)
+            delete[] state;
+        RedoFlow.clear();
+  //  }
 }  
 
 bool History::undo(unsigned char*& present , int& h , int& w ,int& edit_type)
@@ -207,7 +217,7 @@ bool History::redo(unsigned char*& past , int& h , int& w , int& edit_type)
     past = RedoFlow.back() -> snapshot;
     h = RedoFlow.back() ->hgt;
     w = RedoFlow.back() -> wdth;
-    edit_type = UndoFlow.back() -> status;
+    edit_type = RedoFlow.back() -> status;
     // construct_pix();           // after each call for undo , redo you must reconstruct the image
     RedoFlow.pop_back();
 
@@ -221,13 +231,40 @@ bool History::can_redo()
 { return !RedoFlow.empty(); }
 
 bool History::isDuplicate()
-{ return dupl > 0; }
+{
+    if( can_undo() )
+     return UndoFlow.back()->dupl > 0; 
 
-void History::store_dummy()
-{ ++dupl; }
+    cout<<"No Stored States, so no Dummies :)\n";
+    return false;
+}
+
+bool History::store_dummy()
+{
+    if(UndoFlow.empty())
+    {
+        cout<<" ""Store_dummy"" saved nothing due to empty history Stack\n";
+        return false;
+    }
+    UndoFlow.back()-> dupl++;
+    UndoFlow.back()-> dupl_limit++;
+    return true;
+}
+
+bool History::wasDummy()    
+{
+    if(!UndoFlow.empty())
+    {return UndoFlow.back()->dupl < UndoFlow.back()->dupl_limit;}
+    cout<<" ""can_restore_dummy()"" error\n";
+    return false; 
+}
 
 void History::remove_dummy()
-{ --dupl; }
+{
+    if( can_undo() )
+    { UndoFlow.back()-> dupl--; return; }
+    cout<<" ""isDuplicate"" , ""remove_dummy"" have Errors , this message shouldnot appear in the Logic wanted \n";
+}
 
 void History::clear_history()
 {     
@@ -239,8 +276,6 @@ void History::clear_history()
     for(auto state : RedoFlow)
         delete[] state;
     RedoFlow.clear();
-
-    dupl = 0;
 
     /*
     delete[] current_state;
@@ -258,27 +293,40 @@ void History::clear_history()
     construct_pix();
     */
 }
+// void image::store_dummy()
+// {
+//     if( ! history->store_dummy() )
+//     {
+//     // if no dummy stored ,store the displayed image and mark it as dummy for redo properly operation
+//         history -> store_state(current_state,height,width,channels,Was_Dummy);  
+//     }   
+// }
 
-void image::store_state()
+void image::store_state(int editType )
 {
-    history -> store_state(current_state,height,width,channels,edit_type);
+    history -> store_state(current_state,height,width,channels,editType);
 }
 
 bool image::undo()
 {
-    if( history -> isDuplicate() ) { history -> remove_dummy(); edit_type = Was_Dummy; return false;}
+  //  if( history -> isDuplicate() ) { history -> remove_dummy(); return false;}
 
     history -> undo(current_state,height,width,edit_type);
-    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    //if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    set_selection(); construct_pix();
     return true;
 }
 
 bool image::redo()
 {
-    if( edit_type == Was_Dummy ) { history -> store_dummy(); return false;}
-
-    history -> redo(current_state,height,width,edit_type);
-    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+   // if( history->wasDummy() || edit_type == Was_Dummy) { store_dummy(); return false;}
+  // bool isResize = false;
+   // if(edit_type == Was_Resize ) { isResize = true;}
+     history -> redo(current_state,height,width,edit_type);
+    
+        set_selection(); construct_pix();   // a resize was restored 
+    
+    //if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
     return true;
 }
 

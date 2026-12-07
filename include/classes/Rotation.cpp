@@ -31,10 +31,9 @@ void image::h_mirror()              // swap upper and lower halves of the image
 }
 
 void image::H_Mirror_gui()
-{         
-    
+{           
     set_selection();           // no meaning for old selection after rotation
-    history->store_state(current_state,height,width,channels,Was_Resize);
+    store_state(Was_Resize);
     conv_1d_3d();
     h_mirror();
     conv_to_1d();
@@ -43,7 +42,7 @@ void image::H_Mirror_gui()
 void image::V_Mirror_gui()
 { 
     set_selection(); 
-    history->store_state(current_state,height,width,channels,Was_Resize);
+    store_state(Was_Resize);
     conv_1d_3d();
     v_mirror();
     conv_to_1d();
@@ -72,9 +71,9 @@ void image::rotate_90_ccw()
 
 void image::Rotate(bool direction)      
 {
-    history->store_state(current_state,height,width,channels,Was_Resize);
-    conv_1d_3d();
+    store_state(Was_Resize);
     set_selection();            // no meaning for old selection after rotation
+    conv_1d_3d();
 
     int new_height = width;
     int new_width = height;
@@ -127,7 +126,7 @@ void image::Rotate(bool direction)
 
 void image::Crop(int x1 , int y1 , int x2 , int y2)
 { 
-    history->store_state(current_state,height,width,channels,Was_Resize);
+    store_state(Was_Resize);
     conv_1d_3d();
 
    int y_max = y1 > y2 ? y1 : y2 ;
@@ -141,6 +140,9 @@ void image::Crop(int x1 , int y1 , int x2 , int y2)
     
     int dy = abs(y_max - y_min ) +1;
     int dx = abs(x_max - x_min ) +1;
+
+    // Crop size limitation
+  //  if( dy < 50 || dx < 50) { cout<<"Minimum Size is 50x50\n"; return;}
 
     unsigned char*** temp = pix;
 
