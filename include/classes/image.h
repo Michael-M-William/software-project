@@ -212,10 +212,10 @@ public :
     
     bool ** pixel_is_selected ;     //  Mask to selected image Pixels
 
-    // don't use " new operator " except in constructor in using mask
     unsigned char* mask;   // shows the selected pixels on screen over the displayed image
 
     bool selection_is_on;           //! member not function for test 
+    bool wand_is_on;
     struct point
     {
        int x;
@@ -256,6 +256,7 @@ public :
     void show_selection();
     void hide_selection();
 
+    void erase_rec(int , int , int , int);
 
     //Rotation
 

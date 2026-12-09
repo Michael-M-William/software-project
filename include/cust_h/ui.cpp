@@ -758,28 +758,51 @@ static bool Draw_Buttoms_of_Resize()
    }
 
    int tolerance=25;
+   static bool show_mask = false;
 static bool Draw_Buttoms_of_select()
 {               
      if(!g_img) return false;
 
-      ImGui::Dummy(vertical_offset);// Vertical space 
+    ImGui::Dummy(vertical_offset);// Vertical space 
 
+    ImGui::BeginDisabled( ! g_img->selection_is_applied() );
+
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.5f, 0.0f, 0.0f, 1.0f));
+    
         if(ImGui::Button("Cancel Selection",ImVec2(300,50)))
              {       
                   g_img->set_selection();
                   g_img->to_texture(g_tex);
                   Num_clecked=0;
                   g_img->to_texture(g_mask_tex,1);
+                  show_mask = false;
              }
+    ImGui::PopStyleColor();
 
              ImGui::Dummy(vertical_offset);// Vertical space 
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.0f, 0.36f, 1.0f));
+
+    if(ImGui::Button("Except Part",ImVec2(150,50))||select_the_shap==10)
+     {               
+         select_the_shap=10;
+          if(Take_Two_pos()) 
+         {
+            {g_img->erase_rec(sel_x1,sel_y1,sel_x2,sel_y2); }
+            g_img->to_texture(g_mask_tex,1);
+         }
+    }
+
+    ImGui::PopStyleColor();
+    ImGui::EndDisabled();
+
+            ImGui::Dummy(vertical_offset);  
 
     if(ImGui::Button("Rectangle",ImVec2(150,50))||select_the_shap==1)
      {               
          select_the_shap=1;
           if(Take_Two_pos()) 
          {
-            g_img->rec_selection(sel_x1,sel_y1,sel_x2,sel_y2);
+            g_img->rec_selection(sel_x1,sel_y1,sel_x2,sel_y2); 
             g_img->to_texture(g_mask_tex,1);
          }
     }
@@ -824,52 +847,54 @@ static bool Draw_Buttoms_of_select()
      
     
 }
-         
-        
-
      
-           
-   
-                 ImGui::Dummy(vertical_offset);
-           
-     if(ImGui::Button("Show only selected",ImVec2(300,50)))
+    ImGui::Dummy(vertical_offset);
+
+    if( ! g_img->selection_is_applied() )
+    {
+        ImGui::BeginDisabled();
+    }
+
+        if (show_mask)
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.4f, 0.0f, 1.0f));  // color green
+        else
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.4f, 0.0f, 0.0f, 1.0f));  // color red
+            
+        if(ImGui::Button(show_mask ? "Show Mask" : "Hide Mask" , ImVec2(300,50) ) )
              {       
-                 if(g_img->selection_is_applied())              //3bSabour
-                 {
-                    g_img->show_selection();
-                    g_img->to_texture(g_mask_tex,1);           //3bSabour
-                 }
-                 // g_img->update_texture(g_tex);
+                if(show_mask) { g_img-> show_selection(); }
+                else          { g_img-> hide_selection(); }
+                show_mask = !show_mask;
+                g_img->to_texture(g_mask_tex,1);           //3bSabour
              }
+        
+        ImGui::PopStyleColor();
 
-               ImGui::Dummy(vertical_offset);
-           
-     if(ImGui::Button("Reverse Selection",ImVec2(300,50)))
-             {       
-                  g_img->reverse_selection();                  //3bSabour
-                  g_img->to_texture(g_mask_tex,1);
-             } 
+        ImGui::Dummy(vertical_offset);
+        
+        if(ImGui::Button("Reverse Selection",ImVec2(300,50)))
+                {       
+                    g_img->reverse_selection();                  //3bSabour
+                    g_img->to_texture(g_mask_tex,1);
+                } 
 
-             ImGui::Dummy(vertical_offset);
-           
-     if(ImGui::Button("Hide Selection",ImVec2(300,50)))
-             {       
-                  g_img->hide_selection();                  //3bSabour
-                  g_img->to_texture(g_mask_tex,1);
-             } 
+            ImGui::Dummy(vertical_offset);
 
-              ImGui::Dummy(vertical_offset);
+            if(ImGui::Button("Remove not Selected",ImVec2(300,50)))
+            {       
+                g_img->remove_not_selected();                  //3bSabour
+                g_img->update_texture(g_tex);
+                g_img->to_texture(g_mask_tex,1);
+            } 
 
-             if(ImGui::Button("Remove not Selected",ImVec2(300,50)))
-             {       
-                  g_img->remove_not_selected();                  //3bSabour
-                  g_img->update_texture(g_tex);
-                 g_img->to_texture(g_mask_tex,1);
-             } 
-
+    
+    if( !g_img->selection_is_applied() )
+    {
+        ImGui::EndDisabled();
+    }
         
              ImGui::Dummy(vertical_offset);
-
+             ImGui::Dummy(vertical_offset);
 
                   if(ImGui::SliderInt("Tolerance",&tolerance,3,100))
               {
@@ -911,11 +936,7 @@ static bool Draw_Buttoms_of_select()
                      
                   }
       
-
-
             } 
-
-
 
           return true;
 
