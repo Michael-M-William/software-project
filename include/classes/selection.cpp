@@ -60,7 +60,7 @@ bool image::selection_is_applied()
 
 void image::narrow_magic_wand(int x, int y , int tolerance )
 {
-    reset_selection();
+    // reset_selection();
     if( x >= width || x < 0 || y >= height || y < 0) 
         {cout<<"Error bounds Accessing in narrow_magic_wand\n"; return;}
     conv_1d_3d();

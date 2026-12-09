@@ -14,7 +14,8 @@ enum ToolIcon {
     TI_DROP, TI_IMAGE_ADD, TI_FILTERS, TI_WAND, TI_CROP,
     TI_BRUSH,      // فرشة رسم
     TI_RESIZE,     // تغيير الحجم
-    TI_SLIDERS     // ضبط الصورة (Sliders)
+    TI_SLIDERS ,   // ضبط الصورة (Sliders)
+    TI_COLOR_MODEL     // دوائر RGB متداخلة
 };
 
 // =====================================================================
@@ -369,6 +370,16 @@ inline void Sliders(const Ctx& k)        // 3 خطوط أفقية كل واحد 
     }
 }
 
+// 3 دوائر متداخلة زي قنوات RGB
+// في namespace tbicons، بدل الدالة القديمة ColorModel
+inline void ColorModelIcon(const Ctx& k)
+{
+    const float r = k.R(0.22f);
+    k.dl->AddCircleFilled(k.P(0.38f, 0.40f), r, IM_COL32(235,  70,  70, 190), 24); // R
+    k.dl->AddCircleFilled(k.P(0.62f, 0.40f), r, IM_COL32( 70, 210,  90, 190), 24); // G
+    k.dl->AddCircleFilled(k.P(0.50f, 0.62f), r, IM_COL32( 70, 130, 240, 190), 24); // B
+}
+
 } // namespace tbicons
 
 // ---------------------------------------------------------------------
@@ -395,7 +406,8 @@ inline void draw_tool_icon(ImDrawList* dl, ToolIcon icon, ImVec2 center, float s
         case TI_CROP:        tbicons::Crop(k);       break;
         case TI_BRUSH:       tbicons::Brush(k);      break;
         case TI_RESIZE:      tbicons::Resize(k);     break;
-     case TI_SLIDERS:     tbicons::Sliders(k);    break;
+        case TI_SLIDERS:     tbicons::Sliders(k);    break;
+        case TI_COLOR_MODEL: tbicons::ColorModelIcon(k); break;
     }
 }
 

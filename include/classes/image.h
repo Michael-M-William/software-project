@@ -269,6 +269,19 @@ public :
     void Resize();
     void Crop(int x0 , int y0 , int x1 , int y1);  
 
+
+
+    public :  
+    // for Color Model Editor
+        unsigned char* get_pixels();
+        int get_width();
+        int get_height();
+        image* make_copy() const;      // نسخة مستقلة بنفس الحالة (للمعاينة)
+        void pix_from_state();         // current_state -> pix
+        void state_from_pix();         // pix -> current_state
+
+        void set_from_rgba(const unsigned char* buf);   // buf: RGBA8 بحجم width*height*4
+
 };
 
 
