@@ -1,7 +1,7 @@
 #pragma once
 #include "image.h"
 using namespace std;
-enum {RGB=0,YUV,HSV,CMYK,OKLCH,LAB};
+enum {RGB=0,YUV=1,HSV=2,OKLCH=3,LAB=4};
 class image;
 class cmodel_changer
 {

@@ -405,4 +405,57 @@ Lab image::RGB_to_Lab(unsigned char R,
 
     return result;
 }
+ 
 
+
+//______________________returning pixels for Color Model Editor
+ 
+unsigned char* image::get_pixels()
+{
+    return current_state;
+}
+ int image::get_width()
+ {
+     return width;
+ }
+  int::image::get_height()
+  {
+    return height;
+  }
+
+void image::set_from_rgba(const unsigned char* buf)
+{
+    // نكتب في current_state اللي بيتعرض ومنه بيتعمل to_texture
+    for (int i = 0; i < height; i++)
+        for (int j = 0; j < width; j++)
+        {
+            const unsigned char* s = buf + (i * width + j) * 4;
+            unsigned char* d = current_state + (i * width + j) * channels;
+            for (int k = 0; k < channels; k++)
+                d[k] = s[k];   // channels = 4 في الكلاس ده
+        }
+
+    conv_1d_3d();   // نزامن pix مع current_state عشان أي فلتر لاحق يشتغل صح
+}
+
+image* image::make_copy() const
+{
+    image* c = new image(height, width);   // الـ ctor بياخد (الارتفاع، العرض)
+    c->color_state = color_state;
+    memcpy(c->current_state, current_state, total);
+    c->pix_from_state();
+    return c;
+}
+
+void image::pix_from_state()
+{
+    conv_1d_3d();
+}
+
+void image::state_from_pix()
+{
+    for (int i = 0; i < height; i++)
+        for (int j = 0; j < width; j++)
+            for (int k = 0; k < channels; k++)
+                current_state[k + (j * channels) + (i * width * channels)] = pix[i][j][k];
+}
