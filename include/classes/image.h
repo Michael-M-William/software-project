@@ -214,6 +214,7 @@ public :
 
     unsigned char* mask;   // shows the selected pixels on screen over the displayed image
 
+    int selected_pixels;
     bool selection_is_on;           //! member not function for test 
     bool wand_is_on;
     struct point

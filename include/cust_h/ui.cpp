@@ -782,7 +782,7 @@ static bool Draw_Buttoms_of_select()
              ImGui::Dummy(vertical_offset);// Vertical space 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.0f, 0.36f, 1.0f));
 
-    if(ImGui::Button("Except Part",ImVec2(150,50))||select_the_shap==10)
+    if(ImGui::Button("UnSelect Area",ImVec2(150,50))||select_the_shap==10)
      {               
          select_the_shap=10;
           if(Take_Two_pos()) 
