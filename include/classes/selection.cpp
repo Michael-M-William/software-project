@@ -12,6 +12,7 @@ using namespace std;
 void image::reset_selection()           
 {  
    // selection_is_on = true;
+   selected_pixels = 0;
    wand_is_on = false;
     for(int i = 0 ; i < height; i++)
      {  
@@ -26,6 +27,7 @@ void image::reset_selection()
 
 void image::set_selection()         
 {
+    selected_pixels = 0;
     selection_is_on = false;
     wand_is_on = false;
     polygon.clear();
@@ -43,7 +45,7 @@ void image::set_selection()
 bool image::reverse_selection()
 {
     if( !selection_is_on && !wand_is_on ) {cout<<"NO Selection Applied\n"; return false;}
-
+    selected_pixels = height*width - selected_pixels ;
     for(int i = 0 ; i < height ; i++)
      {  
         for(int j = 0 ; j < width ; j++)
@@ -51,7 +53,7 @@ bool image::reverse_selection()
             pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;
             mask[i*width*channels + j*channels + 3] = pixel_is_selected[i][j] ? 100 : 0 ;
         }
-     }    
+     }   
     return true;
 }
 
@@ -66,6 +68,7 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
         {cout<<"Error bounds Accessing in narrow_magic_wand\n"; return;}
     
     if( selection_is_on ) { reset_selection(); selection_is_on = false; }
+    if( !wand_is_on ) {reset_selection();}
     wand_is_on = true;
     conv_1d_3d();
 
@@ -114,8 +117,13 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
 
         if (distance_squared > tolerance * tolerance) { continue; }
 
-        pixel_is_selected[p.y][p.x] = 1;
-        mask[p.y*width*channels + p.x*channels +3 ] = 100;
+        if( !pixel_is_selected[p.y][p.x] )
+        {
+            selected_pixels++;
+            pixel_is_selected[p.y][p.x] = 1;
+            mask[p.y*width*channels + p.x*channels +3 ] = 100;
+        }
+        
         // setting directions
         int right = p.x + 1;
         int left = p.x - 1;
@@ -176,8 +184,13 @@ void image::broad_magic_wand(int x , int y , int tolerance)
 
             if (distance_squared <= tolerance * tolerance)
             {
-                pixel_is_selected[i][j] = 1;
-                mask[i*width*channels + j*channels +3] = 100;
+                if( !pixel_is_selected[i][j] )
+                {
+                    selected_pixels++;
+                    pixel_is_selected[i][j] = 1;
+                    mask[i*width*channels + j*channels +3] = 100;
+                }
+                
             }
         }
     }
@@ -201,8 +214,12 @@ void image::rec_selection(int x1 , int y1 , int x2 , int y2)
    {
     for(int j= x_min ; j < x_max ; j++)
     {
-        pixel_is_selected[i][j] = 1 ;
-        mask[i*width*channels + j*channels +3] = 100; 
+        if( !pixel_is_selected[i][j] )
+        {
+            selected_pixels++;
+            pixel_is_selected[i][j] = 1;
+            mask[i*width*channels + j*channels +3] = 100;
+        } 
     }
    }
 }
@@ -229,8 +246,12 @@ void image::circle_selection(int x0 , int y0 , int x1 , int y1)
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
                 if( d <= r_squared )
                     {
-                        pixel_is_selected[i][j] = 1 ;
-                        mask[i*width*channels + j*channels +3] = 100;
+                        if( !pixel_is_selected[i][j] )
+                        {
+                            selected_pixels++;
+                            pixel_is_selected[i][j] = 1;
+                            mask[i*width*channels + j*channels +3] = 100;
+                        }
                     }
             }
         }
@@ -285,8 +306,12 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
     
     int err = dx - dy ;      // error factor of Bresenham algorihtm
 
-    pixel_is_selected[y1][x1] = 1;  //starting pixel is always true , so i made it true before making any modifications in axes
-    mask[y1*width*channels + x1*channels + 3] = 100;
+    if( !pixel_is_selected[y1][x1])
+    {
+        pixel_is_selected[y1][x1] = 1;  //starting pixel is always true , so i made it true before making any modifications in axes
+        mask[y1*width*channels + x1*channels + 3] = 100;
+        selected_pixels++;
+    }
     while( x1 != x2 || y1 != y2)
     {
         int e = 2 * err ;
@@ -300,8 +325,12 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
             err += dx;
             y1 += ydir ;
         }
-        pixel_is_selected[y1][x1] = 1;
-        mask[y1*width*channels + x1*channels +3 ] = 100;
+        if( !pixel_is_selected[y1][x1] )
+        {
+            selected_pixels++;
+            pixel_is_selected[y1][x1] = 1;
+            mask[y1*width*channels + x1*channels +3] = 100;
+        }
     }
     return;
 }
@@ -454,9 +483,12 @@ void image::fill_area(int x_min, int y_min, int x_max, int y_max)
 
             for (int j = start; j <= end; j++)
             {
-                pixel_is_selected[i][j] = 1;
-
-                mask[i * width * channels + j * channels + 3] = 100;
+                if( !pixel_is_selected[i][j] )
+                {
+                    selected_pixels++;
+                    pixel_is_selected[i][j] = 1;
+                    mask[i*width*channels + j*channels +3] = 100;
+                }
             }
         }
     }
@@ -524,9 +556,18 @@ void image::erase_rec(int x1 , int y1 , int x2 , int y2)
    {
     for(int j= x_min ; j < x_max ; j++)
     {
-        pixel_is_selected[i][j] = 0 ;
-        mask[i*width*channels + j*channels +3] = 0; 
+       if( pixel_is_selected[i][j] )
+        {
+            selected_pixels--;
+            pixel_is_selected[i][j] = 0;
+            mask[i*width*channels + j*channels +3] = 0;
+        } 
     }
+   }
+   if( selected_pixels <= 0)
+   {
+        selection_is_on = false;
+        wand_is_on = false;
    }
 }
 
