@@ -371,22 +371,23 @@ prev_tool = g_select_tool;
 // ---------- Image view (النص) ----------
  
 
- void Draw_Rec() // We will use it in Draw_image_window for Select_the_shapion_Rec
+ void Draw_Rec(bool c_type = true) // We will use it in Draw_image_window for Select_the_shapion_Rec
  {
  ImDrawList* dl = ImGui::GetWindowDrawList();
-
+    int g_color = c_type ? 255 : 0;
+    int r_color = c_type ? 0  : 255;
             if (Num_clecked == 1)
             {
                 ImVec2 p1(origin.x + sel_x1 * g_scale, origin.y + sel_y1 * g_scale);//  اداثيات النقطة الاولى الثابته
                 ImVec2 p2 = ImGui::GetMousePos();
-                dl->AddRect(p1, p2, IM_COL32(0, 255, 0, 255), 0.0f, 0, 2.0f);
+                dl->AddRect(p1, p2, IM_COL32(r_color, g_color, 0, 255), 0.0f, 0, 2.0f);
             }
        
             else if (Num_clecked == 2)
             {
                 ImVec2 p1(origin.x + sel_x1 * g_scale, origin.y + sel_y1 * g_scale);
                 ImVec2 p2(origin.x + sel_x2 * g_scale, origin.y + sel_y2* g_scale);
-                dl->AddRect(p1, p2, IM_COL32(0, 255, 0, 255), 0.0f, 0, 2.0f);
+                dl->AddRect(p1, p2, IM_COL32(r_color, g_color, 0, 255), 0.0f, 0, 2.0f);
             }
 
  }
@@ -473,9 +474,7 @@ ImGui::SetNextWindowSize(
     )
 );
 
-    ImGui::Begin("Image", nullptr, kFixedFlags);
-            
-    
+ImGui::Begin("Image", nullptr, kFixedFlags);          
 
     if (g_tex.id)
     {
@@ -515,7 +514,8 @@ ImGui::SetNextWindowSize(
 
 if (g_select_tool == TOOL_SELECT||g_select_tool==TOOL_CROP||g_select_tool==TOOL_PAINT)   // رسم مستطيل مع الصورة 
         {        
-            if(select_the_shap==1)Draw_Rec();
+            if(select_the_shap==1 )Draw_Rec();
+            else if( select_the_shap == 10) Draw_Rec(false);
             else if(select_the_shap==2) Draw_circle();
             else if(select_the_shap==3);Draw_Polygon();
 
@@ -759,8 +759,8 @@ static bool Draw_Buttoms_of_select()
              ImGui::Dummy(vertical_offset);// Vertical space 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.0f, 0.36f, 1.0f));
 
-    if(ImGui::Button("UnSelect Area",ImVec2(150,50))||select_the_shap==10)
-     {               
+    if(ImGui::Button("UnSelect Area",ImVec2(300,50))||select_the_shap==10)
+     {              
          select_the_shap=10;
           if(Take_Two_pos()) 
          {
@@ -804,10 +804,10 @@ static bool Draw_Buttoms_of_select()
      if(ImGui::Button("Polygon",ImVec2(150,50))||select_the_shap==3)
      {     
          select_the_shap=3;
-
+          static  bool isDone = false;
         if(ImGui::IsMouseClicked(ImGuiMouseButton_Right))
                    {    
-                       
+                       isDone = true;
                     g_img->polygon_selection();
                       poly.clear();       // Stop drawing the lines
                     Num_clecked = 0;
@@ -816,9 +816,9 @@ static bool Draw_Buttoms_of_select()
 
          if(Take_One_pos())
          {
+            if( isDone ) { isDone = false ; g_img->clear_polygon();}
               poly.push_back(point(sel_x1,sel_y1));
              g_img->add_point(sel_x1,sel_y1);
-
          }
 
      
@@ -936,20 +936,20 @@ static void Draw_Warning_Popup() // Warning message
 
     if (ImGui::Begin("Warning", &show_warning, flags))
     {
-        ImGui::Text("Are you sure you want to reset all changes?");
-        ImGui::Text("Unsaved changes might be lost.");
+        ImGui::Text("Are you sure you want to RESET all changes?");
+        ImGui::Text("Unsaved changes will be lost.");
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
 
-        if (ImGui::Button("Yes", ImVec2(140.0f, 40.0f)))
+        if (ImGui::Button("Yes", ImVec2(140.0f, 50.0f)))
         {
             if (g_img)
             {         
                 p_img->remove_changes();             // 3bSabour history Brush  
-                p_img->to_texture(p_paint_layer);      // 3bSabour history Brush   
+                p_img->to_texture(p_paint_layer);      // 3bSabour history Brush 
+                g_img->remove_changes();  
                  g_img->to_texture(g_mask_tex, 1);   // 3bSabour
-                g_img->remove_changes();
                 g_img->to_texture(g_tex);
                 g_img->cpy_current_ForSlider(false);
                 The_Last_Cpy_img = false;
@@ -961,7 +961,7 @@ static void Draw_Warning_Popup() // Warning message
 
         ImGui::SameLine();
 
-        if (ImGui::Button("Cancel", ImVec2(140.0f, 40.0f)))
+        if (ImGui::Button("Cancel", ImVec2(140.0f, 50.0f)))
         {
             show_warning = false;
         }

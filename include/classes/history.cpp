@@ -341,7 +341,7 @@ void image::remove_changes()
     width = original_width;
     current_state = new unsigned char[height*width*channels];
     Slider = new unsigned char[height*width*channels];
-
+    set_selection();
     for(int i = 0 ; i < height*width*channels ; i++)
     { 
         current_state[i] = img[i];

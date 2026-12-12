@@ -262,6 +262,7 @@ void image::add_point(int x , int y)
     point p; p.x = x ; p.y = y; polygon.push_back(p); 
 }
 
+void image::clear_polygon() { polygon.clear(); selected_pixels = 0;}
 
 void  image::polygon_selection()
 {

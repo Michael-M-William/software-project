@@ -11,7 +11,7 @@ int main() {
     general_config();
     
     // Create window with graphics context
-    GLFWwindow* window = glfwCreateWindow(1280, 720, "best image editor ever", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1280, 720, "Photo Koshk", nullptr, nullptr);
     if (window == nullptr) {
         glfwTerminate();
         return 1;
