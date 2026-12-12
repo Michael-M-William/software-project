@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <cmath>
 #include "stb_image.h"
 #include "image.h"
 #include "history.h"
@@ -239,6 +240,7 @@
     void image::Edge_detection(int Thershold)
     {    
         if(Thershold==0){return;}
+        Blur(5);
        Grayscale();
        signed char Kx[3][3]={{-1,0,1},{-2,0,2},{-1,0,1}};
        signed char Ky[3][3]={{-1,-2,-1},{0,0,0},{1,2,1}};
@@ -291,7 +293,7 @@
                 {
                     for(int y=j;y<j+k;y++)
                     {
-                        if(valid_indices(x,y))
+                        if(valid_indices(x,y)&&pixel_is_selected[i][j])
                         {
                            pix[x][y][0]=static_cast<unsigned char>(static_cast<float>(r_sum)/(k*k));
                            pix[x][y][1]=static_cast<unsigned char>(static_cast<float>(g_sum)/(k*k));
@@ -336,40 +338,16 @@
                     if(jj==w){jj=0;ii++;}
             }
         }
-      
-        struct colors{unsigned char red,green,blue;};
-         //num=4;
-        colors quantized[num*num*num];
-        int counter=0;
-for (int r=0;r<num;r++)
-{
-    for (int g=0;g<num;g++)
-    {
-        for (int b=0;b<num;b++)
-        {
-            quantized[counter].red=r*(255/(num-1));
-            quantized[counter].green=g*(255/(num-1));
-            quantized[counter].blue =b*(255/(num-1));
-            counter++;
-        }
-    }
-}
+        int step=(255/(num-1));
         for(int i=0;i<h;i++)
         {
             for(int j=0;j<w;j++)
             {
-                int Min=999999;
-                int index=0;
-                for(int k=0;k<num*num*num;k++)
+                for(int k=0;k<3;k++)
                 {
-                    int diff=abs((int)arr[i][j][0]-(int)quantized[k].red)+
-                    abs((int)arr[i][j][1]-(int)quantized[k].green)+
-                    abs((int)arr[i][j][2]-(int)quantized[k].blue);
-                    if(diff<Min){Min=diff;index=k;}
+                   int num_of_steps=round((float)(arr[i][j][k])/step);
+                   arr[i][j][k]=num_of_steps*step;
                 }
-                arr[i][j][0]=quantized[index].red;
-                arr[i][j][1]=quantized[index].green;
-                arr[i][j][2]=quantized[index].blue;
             }
         }
         for(int i=0;i<height;i+=pixels)
@@ -380,7 +358,7 @@ for (int r=0;r<num;r++)
               {
                 for(int y=j;y<j+pixels;y++)
                 {
-                    if(valid_indices(x,y)&&i/pixels<h&&j/pixels<w){
+                    if(valid_indices(x,y)&&i/pixels<h&&j/pixels<w&&pixel_is_selected[i][j]){
                     pix[x][y][0]=arr[i/pixels][j/pixels][0];
                     pix[x][y][1]=arr[i/pixels][j/pixels][1];
                     pix[x][y][2]=arr[i/pixels][j/pixels][2];
