@@ -555,7 +555,7 @@ void Draw_Warning_Popup() // Warning message
 
     ImGuiViewport* vp = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(600.0f, 0.0f), ImGuiCond_Appearing);
 
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove;
 
@@ -570,7 +570,9 @@ void Draw_Warning_Popup() // Warning message
         if (ImGui::Button("Yes", ImVec2(140.0f, 50.0f)))
         {
             if (g_img)
-            {
+            { 
+                 p_img->set_selection();             // 3bSabour history Brush
+                 g_img->set_selection(); 
                 //____Reset_Zoom
                     zoom = 1.0f;
                     offsetX = 0.0f;

@@ -139,23 +139,19 @@ bool Draw_Buttoms_of_Resize()
             offsetX = 0.0f;
             offsetY = 0.0f;
         }
-         ImGui::Dummy(vertical_offset);
+         ImGui::Dummy(vertical_offset);        
 
-       
-        ImGui::Dummy(vertical_offset);
-        
-
-        if (ImGui::Button("Up")) offsetY += 30.0f;
+        if (ImGui::Button("Up")) offsetY -= 30.0f;
         ImGui::SameLine();
 
-        if (ImGui::Button("Down")) offsetY -= 30.0f;
+        if (ImGui::Button("Down")) offsetY += 30.0f;
 
         ImGui::Dummy(vertical_offset);
 
-        if (ImGui::Button("Left")) offsetX += 30.0f;
+        if (ImGui::Button("Left")) offsetX -= 30.0f;
         ImGui::SameLine();
 
-        if (ImGui::Button("Right")) offsetX -= 30.0f;
+        if (ImGui::Button("Right")) offsetX += 30.0f;
 
         // zooming sabour
         ImGui::Dummy(vertical_offset);

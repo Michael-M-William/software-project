@@ -168,6 +168,8 @@ class image{
    // void store_dummy();
     bool undo();     // undo change
     bool redo();     // redo removed change
+    bool can_undo();
+    bool can_redo();
     void remove_changes();    //Resets the image
     /*
     ////////////////////////////////////////////////////////////
