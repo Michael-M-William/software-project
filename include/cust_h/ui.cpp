@@ -3,8 +3,14 @@
 #include "ui_buttons.h"
 #include "ui_shapes.h"
 #include "brush.h"
-#include "imgui.h"
 #include "selection.h"
+#include "cmodel_editor.h"
+
+
+#include "ui.h"
+
+#include "imgui.h"
+
 #include "file_dialog.h"
 #include "texture.h"
 #include "image.h"
@@ -16,8 +22,31 @@
 #include <cstring>
 #include <iostream>
 #include <cmath>
+
 #include <vector>
 #include "toolbar_icons.h"
+
+//#include "CME_GUI.cpp"
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
+void save_image_1d(const char* filename, int width, int height, int channels, const unsigned char* data) {
+    if (!data || width <= 0 || height <= 0) return;
+
+    // 1. لو عاوز تحفظ بصيغة PNG (الأفضل لأنها تحافظ على الجودة وتدعم الشفافية)
+    // آخر باراميتر هو stride_in_bytes = width * channels
+    int success = stbi_write_png(filename, width, height, channels, data, width * channels);
+
+    // 2. أو لو عاوز تحفظ بصيغة JPG (آخر باراميتر هو الجودة من 1 إلى 100)
+    // int success = stbi_write_jpg(filename, width, height, ch
+    if (!success) {
+        std::cerr << "Failed to save image: " << filename << "\n";
+        return ;
+    }
+    cout << "Image saved successfully: " << filename << "\n";
+    return ;
+}
 #include "CME_GUI.h"
 
 using cme::COLOR_MODEL_COUNT;
@@ -303,6 +332,14 @@ void draw_toolbar()
         InvalidateCmcCache();
         g_cmc_open = true;
         g_select_tool = TOOL_COLOR_MODEL;
+    }
+
+    ImGui::SameLine();
+         if (icon_button("##CMC",TI_BRUSH, g_select_tool == CMC, "CMC", wide, 30.0f))
+    {
+        strcpy(Title_Left_window, "CMC");
+        Store_last_state_img = false;
+        g_select_tool = CMC;
     }
 
     ImGui::End();
