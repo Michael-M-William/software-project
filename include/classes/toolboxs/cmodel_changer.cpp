@@ -49,29 +49,44 @@ namespace
 
 void cmodel_changer::convert_to_model(image *i, int desired_state)
 {
+    //cout<<"1"<<endl;
     if (desired_state == i->color_state) return;
-    convert_to_RGB(i);                      // sets color_state = RGB
+    //cout<<"2"<<endl;
+
+    convert_to_RGB(i);                     // sets color_state = RGB
+    
+    //  cout<<"5"<<endl;
+    //for(int x=0;x<5;x++)cout<<int(i->img[x])<<"  ";
+    //cout<<"desired_state: "<<desired_state<<endl;
+    //cout<<endl;
+
     if (desired_state == YUV)   RGB_to_YUV(i);
+    //cout<<"8"<<endl;
     if (desired_state == HSV)   RGB_to_HSV(i);
     if (desired_state == OKLCH) RGB_to_OKLCH(i);
     if (desired_state == LAB)   RGB_to_LAB(i);
     i->color_state = desired_state;         // the RGB_to_X functions don't set it
+    i->conv_to_1d();
+   // for(int x=0;x<5;x++)cout<<int(i->current_state[x])<<"  ";
 }
 
 void cmodel_changer::convert_to_RGB(image *i)
 {
-    if      (i->color_state == RGB)   return;
+        //cout<<"4"<<endl;
+    if      (i->color_state == RGB)   {    cout<<"it is alredy RGB"<<endl;return;}
     else if (i->color_state == YUV)   YUV_to_RGB(i);
     else if (i->color_state == HSV)   HSV_to_RGB(i);
     else if (i->color_state == OKLCH) OKLCH_to_RGB(i);
     else if (i->color_state == LAB)   LAB_to_RGB(i);
     i->color_state = RGB;
+    i->conv_to_1d();
 }
 
 ////////////////////////////////////////////////// from RGB //////////////////////////////////////////////////
 
 void cmodel_changer::RGB_to_YUV(image *ii)
 {
+    //cout<<"6"<<endl;
     unsigned char ***pix = ii->pix;
     for (int i = 0; i < ii->height; i++)
         for (int j = 0; j < ii->width; j++)
@@ -84,6 +99,11 @@ void cmodel_changer::RGB_to_YUV(image *ii)
             pix[i][j][U] = clamp_byte(u);
             pix[i][j][V] = clamp_byte(v);
         }
+        ii->conv_to_1d();
+        //cout<<"7"<<endl;
+        //for(int x=0;x<5;x++)cout<<int(ii->current_state[x])<<"  ";
+        //cout<<endl;
+
 }
 
 void cmodel_changer::RGB_to_HSV(image *ii)

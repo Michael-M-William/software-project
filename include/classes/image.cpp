@@ -60,6 +60,49 @@ void image::conv_to_1d()//over wrire over img
 }
  
 //////////////////////////////////////////////////////////constructors//////////////////////////////////////////////////
+image::image(image* iii)
+{
+    copy_URL(iii->URL);
+    channels=4;        //! مشكلة لازم اجبرها انها تبقى 4  بتعملي
+    height =iii->height;
+    original_height=iii->height;
+    width = iii->width;
+    original_width=iii->width;
+    total=height*width*channels;
+
+
+    img = new unsigned char [total];
+    current_state = new unsigned char [total];
+    Slider = new unsigned char [total];
+
+    for(long long i=0  ; i< total ; i++)
+    {
+        img[i]=iii->img[i];
+        current_state[i] = img[i]; 
+    }
+
+    if (pix==NULL)construct_pix();
+    conv_1d_3d();
+
+        // مش متاكد من حاجه بعد كده
+        //contne 3bsabor
+    int big = max(height,width);
+    mask = new unsigned char[big*big*4];   //must be 4 not channels , it always use transparency
+    for(int i = 0 ; i < big*big ; i++)  // mask is initially transparent and has green color
+    {
+        mask[i*channels] = 0;
+        mask[i*channels +1] = 255;        
+        mask[i*channels + 2] = 0;
+        mask[i*channels +3] = 0;
+    }
+    pixel_is_selected = new bool*[big];
+    for(int i = 0 ; i < big ; i++)
+     { 
+        pixel_is_selected[i] = new bool[big];
+     }
+    
+    set_selection();
+}
 
 image::image(int l,int w)//:URL(url)                       //will it copy right //prob1
 {

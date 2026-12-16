@@ -11,13 +11,14 @@ int main() {
     general_config();
     
     // Create window with graphics context
-    GLFWwindow* window = glfwCreateWindow(1280, 720, "best image editor ever", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1280, 720, "PHotO KOshK", nullptr, nullptr);
     if (window == nullptr) {
         glfwTerminate();
         return 1;
     }
+    set_window_icon(window, "icon.jpeg");
     
-    image i1("eeeim.jpg");
+    //image i1("eeeim.jpg");
     //image i1;
 
     glfwMakeContextCurrent(window);

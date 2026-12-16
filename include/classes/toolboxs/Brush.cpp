@@ -12,19 +12,13 @@ using namespace std;
     r = 255;
     b = 0;
     g = 0;
-
     thic=11;
     }
 
+    void brush :: change_color(unsigned char rr ,unsigned char gg ,unsigned char bb ) {r=rr;b=bb;g=gg;}
+    void brush :: change_thic (int beta){thic=beta;}
 
-    void brush :: change_color(unsigned char rr ,unsigned char gg ,unsigned char bb )
-    {
-    r=rr;
-    b=bb;
-    g=gg;
-    }
-
-    void brush ::draw_line(int x1 , int y1 , int x2 , int y2,int thickness)
+    void brush ::draw_line(int x1 , int y1 , int x2 , int y2)
 {
     int dx = abs(x2-x1);      //  dx = ∆j
     int dy = abs(y2-y1);      //  dy = ∆i
@@ -52,9 +46,9 @@ using namespace std;
             y1 += ydir ;
         }
                 
-        for(int i = 0 ; i < thickness ; i++)
+        for(int i = 0 ; i < thic ; i++)
         {
-            for(int j = 0 ; j < thickness ; j++)
+            for(int j = 0 ; j < thic ; j++)
             {
                 img->change_pix(y1+i,x1+j,r,g,b,255);
             }
@@ -89,4 +83,64 @@ void brush::Draw_Circle(int x0 , int y0 , int x1 , int y1)
         return;
     }
 
-    
+    void brush::Draw_rec(int x0 , int y0 , int x1 , int y1)
+    {
+        
+        int x_min = min(x0,x1);
+        int y_min = min(y0,y1);
+        int x_max = max(x0,x1);
+        int y_max = max(y0,y1);
+
+        for(int i = y_min ; i < y_max ; i++)
+        {
+            for(int j = x_min ; j < x_max ; j++)
+            {
+                img->change_pix(i,j,r,g,b,255);
+            }
+        }
+    }
+
+    void brush::Draw_rec_edg(int x0 , int y0 , int x1 , int y1)
+    {
+        int x_min = min(x0,x1);
+        int y_min = min(y0,y1);
+        int x_max = max(x0,x1);
+        int y_max = max(y0,y1);
+        y_max += thic/2;
+        x_max += thic/2;
+        y_min -= thic/2;
+        x_min -= thic/2;
+
+        for(int k = 0 ; k < thic ; k++)
+        {
+        for(int i = y_min ; i < y_max ; i++)
+        {
+            img->change_pix(i,x_min,r,g,b,255);
+            img->change_pix(i,x_max,r,g,b,255);
+        }
+        for(int j = x_min+1 ; j < x_max-1 ; j++)
+        {
+            img->change_pix(y_min,j,r,g,b,255);
+            img->change_pix(y_max,j,r,g,b,255);
+        }
+        y_max -= 1;
+        x_max -= 1;
+        y_min += 1;
+        x_min += 1;
+        }
+    }
+
+    void brush::Draw_squre(int x0 , int y0 , int x1 , int y1)
+    {
+        x1=max(y1,x1);
+        y1=max(x1,y1);
+        Draw_rec(x0,y0,x1,y1);
+    }
+
+    void brush::Draw_squre_edg(int x0 , int y0 , int x1 , int y1)
+    {
+        x1=max(y1,x1);
+        y1=max(x1,y1);
+        Draw_rec_edg(x0,y0,x1,y1);
+    }
+

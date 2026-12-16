@@ -1,7 +1,12 @@
-#include "ui.h"
 #include "brush.h"
-#include "imgui.h"
 #include "selection.h"
+#include "cmodel_editor.h"
+
+
+#include "ui.h"
+
+#include "imgui.h"
+
 #include "file_dialog.h"
 #include "texture.h"
 #include "image.h"
@@ -12,8 +17,39 @@
 #include <cstring>
 #include <iostream>
 #include <cmath>
+
 #include <vector>
 #include "toolbar_icons.h"
+
+//#include "CME_GUI.cpp"
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
+
+
+void save_image_1d(const char* filename, int width, int height, int channels, const unsigned char* data) {
+    if (!data || width <= 0 || height <= 0) return;
+
+    // 1. لو عاوز تحفظ بصيغة PNG (الأفضل لأنها تحافظ على الجودة وتدعم الشفافية)
+    // آخر باراميتر هو stride_in_bytes = width * channels
+    int success = stbi_write_png(filename, width, height, channels, data, width * channels);
+
+    // 2. أو لو عاوز تحفظ بصيغة JPG (آخر باراميتر هو الجودة من 1 إلى 100)
+    // int success = stbi_write_jpg(filename, width, height, ch
+    if (!success) {
+        std::cerr << "Failed to save image: " << filename << "\n";
+        return ;
+    }
+    cout << "Image saved successfully: " << filename << "\n";
+    return ;
+}
+
+
+
+
+
+
 
 // ---------- Globals ----------
 static brush* p_brush = nullptr ;
@@ -89,7 +125,7 @@ static int g_select_tool = -1;  //Which tool is select_the_shaped by index.
 enum ToolId {
     //  Determine which buttom is pressed.
     TOOL_RESET, TOOL_CROP,
-    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS,TOOL_PAINT   // جديد
+    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS,TOOL_PAINT,CMC   // جديد
 };
 static bool slider_preview_pending()
 {
@@ -259,6 +295,14 @@ static void draw_toolbar()
         g_select_tool = TOOL_PAINT;
     }
 
+    ImGui::SameLine();
+         if (icon_button("##CMC",TI_BRUSH, g_select_tool == CMC, "CMC", wide, 30.0f))
+    {
+        strcpy(Title_Left_window, "CMC");
+        Store_last_state_img = false;
+        g_select_tool = CMC;
+    }
+
     ImGui::End();
 
     ImGui::PopStyleColor(2);
@@ -356,6 +400,7 @@ prev_tool = g_select_tool;
 
           else if(g_select_tool==TOOL_PAINT) Draw_paint();
 
+          else if(g_select_tool==CMC) Draw_paint();
             else strcpy(Title_Left_window," ");
 
     ImGui::End();
@@ -1162,13 +1207,64 @@ static bool Draw_paint()
          
              
         }
+    }
+    
+ImGui::Dummy(vertical_offset);
 
-
+     if(ImGui::Button("Save Image",ImVec2(150,50))||select_the_shap==3)
+     {
+        int  size = g_img->get_width() * g_img->get_height() * 4; // Assuming 4 channels (RGBA)
+        unsigned char* image_data = new unsigned char[size];
+        for(int i = 0; i < size; i+=4) {
+            if (p_img->current_state[i+3]==255)
+            {
+                image_data[i] = p_img->current_state[i];
+                image_data[i+1] = p_img->current_state[i+1];
+                image_data[i+2] = p_img->current_state[i+2];
+            }
+            else{
+            image_data[i] = g_img->current_state[i];
+            image_data[i+1] = g_img->current_state[i+1];
+            image_data[i+2] = g_img->current_state[i+2];
+            }
+            image_data[i+3] = 255;
+        
+        }
+        save_image_1d("out.png", g_img->get_width(), g_img->get_height(), 4, image_data); 
      }
+    
+    
+ImGui::Dummy(vertical_offset);
 
-  
+/*
+//ui.cpp
+static bool openCmcModal = false;
+static RawImageInput cmcImages[4];
+
+if (ImGui::Button("cmc", ImVec2(150, 50)) || select_the_shap == 3) {
+    static cmodel_editor cm(*g_img, 2);
+
+    // عدّل w, h, ch حسب أسماء المتغيرات/الدوال الفعلية في g_img أو cm
+    int w = g_img->get_width();     // مثال
+    int h = g_img->get_height();    // مثال
+    int ch = 4; // مثال (4 أو 3 أو 1)
+
+    cmcImages[1] = { cm.ch0, w, h, ch, "ch0" };
+    cmcImages[2] = { cm.ch1, w, h, ch, "ch1" };
+    cmcImages[3] = { cm.ch2, w, h, ch, "ch2" };
+    cmcImages[0] = { cm.temp_img, w, h, ch, "img" };
+
+    openCmcModal = true;
+}
+
+OpenCmcModalDynamic(openCmcModal, cmcImages);
+*/  
           return true;
 
 }
   
+
+
+
+
 

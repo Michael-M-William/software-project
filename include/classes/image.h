@@ -17,6 +17,8 @@ struct Lab
     double L, a, b;
 };
 
+
+
 class selection;
 //class help;
 
@@ -44,7 +46,7 @@ class image{
         
 
         char* URL=NULL;   
-        unsigned char*** pix=NULL;//3d arr of rgb
+        
         unsigned char* img=NULL;//!!!!!!!!!!!!! only RGB  + its content always desplayed
         
 
@@ -53,13 +55,17 @@ class image{
         bool change_URL();//only chang URL
         ///////////////////////////////////////////////pixel handelling
         void construct_pix();
-        void conv_1d_3d();
+        
         void conv_1d_3d(int h , int w);
         void conv_to_1d();
         void conv_to_1d(int h , int w);
     public:
     //constructors
-    
+    unsigned char*** pix=NULL;//3d arr of rgb
+    void conv_1d_3d();
+
+
+
     image(const char*);
     image();
     image(image*);
@@ -162,7 +168,7 @@ class image{
   //3bSabour 
 
     //History
-
+    unsigned char *current_state ;    // the image currently displayed
 private :
 
     struct image_state
@@ -171,7 +177,7 @@ private :
         int hgt;
         int wdth;
     };
-    unsigned char *current_state ;    // the image currently displayed
+
     unsigned char *Slider;    // the image currently displayed
     vector<image_state*> UndoFlow ;    //stores images forward sequence
     vector<image_state*> RedoFlow;   // stores  images backward sequence
