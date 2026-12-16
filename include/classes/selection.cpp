@@ -14,9 +14,10 @@ void image::reset_selection()
    // selection_is_on = true;
    selected_pixels = 0;
    wand_is_on = false;
-    for(int i = 0 ; i < height; i++)
+   int big = max(height,width);
+    for(int i = 0 ; i < big; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {
             pixel_is_selected[i][j] = 0 ;
             mask[i*width*channels + j*channels + 3] = 0;
@@ -31,9 +32,10 @@ void image::set_selection()
     selection_is_on = false;
     wand_is_on = false;
     polygon.clear();
-    for(int i = 0 ; i < height ; i++)
+    int big = max(height,width);
+    for(int i = 0 ; i < big ; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {
             pixel_is_selected[i][j] = 1 ;
             mask[i*width*channels + j*channels + 3] = 0;
@@ -46,9 +48,10 @@ bool image::reverse_selection()
 {
     if( !selection_is_on && !wand_is_on ) {cout<<"NO Selection Applied\n"; return false;}
     selected_pixels = height*width - selected_pixels ;
-    for(int i = 0 ; i < height ; i++)
+    int big = max(height,width);
+    for(int i = 0 ; i < big ; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {
             pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;
             mask[i*width*channels + j*channels + 3] = pixel_is_selected[i][j] ? 100 : 0 ;
@@ -262,6 +265,7 @@ void image::add_point(int x , int y)
     point p; p.x = x ; p.y = y; polygon.push_back(p); 
 }
 
+void image::clear_polygon() { polygon.clear(); selected_pixels = 0;}
 
 void  image::polygon_selection()
 {
