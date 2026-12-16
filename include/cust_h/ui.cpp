@@ -454,7 +454,164 @@ static void Draw_Polygon()
     }
 }
 
+/// zooming Sabour
+
+static bool applay_polygon = 0;
+
+static float zoom = 1.0f;
+static float offsetX = 0.0f;
+static float offsetY = 0.0f;
+
+static void draw_image_window()
+{
+    ImGuiViewport* vp = ImGui::GetMainViewport();
+
+    ImGui::SetNextWindowPos(
+        ImVec2(
+            vp->WorkPos.x + PANEL_W,
+            vp->WorkPos.y + TOOLBAR_H
+        )
+    );
+
+    ImGui::SetNextWindowSize(
+        ImVec2(
+            vp->WorkSize.x - PANEL_W,
+            vp->WorkSize.y - TOOLBAR_H
+        )
+    );
+
+    ImGui::Begin("Image", nullptr, kFixedFlags);
+
+    if (g_tex.id)
+    {
+
+        // ---------------- IMAGE AREA ----------------
+
+        ImVec2 avail = ImGui::GetContentRegionAvail();
+
+        // Reserve space for status line
+        avail.y -= ImGui::GetTextLineHeightWithSpacing();
+
+        // Calculate original fit-to-window scale
+        float base_scale = std::min(
+            avail.x / g_tex.w,
+            avail.y / g_tex.h
+        );
+
+        // Apply zoom
+        float scale = base_scale * zoom;
+
+        ImVec2 size(
+            g_tex.w * scale,
+            g_tex.h * scale
+        );
+
+        // Center image, then apply user movement
+        ImVec2 cursor = ImGui::GetCursorPos();
+
+        ImGui::SetCursorPos(
+            ImVec2(
+                cursor.x + (avail.x - size.x) * 0.5f + offsetX,
+                cursor.y + (avail.y - size.y) * 0.5f + offsetY
+            )
+        );
+
+        // Clip image and overlays to the image window's content area
+        ImVec2 clip_min = ImGui::GetCursorScreenPos();
+
+        ImVec2 window_pos = ImGui::GetWindowPos();
+        ImVec2 window_size = ImGui::GetWindowSize();
+
+        ImVec2 clip_max(
+            window_pos.x + window_size.x,
+            window_pos.y + window_size.y
+        );
+
+        ImGui::PushClipRect(clip_min, clip_max, true);
+
+        // ---------------- MAIN IMAGE ----------------
+
+        ImGui::Image(
+            (ImTextureID)(intptr_t)g_tex.id,
+            size
+        );
+
+        ImVec2 image_min = ImGui::GetItemRectMin();
+        ImVec2 image_max = ImGui::GetItemRectMax();
+
+        // Painting overlay
+        ImGui::GetWindowDrawList()->AddImage(
+            (ImTextureID)(intptr_t)p_paint_layer.id,
+            image_min,
+            image_max
+        );
+
+        // Selection overlay
+        ImGui::GetWindowDrawList()->AddImage(
+            (ImTextureID)(intptr_t)g_mask_tex.id,
+            image_min,
+            image_max
+        );
+
+        // ---------------- IMAGE INFORMATION ----------------
+
+        origin = image_min;
+        g_scale = scale;
+
+        g_image_hovered = ImGui::IsItemHovered();
+
+        // ---------------- SELECTION TOOLS ----------------
+
+        if (
+            g_select_tool == TOOL_SELECT ||
+            g_select_tool == TOOL_CROP ||
+            g_select_tool == TOOL_PAINT
+        )
+        {
+            if (select_the_shap == 1)
+                Draw_Rec();
+
+            else if (select_the_shap == 10)
+                Draw_Rec(false);
+
+            else if (select_the_shap == 2)
+                Draw_circle();
+
+            else if (select_the_shap == 3)
+                Draw_Polygon();
+        }
+
+        ImGui::PopClipRect();
+
+        // ---------------- STATUS LINE ----------------
+
+        ImGui::SetCursorPos(
+            ImVec2(
+                8,
+                ImGui::GetWindowHeight() -
+                ImGui::GetTextLineHeightWithSpacing()
+            )
+        );
+
+        ImGui::Text(
+            "%dx%d | %s",
+            g_tex.w,
+            g_tex.h,
+            g_status.c_str()
+        );
+    }
+    else
+    {
+        ImGui::Text("%s", g_status.c_str());
+        ImGui::Text("File > Open (or Ctrl+O)");
+    }
+
+    ImGui::End();
+}
+
+/*         Zooming Sabour
 static bool applay_polygon=0;
+
 
 static void draw_image_window()
 {
@@ -534,7 +691,7 @@ if (g_select_tool == TOOL_SELECT||g_select_tool==TOOL_CROP||g_select_tool==TOOL_
 
     ImGui::End();
 }
- 
+    */         // Zooming Sabour   
 
 
 //   SubBottons
@@ -642,7 +799,36 @@ static bool Draw_Buttoms_of_Resize()
      if(!g_img) return false;
 
       ImGui::Dummy(vertical_offset);// Vertical space 
+    
+      // zooming sabour
+    ImGui::SliderFloat("Zoom", &zoom, 0.25f, 4.0f, "%.2fx");
 
+        ImGui::Dummy(vertical_offset);
+
+        if (ImGui::Button("Reset Zoom"))
+        {
+            zoom = 1.0f;
+            offsetX = 0.0f;
+            offsetY = 0.0f;
+        }
+
+        ImGui::Dummy(vertical_offset);
+
+        if (ImGui::Button("Up")) offsetY += 30.0f;
+        ImGui::SameLine();
+
+        if (ImGui::Button("Down")) offsetY -= 30.0f;
+
+        ImGui::Dummy(vertical_offset);
+
+        if (ImGui::Button("Left")) offsetX += 30.0f;
+        ImGui::SameLine();
+
+        if (ImGui::Button("Right")) offsetX -= 30.0f;
+
+        // zooming sabour
+        ImGui::Dummy(vertical_offset);
+        
     if(ImGui::Button("V mirror",ImVec2(150,50)))
      {            
         g_img->V_Mirror_gui();
@@ -945,16 +1131,25 @@ static void Draw_Warning_Popup() // Warning message
         if (ImGui::Button("Yes", ImVec2(140.0f, 50.0f)))
         {
             if (g_img)
-            {         
+            {   
+                zoom = 1.0f;
+                offsetX = 0.0f;
+                offsetY = 0.0f;
+                p_img->set_selection();      
                 p_img->remove_changes();             // 3bSabour history Brush  
+                p_img->set_selection();
                 p_img->to_texture(p_paint_layer);      // 3bSabour history Brush 
+
+                g_img->set_selection();
                 g_img->remove_changes();  
-                 g_img->to_texture(g_mask_tex, 1);   // 3bSabour
+                g_img->set_selection();
+                g_img->to_texture(g_mask_tex, 1);   // 3bSabour
                 g_img->to_texture(g_tex);
                 g_img->cpy_current_ForSlider(false);
                 The_Last_Cpy_img = false;
                 Store_last_state_img = false;
                 Save_Filter = -1;
+                show_mask = false;
             }
             show_warning = false;
         }
