@@ -561,8 +561,8 @@ void Draw_Warning_Popup() // Warning message
 
     if (ImGui::BeginPopupModal("Warning", &show_warning, flags))
     {
-        ImGui::Text("Are you sure you want to reset all changes?");
-        ImGui::Text("Unsaved changes might be lost.");
+        ImGui::Text("Are you sure you want to RESET all changes?");
+        ImGui::Text("Unsaved changes will be lost.");
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
