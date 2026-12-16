@@ -27,4 +27,10 @@ class brush
     void Draw_ellipse_edg(int x0 , int y0 , int x1 , int y1); 
 
 
+    void undo();
+    void redo();
+    void store_state();
+    void store_dummy();
+    void remove_changes();
+
 };

@@ -11,10 +11,13 @@ using namespace std;
 
 void image::reset_selection()           
 {  
-    selection_is_on = true;
-    for(int i = 0 ; i < height; i++)
+   // selection_is_on = true;
+   selected_pixels = 0;
+   wand_is_on = false;
+   int big = max(height,width);
+    for(int i = 0 ; i < big; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {
             pixel_is_selected[i][j] = 0 ;
             mask[i*width*channels + j*channels + 3] = 0;
@@ -25,45 +28,53 @@ void image::reset_selection()
 
 void image::set_selection()         
 {
+    selected_pixels = 0;
     selection_is_on = false;
+    wand_is_on = false;
     polygon.clear();
-    for(int i = 0 ; i < height ; i++)
+    int big = max(height,width);
+    for(int i = 0 ; i < big ; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {
             pixel_is_selected[i][j] = 1 ;
             mask[i*width*channels + j*channels + 3] = 0;
         }
-     }    
+     }  
     return;
 }
 
 bool image::reverse_selection()
 {
-    if( !selection_is_on ) {cout<<"NO Selection Applied\n"; return false;}
-
-    for(int i = 0 ; i < height ; i++)
+    if( !selection_is_on && !wand_is_on ) {cout<<"NO Selection Applied\n"; return false;}
+    selected_pixels = height*width - selected_pixels ;
+    int big = max(height,width);
+    for(int i = 0 ; i < big ; i++)
      {  
-        for(int j = 0 ; j < width ; j++)
+        for(int j = 0 ; j < big ; j++)
          {
             pixel_is_selected[i][j] = !pixel_is_selected[i][j] ;
             mask[i*width*channels + j*channels + 3] = pixel_is_selected[i][j] ? 100 : 0 ;
         }
-     }    
+     }   
     return true;
 }
 
 bool image::selection_is_applied()
 {
-    return selection_is_on;
+    return selection_is_on || wand_is_on ;
 }
 
 void image::narrow_magic_wand(int x, int y , int tolerance )
 {
     if( x >= width || x < 0 || y >= height || y < 0) 
         {cout<<"Error bounds Accessing in narrow_magic_wand\n"; return;}
-    reset_selection();
+    
+    if( selection_is_on ) { reset_selection(); selection_is_on = false; }
+    if( !wand_is_on ) {reset_selection();}
+    wand_is_on = true;
     conv_1d_3d();
+
     queue<point> neighbour;    // stores indicies of connected points to ref point
     point ref(x,y);                  //reference point
     neighbour.push(ref);
@@ -109,8 +120,13 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
 
         if (distance_squared > tolerance * tolerance) { continue; }
 
-        pixel_is_selected[p.y][p.x] = 1;
-        mask[p.y*width*channels + p.x*channels +3 ] = 100;
+        if( !pixel_is_selected[p.y][p.x] )
+        {
+            selected_pixels++;
+            pixel_is_selected[p.y][p.x] = 1;
+            mask[p.y*width*channels + p.x*channels +3 ] = 100;
+        }
+        
         // setting directions
         int right = p.x + 1;
         int left = p.x - 1;
@@ -141,6 +157,7 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
 void image::broad_magic_wand(int x , int y , int tolerance)
 {
     reset_selection();
+    selection_is_on = true;
     conv_1d_3d();
    // int pix_diff;                  // pixel color diff from ref point (y,x)
     unsigned char r1,r2,g1,g2,b1,b2;
@@ -170,8 +187,13 @@ void image::broad_magic_wand(int x , int y , int tolerance)
 
             if (distance_squared <= tolerance * tolerance)
             {
-                pixel_is_selected[i][j] = 1;
-                mask[i*width*channels + j*channels +3] = 100;
+                if( !pixel_is_selected[i][j] )
+                {
+                    selected_pixels++;
+                    pixel_is_selected[i][j] = 1;
+                    mask[i*width*channels + j*channels +3] = 100;
+                }
+                
             }
         }
     }
@@ -181,7 +203,7 @@ void image::broad_magic_wand(int x , int y , int tolerance)
 void image::rec_selection(int x1 , int y1 , int x2 , int y2)
 { 
     reset_selection();
-
+    selection_is_on = true;
    int y_max = y1 > y2 ? y1 : y2 ;
        y_max = min(height,y_max+1);
    int x_max = x1 > x2 ? x1 : x2 ;
@@ -195,8 +217,12 @@ void image::rec_selection(int x1 , int y1 , int x2 , int y2)
    {
     for(int j= x_min ; j < x_max ; j++)
     {
-        pixel_is_selected[i][j] = 1 ;
-        mask[i*width*channels + j*channels +3] = 100; 
+        if( !pixel_is_selected[i][j] )
+        {
+            selected_pixels++;
+            pixel_is_selected[i][j] = 1;
+            mask[i*width*channels + j*channels +3] = 100;
+        } 
     }
    }
 }
@@ -204,6 +230,7 @@ void image::rec_selection(int x1 , int y1 , int x2 , int y2)
 void image::circle_selection(int x0 , int y0 , int x1 , int y1)
     {
         reset_selection();
+        selection_is_on = true;
         //x0 , y0  are the center
         //x1 , y1 random point on the circumference
         int r_squared = (x0-x1)*(x0-x1) + (y0-y1)*(y0-y1) ;
@@ -222,8 +249,12 @@ void image::circle_selection(int x0 , int y0 , int x1 , int y1)
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
                 if( d <= r_squared )
                     {
-                        pixel_is_selected[i][j] = 1 ;
-                        mask[i*width*channels + j*channels +3] = 100;
+                        if( !pixel_is_selected[i][j] )
+                        {
+                            selected_pixels++;
+                            pixel_is_selected[i][j] = 1;
+                            mask[i*width*channels + j*channels +3] = 100;
+                        }
                     }
             }
         }
@@ -231,24 +262,35 @@ void image::circle_selection(int x0 , int y0 , int x1 , int y1)
     }
 void image::add_point(int x , int y)
 {
-    point p; p.x = x ; p.y = y; polygon.push_back(p);   
+    point p; p.x = x ; p.y = y; polygon.push_back(p); 
 }
 
+void image::clear_polygon() { polygon.clear(); selected_pixels = 0;}
 
 void  image::polygon_selection()
 {
-    reset_selection();
     if( polygon.size() < 3 ) { cout<<"At least 3 non-straight Points needed !\n"; return ;}
     if( !isLine() ) {return;}
-
+    reset_selection();
+    selection_is_on = true;
+    int x_max=0 , x_min=width-1 , y_min = height-1 , y_max = 0;
+    vector<point> line;
     for(int i = 0 ; i < polygon.size() ; i++)
     {
         point p1 = polygon[i];
         point p2 = polygon[(i+1)%polygon.size()];
-        draw_line( p1.x  ,p1.y , p2.x , p2.y );
-       
+        x_max = max(x_max,p1.x);
+        x_min = min(x_min,p1.x);
+        y_max = max(y_max,p1.y);
+        y_min = min(y_min,p1.y);
+        draw_line( p1.x  ,p1.y , p2.x , p2.y);    
+        line.clear();
     }
-     fill_area();
+    x_max = min(x_max,width-1);
+    x_min = max(x_min,0);
+    y_max = min(y_max,height-1);
+    y_min = max(y_min,0);
+    fill_area(x_min,y_min,x_max,y_max);
 }
 
 bool image::isLine()
@@ -260,7 +302,6 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
 {
     int dx = abs(x2-x1);      //  dx = ∆j
     int dy = abs(y2-y1);      //  dy = ∆i
-
     int xdir = x2 > x1 ? 1 : -1 ;
     if( x1 == x2 ) { xdir = 0 ;}    // xdir is the direction of horizontal movement ( j axis ) 
     
@@ -269,7 +310,12 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
     
     int err = dx - dy ;      // error factor of Bresenham algorihtm
 
-    pixel_is_selected[y1][x1] = 1;  //starting pixel is always true , so i made it true before making any modifications in axes
+    if( !pixel_is_selected[y1][x1])
+    {
+        pixel_is_selected[y1][x1] = 1;  //starting pixel is always true , so i made it true before making any modifications in axes
+        mask[y1*width*channels + x1*channels + 3] = 100;
+        selected_pixels++;
+    }
     while( x1 != x2 || y1 != y2)
     {
         int e = 2 * err ;
@@ -283,15 +329,18 @@ void image::draw_line(int x1 , int y1 , int x2 , int y2)
             err += dx;
             y1 += ydir ;
         }
-        pixel_is_selected[y1][x1] = 1;
-        mask[y1*width*channels + x1*channels +3 ] = 100;
+        if( !pixel_is_selected[y1][x1] )
+        {
+            selected_pixels++;
+            pixel_is_selected[y1][x1] = 1;
+            mask[y1*width*channels + x1*channels +3] = 100;
+        }
     }
     return;
 }
 
 void image::fill_area() 
 {
-
     for(int i = 0 ; i < height ; i++)  // moving around each row
     {
         int left = 0 , right = width-1 ;  
@@ -340,11 +389,128 @@ void image::fill_area()
     return; 
 }
 
+/*
+void image::fill_area(int x_min , int y_min , int x_max , int y_max)
+{
+    queue<int> interval;
+    for(int i = y_min ; i <= y_max ; i++)
+    {
+        int j ;
+        for( j = x_min ; j <= x_max ; j++)
+        {
+            if(pixel_is_selected[i][j] && !pixel_is_selected[i][j+1])
+            {
+                
+                for( int k = 0 ; k < boundry.size() ; k++)
+                {
+                    if( binary_search(boundry[k],point(j,i)) )
+                        interval.push(j);
+                }
+            }
+        }
+        if(pixel_is_selected[i][j] && !pixel_is_selected[i][j-1])
+        {
+            for( int k = 0 ; k < boundry.size() ; k++)
+            {
+                if( binary_search( boundry[k],point(j,i)) )
+                    interval.push(j);
+            }
+        }
+        while( !interval.empty() )
+        {
+          int  start = - 1 , end = -1;
+            start = interval.front();
+            interval.pop();
+            if( !interval.empty())
+            {
+                end = interval.front();
+                interval.pop();
+            }
+            if( start>= 0 && end >= 0)
+            {
+                for(j = start ; j <= end ; j++)
+                {
+                    pixel_is_selected[i][j] = 1;
+                    mask[i*width*channels + j*channels + 3] = 100;
+                }
+            }
+        }
+    }
+}
+*/
+
+void image::fill_area(int x_min, int y_min, int x_max, int y_max)
+{
+    vector<double> intersections;
+
+    for (int i = y_min; i <= y_max; i++)
+    {
+        intersections.clear();
+
+        double scan_y = i + 0.5;
+
+        // Find intersections with polygon edges
+        for (int k = 0; k < polygon.size(); k++)
+        {
+            point p1 = polygon[k];
+            point p2 = polygon[(k + 1) % polygon.size()];
+
+            // Ignore horizontal edges and handle shared vertices
+            if (p1.y == p2.y)
+                continue;
+
+            double ymin = min(p1.y, p2.y);
+            double ymax = max(p1.y, p2.y);
+
+            if (scan_y >= ymin && scan_y < ymax)
+            {
+                double x = p1.x +
+                    (scan_y - p1.y) *
+                    (p2.x - p1.x) /
+                    (double)(p2.y - p1.y);
+
+                intersections.push_back(x);
+            }
+        }
+
+        // Sort intersections from left to right
+        sort(intersections.begin(), intersections.end());
+
+        // Fill between pairs
+        for (int k = 0; k + 1 < intersections.size(); k += 2)
+        {
+            int start = ceil(intersections[k] - 0.5);
+            int end   = floor(intersections[k + 1] - 0.5);
+
+            start = max(start, x_min);
+            end   = min(end, x_max);
+
+            for (int j = start; j <= end; j++)
+            {
+                if( !pixel_is_selected[i][j] )
+                {
+                    selected_pixels++;
+                    pixel_is_selected[i][j] = 1;
+                    mask[i*width*channels + j*channels +3] = 100;
+                }
+            }
+        }
+    }
+}
+
+bool image::is_on_line(vector<point> line , point p)
+{
+    for(int i = 0 ; i < line.size() ; i++)
+    {
+        if( p.x == line[i].x && p.y == line[i].y) { return true;}
+    }
+    return false;
+}
 
 void image::remove_not_selected()
 {
-    if( !selection_is_on ) { cout<<"No Selection Applied\n"; return;}
-    store_state(current_state,height,width);
+    if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied\n"; return;}
+    store_state(Was_Filter);
     conv_1d_3d();
     for(int i = 0 ; i < height ; i++)
      for(int j =0 ; j < width ; j++)
@@ -355,28 +521,59 @@ void image::remove_not_selected()
 
 void image::remove_selected()
 {
-    if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
+    if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied!\n"; return;}
     reverse_selection();
     remove_not_selected(); 
 }
 
 void image::hide_selection()
 {
-    if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
+    if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied!\n"; return;}
     for(int i = 0 ; i < height*width ; i++)
         mask[i*channels+3] = 0;
 }
 void image::show_selection()
 {
-    if(!selection_is_on) { cout<<"No Selection Applied!\n"; return;}
+    if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied!\n"; return;}
     for(int i = 0 ; i < height ; i++)
         for(int j = 0 ; j < width ; j++)
             if(pixel_is_selected[i][j])
                 mask[i*width*channels + j*channels + 3] = 100;
 }
-    
-    
+ 
 
+/////////////////////// Erase Selection ////////////////
+
+
+void image::erase_rec(int x1 , int y1 , int x2 , int y2)
+{ 
+   int y_max = y1 > y2 ? y1 : y2 ;
+       y_max = min(height,y_max+1);
+   int x_max = x1 > x2 ? x1 : x2 ;
+       x_max = min(width,x_max+1);  
+   int y_min = y1 < y2 ? y1 : y2 ;
+       y_min = max(0,y_min);
+   int x_min = x1 < x2 ? x1 : x2 ;
+       x_min = max(0,x_min); 
+       
+   for(int i = y_min ; i < y_max ; i++)
+   {
+    for(int j= x_min ; j < x_max ; j++)
+    {
+       if( pixel_is_selected[i][j] )
+        {
+            selected_pixels--;
+            pixel_is_selected[i][j] = 0;
+            mask[i*width*channels + j*channels +3] = 0;
+        } 
+    }
+   }
+   if( selected_pixels <= 0)
+   {
+        selection_is_on = false;
+        wand_is_on = false;
+   }
+}
 
 
 
