@@ -12,6 +12,8 @@ using namespace std;
     r = 255;
     b = 0;
     g = 0;
+
+    thic=11;
     }
 
 

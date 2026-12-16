@@ -14,7 +14,10 @@
 #include <cmath>
 #include <vector>
 #include "toolbar_icons.h"
-
+#include "CME_GUI.h"
+static bool        g_cmc_open  = false;   // بيتفتح من زرار CMC
+static cme::ColorModel g_cmc_model = cme::RGB;    // الموديل المختار (بيفضل محفوظ بين الفتحات)
+using cme::COLOR_MODEL_COUNT; 
 // ---------- Globals ----------
 static brush* p_brush = nullptr ;
 static image* p_img = nullptr;               
@@ -23,6 +26,7 @@ static Texture     g_tex;                         // نسختها على كار�
 static std::string g_status = "No image loaded";  // رسالة الحالة
 static const float PANEL_W = 400.0f;              // عرض لوحة الطبقات
 static const float TOOLBAR_H = 90.0f;
+static ImVec2 origin;
 
 static Texture g_mask_tex;      // 3bSabour 
 static Texture p_paint_layer;  // michael    
@@ -30,6 +34,13 @@ static Texture p_paint_layer;  // michael
 
 static const ImGuiWindowFlags kFixedFlags = // تحملخصائص البرنامج 
     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
+
+
+
+
+    static cmodel_changer g_cmc;          // نفس الكلاس اللي بيحول فعلاً
+static image*         g_cmc_tmp = nullptr;   // نسخة للمعاينة بس، الأصل ما يتلمسش
+static RawImageInput  g_cmc_src;
 
 // ---------- Initialization ----------
 static void init_ui()
@@ -89,7 +100,7 @@ static int g_select_tool = -1;  //Which tool is select_the_shaped by index.
 enum ToolId {
     //  Determine which buttom is pressed.
     TOOL_RESET, TOOL_CROP,
-    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS,TOOL_PAINT   // جديد
+    TOOL_SELECT, TOOL_FILTERS,TOOL_RESIZE,TOOL_SLIDERS,TOOL_PAINT ,TOOL_TEXT ,TOOL_COLOR_MODEL // جديد
 };
 static bool slider_preview_pending()
 {
@@ -263,6 +274,15 @@ static void draw_toolbar()
         Store_last_state_img = false;
         g_select_tool = TOOL_PAINT;
     }
+      ImGui::SameLine();
+    
+    if (icon_button("##colormodel", TI_COLOR_MODEL, g_cmc_open, "Color Model", wide, 30.0f))
+{     
+    strcpy(Title_Left_window, "Color Model");
+    InvalidateCmcCache();
+    g_cmc_open = true;
+    g_select_tool = TOOL_COLOR_MODEL;
+}
 
     ImGui::End();
 
@@ -276,8 +296,9 @@ static void draw_toolbar()
    static bool Draw_Buttons_Crop();
    static bool Draw_Sliders();
    static bool Draw_paint();
+   static bool Draw_Buttoms_of_Color_Model();
 // ---------- Layers panel (شمال) ----------
-static ImVec2 origin; 
+       
    static int Num_clecked=0; 
    static int sel_x1=0,sel_x2=0,sel_y1=0,sel_y2=0;
    static float  g_scale = 1.0f; // لحفظ نسبة تصغير/تكبير الصورة
@@ -360,6 +381,8 @@ prev_tool = g_select_tool;
           else if(g_select_tool==TOOL_CROP) Draw_Buttons_Crop();
 
           else if(g_select_tool==TOOL_PAINT) Draw_paint();
+
+          else if(g_select_tool==TOOL_COLOR_MODEL) Draw_Buttoms_of_Color_Model();
 
             else strcpy(Title_Left_window," ");
 
@@ -1165,7 +1188,99 @@ static void Draw_Warning_Popup() // Warning message
 }
 
 
+// يحول enum الـ UI لقيم cmodel_changer (CMYK مش مدعوم)
+static int to_cmc_state(cme::ColorModel m)
+{
+    switch (m) {
+        case cme::RGB:   return ::RGB;
+        case cme::YUV:   return ::YUV;
+        case cme::HSV:   return ::HSV;
+        case cme::OKLCH: return ::OKLCH;
+        case cme::LAB:   return ::LAB;
+        default:         return -1;
+    }
+}
 
+// يعمل نسخة من الصورة، يحولها بـ cmodel_changer، ويجهز مصدر المعاينة
+static void refresh_cmc_preview()
+{
+    const int st = to_cmc_state(g_cmc_model);
+    if (!g_img || st < 0) return;
+
+    image* fresh = g_img->make_copy();
+    g_cmc.convert_to_model(fresh, st);   // التحويل الحقيقي
+    fresh->state_from_pix();
+
+    delete g_cmc_tmp;
+    g_cmc_tmp = fresh;
+
+    g_cmc_src.pixels   = g_cmc_tmp->get_pixels();
+    g_cmc_src.width    = g_cmc_tmp->get_width();
+    g_cmc_src.height   = g_cmc_tmp->get_height();
+    g_cmc_src.channels = 4;
+    g_cmc_src.label    = "ch";
+
+    InvalidateCmcCache();
+}
+
+// Save: يحول الصورة الأصلية بنفس cmodel_changer ويكتب النتيجة في الـ undo
+static void apply_cmc_to_main(cme::ColorModel m)
+{
+    const int st = to_cmc_state(m);
+    if (!g_img || st < 0) return;
+
+    p_img->store_state();
+    g_img->store_state();
+
+    g_img->pix_from_state();          // pix لازم يطابق current_state قبل التحويل
+    g_cmc.convert_to_model(g_img, st);
+    g_img->state_from_pix();
+
+    g_img->to_texture(g_tex);
+    g_img->to_texture(g_mask_tex, 1);
+    g_img->cpy_current_ForSlider(false);
+    The_Last_Cpy_img     = false;
+    Store_last_state_img = false;
+
+    g_status = std::string("Color model: ") + ColorModelName(m);
+}
+
+// نافذة المعاينة: Cancel مش محتاج أي undo لأن الأصل ما اتغيرش
+static void draw_cmc_window()
+{
+    if (!g_cmc_open) return;
+
+    ImGuiViewport* vp = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x + PANEL_W + 40.0f,
+                                   vp->WorkPos.y + TOOLBAR_H + 40.0f), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(920.0f, 560.0f), ImGuiCond_Appearing);
+
+    if (ImGui::Begin("CMC Preview", &g_cmc_open, ImGuiWindowFlags_NoCollapse))
+    {
+        const ImVec2 avail = ImGui::GetContentRegionAvail();
+        const ImVec2 area(avail.x, avail.y - 45.0f);
+
+        if (g_cmc_tmp)
+            DrawCmcPreview(g_cmc_src, g_cmc_model, area);
+        else
+            ImGui::TextUnformatted("No image loaded");
+
+        ImGui::Separator();
+
+        const float btnW = 120.0f, btnH = 32.0f;
+        const float totalW = btnW * 2.0f + ImGui::GetStyle().ItemSpacing.x;
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - totalW);
+
+        if (ImGui::Button("Save", ImVec2(btnW, btnH))) {
+            apply_cmc_to_main(g_cmc_model);
+            g_cmc_open = false;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel", ImVec2(btnW, btnH)))
+            g_cmc_open = false;
+    }
+    ImGui::End();
+}
 
 
 // ---------- Entry (بتتنادى كل فريم من enviro.cpp) ----------
@@ -1179,7 +1294,9 @@ void draw_ui()
      draw_toolbar();
     draw_layers_panel();
     draw_image_window();
+    draw_cmc_window(); 
     Draw_Warning_Popup();
+    // draw_cmc_modal();          // لازم تكون هنا، برا أي Begin
 
 //    Draw_Test();
    
@@ -1414,3 +1531,53 @@ static bool Draw_paint()
 }
   
 
+// static bool Draw_Buttoms_of_Color_Model()
+// {
+//     if (!g_img) return false;
+
+//     const float spacing = ImGui::GetStyle().ItemSpacing.x;
+//     const float btnW = 100.0f;
+//     const float btnH = 40.0f;
+
+//     for (int i = 0; i < COLOR_MODEL_COUNT; ++i)
+//     {
+//         if (i % 3 != 0) ImGui::SameLine();
+
+//         const bool selected = (g_cmc_model == (cme::ColorModel)i);
+//         ImGui::PushID(i);
+//         if (palette_button(ColorModelName((cme::ColorModel)i), ImVec2(btnW, btnH),
+//                            selected ? ui_colors::Selected() : ui_colors::Normal()))
+//         {
+//             g_cmc_model = (cme::ColorModel)i;
+//             g_cmc_open  = true;        // يفتح النافذة
+//         }
+//         ImGui::PopID();
+//     }
+
+//     return true;
+// }
+
+// أزرار اللوحة: تختار الموديل وتفتح النافذة
+static bool Draw_Buttoms_of_Color_Model()
+{
+    if (!g_img) return false;
+
+    for (int i = 0; i < COLOR_MODEL_COUNT; ++i)
+    {
+        if (i % 3 != 0) ImGui::SameLine();
+
+        const bool selected = (g_cmc_model == (cme::ColorModel)i);
+        ImGui::PushID(i);
+        if (palette_button(ColorModelName((cme::ColorModel)i), ImVec2(100.0f, 40.0f),
+                           selected ? ui_colors::Selected() : ui_colors::Normal()))
+        {
+            g_cmc_model = (cme::ColorModel)i;
+            if (to_cmc_state(g_cmc_model) >= 0) {   // CMYK مش مدعوم لسه
+                refresh_cmc_preview();
+                g_cmc_open = true;
+            }
+        }
+        ImGui::PopID();
+    }
+    return true;
+}
