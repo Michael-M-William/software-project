@@ -11,11 +11,13 @@ set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 # Tell CMake to build GLFW from your local libs folder
 add_subdirectory(libs/glfw-3.5.1)
 
+
 # Collect core ImGui sources + backend files
 file(GLOB IMGUI_SOURCES 
     libs/imgui/*.cpp
     libs/imgui/*.h
 )
+
 
 # Collect all source files from src/ (including stb_image.cpp and main.cpp)
 file(GLOB SRC_FILES 
@@ -46,6 +48,8 @@ add_executable(${PROJECT_NAME}
     ${CUST_SOURCES}
     ${CUST_toolboxs}
     ${CUST_classes}
+    app.rc
+
 
 )
 
@@ -84,3 +88,14 @@ elseif(APPLE)
         ${COREVIDEO_FRAMEWORK}
     )
 endif()
+
+
+set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "PHotO KOshK")
+
+# Copy icon.jpeg to the build directory after building the target
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/icon.jpeg"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/icon.jpeg"
+)
+
