@@ -307,6 +307,12 @@ void image::store_state(int editType )
     history -> store_state(current_state,height,width,channels,editType);
 }
 
+bool image::can_undo()
+{ return history->can_undo(); }
+
+bool image::can_redo()
+{ return history->can_redo(); }
+
 bool image::undo()
 {
   //  if( history -> isDuplicate() ) { history -> remove_dummy(); return false;}

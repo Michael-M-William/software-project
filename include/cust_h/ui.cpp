@@ -3,14 +3,8 @@
 #include "ui_buttons.h"
 #include "ui_shapes.h"
 #include "brush.h"
-#include "selection.h"
-#include "cmodel_editor.h"
-
-
-#include "ui.h"
-
 #include "imgui.h"
-
+#include "selection.h"
 #include "file_dialog.h"
 #include "texture.h"
 #include "image.h"
@@ -22,34 +16,57 @@
 #include <cstring>
 #include <iostream>
 #include <cmath>
-
 #include <vector>
 #include "toolbar_icons.h"
+#include "CME_GUI.h"
+#include "save.h"
+using cme::COLOR_MODEL_COUNT;
 
-//#include "CME_GUI.cpp"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
+static float blur = 0.0f;
+ bool theme_flag = true;
 
-void save_image_1d(const char* filename, int width, int height, int channels, const unsigned char* data) {
-    if (!data || width <= 0 || height <= 0) return;
 
-    // 1. لو عاوز تحفظ بصيغة PNG (الأفضل لأنها تحافظ على الجودة وتدعم الشفافية)
-    // آخر باراميتر هو stride_in_bytes = width * channels
-    int success = stbi_write_png(filename, width, height, channels, data, width * channels);
-
-    // 2. أو لو عاوز تحفظ بصيغة JPG (آخر باراميتر هو الجودة من 1 إلى 100)
-    // int success = stbi_write_jpg(filename, width, height, ch
-    if (!success) {
-        std::cerr << "Failed to save image: " << filename << "\n";
-        return ;
+void ApplyTheme(bool dark)
+{
+    ImGuiStyle& style = ImGui::GetStyle();
+    if (dark)
+    {
+        ImGui::StyleColorsDark();
+        style.Colors[ImGuiCol_WindowBg]      = ImVec4(0.071f, 0.075f, 0.078f, 1.0f);
+        style.Colors[ImGuiCol_ChildBg]       = ImVec4(0.180f, 0.180f, 0.180f, 1.0f);
+        style.Colors[ImGuiCol_PopupBg]       = ImVec4(0.140f, 0.140f, 0.150f, 1.0f);
+        style.Colors[ImGuiCol_MenuBarBg]     = ImVec4(0.098f, 0.102f, 0.106f, 1.0f);
+        style.Colors[ImGuiCol_TitleBg]       = ImVec4(0.098f, 0.102f, 0.106f, 1.0f);
+        style.Colors[ImGuiCol_TitleBgActive] = ImVec4(0.235f, 0.235f, 0.239f, 1.0f);
+        style.Colors[ImGuiCol_Header]        = ImVec4(0.173f, 0.176f, 0.180f, 1.0f);
+        style.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.235f, 0.235f, 0.239f, 1.0f);
+        style.Colors[ImGuiCol_HeaderActive]  = ImVec4(0.235f, 0.235f, 0.239f, 1.0f);
+        style.Colors[ImGuiCol_Border]        = ImVec4(0.200f, 0.200f, 0.200f, 1.0f);
+        style.Colors[ImGuiCol_Text]          = ImVec4(0.850f, 0.850f, 0.850f, 1.0f);
     }
-    cout << "Image saved successfully: " << filename << "\n";
-    return ;
+    else
+    {
+        ImGui::StyleColorsLight();
+        style.Colors[ImGuiCol_WindowBg]      = ImVec4(0.960f, 0.965f, 0.975f, 1.0f);
+        style.Colors[ImGuiCol_ChildBg]       = ImVec4(1.000f, 1.000f, 1.000f, 1.0f);
+        style.Colors[ImGuiCol_PopupBg]       = ImVec4(1.000f, 1.000f, 1.000f, 1.0f);
+        style.Colors[ImGuiCol_MenuBarBg]     = ImVec4(0.920f, 0.925f, 0.935f, 1.0f);
+        style.Colors[ImGuiCol_TitleBg]       = ImVec4(0.900f, 0.910f, 0.925f, 1.0f);
+        style.Colors[ImGuiCol_TitleBgActive] = ImVec4(0.820f, 0.840f, 0.870f, 1.0f);
+        style.Colors[ImGuiCol_Header]        = ImVec4(0.860f, 0.880f, 0.910f, 1.0f);
+        style.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.780f, 0.820f, 0.880f, 1.0f);
+        style.Colors[ImGuiCol_HeaderActive]  = ImVec4(0.720f, 0.770f, 0.850f, 1.0f);
+        style.Colors[ImGuiCol_Border]        = ImVec4(0.780f, 0.780f, 0.800f, 1.0f);
+        style.Colors[ImGuiCol_Text]          = ImVec4(0.100f, 0.100f, 0.120f, 1.0f);
+    }
 }
-#include "CME_GUI.h"
 
-using cme::COLOR_MODEL_COUNT;
+
+
+
 
 // ---------- Globals المشتركة (معرّفة هنا، و extern في ui_state.h) ----------
 image*  g_img = nullptr;               // الصورة المفتوحة حالياً (البكسلات + المسار)
@@ -109,7 +126,8 @@ static bool ApplyFilter = false;
 enum ToolId {
     //  Determine which buttom is pressed.
     TOOL_RESET, TOOL_CROP,
-    TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL // جديد
+    TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL
+    ,TOOL_SAVE,TOOL_THEME // جديد
 };
 
 // ---------- Initialization ----------
@@ -144,6 +162,7 @@ void open_image()
     }
     int hh = fresh->get_height();
     int ww = fresh->get_width();
+    delete p_img;
     p_img = new image(hh, ww);
     delete g_img;                                                        // 3) امسح الصورة القديمة
     g_img = fresh;
@@ -164,7 +183,7 @@ static bool slider_preview_pending()
 
 void cancel_filter_preview()
 {
-    if (Save_Filter != -1 || slider_preview_pending())
+    if (g_img && (Save_Filter != -1 || slider_preview_pending()))
         g_img->cpy_current_ForSlider(true);   // نرجع للأصل (Slider)
      
     Edge_det=0;
@@ -225,12 +244,16 @@ void draw_toolbar()
 
     ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x, vp->WorkPos.y));
     ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x, TOOLBAR_H));
-
+    //if(theme_flag==true){
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.11f, 0.11f, 0.11f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_Border,   ImVec4(0.20f, 0.20f, 0.20f, 1.0f));
 
+//}
+   // else{
+    //ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
+    //ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 1.0f);
+
+    //}
     ImGui::Begin("##Toolbar", nullptr,
         ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
@@ -244,28 +267,28 @@ void draw_toolbar()
         open_image();
     ImGui::SameLine();
 
-        ImGui::BeginDisabled(!g_img->can_undo());
+    ImGui::BeginDisabled(!g_img || !g_img->can_undo());
     if (icon_button("##undo", TI_UNDO, false, "Undo", sq, 30.0f) && g_img)
     {
         cancel_filter_preview();
         g_img->undo();
-        p_img->undo();                // 3bSabour history Brush
+        if (p_img) p_img->undo();                // 3bSabour history Brush
         g_img->to_texture(g_tex);
-        p_img->to_texture(p_paint_layer);  // 3bSabour history Brush
+        if (p_img) p_img->to_texture(p_paint_layer);  // 3bSabour history Brush
         g_img->to_texture(g_mask_tex, 1);
         g_img->cpy_current_ForSlider(false);
         The_Last_Cpy_img = false;
     }
+    ImGui::EndDisabled();
     ImGui::SameLine();
 
-            ImGui::EndDisabled(); 
-            ImGui::BeginDisabled(!g_img->can_redo());
+    ImGui::BeginDisabled(!g_img || !g_img->can_redo());
     if (icon_button("##redo", TI_REDO, false, "Redo", sq, 30.0f) && g_img)
     {
         cancel_filter_preview();
         g_img->redo();
-        p_img->redo();             // 3bSabour history Brush
-        p_img->to_texture(p_paint_layer); // 3bSabour history Brush
+        if (p_img) p_img->redo();             // 3bSabour history Brush
+        if (p_img) p_img->to_texture(p_paint_layer); // 3bSabour history Brush
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex, 1);
         g_img->cpy_current_ForSlider(false);
@@ -285,7 +308,7 @@ void draw_toolbar()
     {
         select_the_shap = 1;
         g_select_tool = TOOL_CROP;
-        g_img->to_texture(g_mask_tex, 1);
+        if (g_img) g_img->to_texture(g_mask_tex, 1);
     }
     ImGui::SameLine();
 
@@ -335,16 +358,59 @@ void draw_toolbar()
     }
 
     ImGui::SameLine();
-         if (icon_button("##CMC",TI_BRUSH, g_select_tool == CMC, "CMC", wide, 30.0f))
+
+    if (icon_button("##save", TI_SAVE, g_select_tool == TOOL_SAVE, "save", wide, 30.0f) &&
+        g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
     {
-        strcpy(Title_Left_window, "CMC");
-        Store_last_state_img = false;
-        g_select_tool = CMC;
+        const int w = g_img->get_width();
+        const int h = g_img->get_height();
+        const int size = w * h * 4; // Assuming 4 channels (RGBA)
+        unsigned char* image_data = new unsigned char[size];
+        const bool has_paint = (p_img && p_img->current_state &&
+                                p_img->get_width() == w && p_img->get_height() == h);
+
+        if (has_paint) {
+            for (int i = 0; i < size; i += 4) {
+                float a_up   = p_img->current_state[i + 3] / 255.0f;
+                float a_down = g_img->current_state[i + 3] / 255.0f;
+                float a_out  = a_up + a_down * (1.0f - a_up);
+
+                if (a_out > 0.0001f) {
+                    image_data[i]     = static_cast<unsigned char>((p_img->current_state[i]     * a_up + g_img->current_state[i]     * a_down * (1.0f - a_up)) / a_out);
+                    image_data[i + 1] = static_cast<unsigned char>((p_img->current_state[i + 1] * a_up + g_img->current_state[i + 1] * a_down * (1.0f - a_up)) / a_out);
+                    image_data[i + 2] = static_cast<unsigned char>((p_img->current_state[i + 2] * a_up + g_img->current_state[i + 2] * a_down * (1.0f - a_up)) / a_out);
+                    image_data[i + 3] = static_cast<unsigned char>(a_out * 255.0f);
+                } else {
+                    image_data[i]     = 0;
+                    image_data[i + 1] = 0;
+                    image_data[i + 2] = 0;
+                    image_data[i + 3] = 0;
+                }
+            }
+        } else {
+            std::copy(g_img->current_state, g_img->current_state + size, image_data);
+        }
+
+        std::string selected_path = save_file_dialog(0);
+        std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+        if (!selected_path.empty()) {
+            save_image_1d(selected_path.c_str(), w, h, 4, image_data);
+            g_status = "Saved: " + selected_path;
+        }
+
+        delete[] image_data;
     }
+
+       ImGui::SameLine();
+if (icon_button("##theme", TI_COLOR_MODEL, false,
+                theme_flag ? "Light Mode" : "Dark Mode", wide, 30.0f))
+{
+    theme_flag = !theme_flag;
+    ApplyTheme(theme_flag);
+}
 
     ImGui::End();
 
-    ImGui::PopStyleColor(2);
     ImGui::PopStyleVar(2);
 }
 
@@ -352,7 +418,7 @@ void Draw_Warning_Popup(); // Warning message (تعريفها تحت)
 
 void leave_filters_tool()   // To solve problem of didn't save
 {
-    if (Save_Filter != -1)
+    if (g_img && Save_Filter != -1)
     {
         g_img->cpy_current_ForSlider(true);   // نرجع للأصل (Slider)
         g_img->to_texture(g_tex);
@@ -363,7 +429,7 @@ void leave_filters_tool()   // To solve problem of didn't save
 
 void leave_sliders_tool()
 {
-    if (slider_preview_pending())
+    if (g_img && slider_preview_pending())
     {
         g_img->cpy_current_ForSlider(true);   // نرجع للأصل ونلغي المعاينة
         g_img->to_texture(g_tex);
@@ -384,12 +450,12 @@ void draw_layers_panel()
     ImGui::SetNextWindowSize(ImVec2(PANEL_W, vp->WorkSize.y - TOOLBAR_H));
 
     // ألوان اللوحة دي بس (أسود مايل للرمادي زي VS Code)
-    ImGui::PushStyleColor(ImGuiCol_WindowBg,      ImVec4(0.098f, 0.102f, 0.106f, 1.0f));  // #191A1B الخلفية
-    ImGui::PushStyleColor(ImGuiCol_TitleBg,       ImVec4(0.098f, 0.102f, 0.106f, 1.0f));  // #191A1B العنوان
-    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // نفس اللون لما تدوس عليها
-    ImGui::PushStyleColor(ImGuiCol_Header,        ImVec4(0.173f, 0.176f, 0.180f, 1.0f));  // #2C2D2E الصف المحدد
-    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D لما الماوس فوقه
-    ImGui::PushStyleColor(ImGuiCol_HeaderActive,  ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D وقت الضغط
+    // ImGui::PushStyleColor(ImGuiCol_WindowBg,      ImVec4(0.098f, 0.102f, 0.106f, 1.0f));  // #191A1B الخلفية
+    // ImGui::PushStyleColor(ImGuiCol_TitleBg,       ImVec4(0.098f, 0.102f, 0.106f, 1.0f));  // #191A1B العنوان
+    // ImGui::PushStyleColor(ImGuiCol_TitleBgActive, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // نفس اللون لما تدوس عليها
+    // ImGui::PushStyleColor(ImGuiCol_Header,        ImVec4(0.173f, 0.176f, 0.180f, 1.0f));  // #2C2D2E الصف المحدد
+    // ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D لما الماوس فوقه
+    // ImGui::PushStyleColor(ImGuiCol_HeaderActive,  ImVec4(0.235f, 0.235f, 0.239f, 1.0f));  // #3C3C3D وقت الضغط
 
     static int prev_tool = -1;
     if (prev_tool != g_select_tool)
@@ -419,8 +485,6 @@ void draw_layers_panel()
     else strcpy(Title_Left_window, " ");
 
     ImGui::End();
-
-    ImGui::PopStyleColor(6);     // لازم الرقم = عدد الـ Push (6)
 }
 
 // ---------- Image view (النص) ----------
@@ -531,13 +595,10 @@ static void draw_image_window()
             g_select_tool == TOOL_PAINT
         )
         {
-            if (select_the_shap == 1)
+            if (select_the_shap == 1|| select_the_shap == 10||select_the_shap == 81||select_the_shap == 82||select_the_shap == 84||select_the_shap == 85)
                 Draw_Rec();
 
-            else if (select_the_shap == 10)
-                Draw_Rec();
-
-            else if (select_the_shap == 2)
+            else if (select_the_shap == 2||select_the_shap == 80||select_the_shap == 83)
                 Draw_circle();
 
             else if (select_the_shap == 3)
@@ -592,7 +653,7 @@ void Draw_Warning_Popup() // Warning message
 
     ImGuiViewport* vp = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Appearing);
+    ImGui::SetNextWindowSize(ImVec2(600.0f, 0.0f), ImGuiCond_Appearing);
 
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove;
 
@@ -607,14 +668,18 @@ void Draw_Warning_Popup() // Warning message
         if (ImGui::Button("Yes", ImVec2(140.0f, 50.0f)))
         {
             if (g_img)
-            {
+            { 
+                if (p_img) p_img->set_selection();             // 3bSabour history Brush
+                g_img->set_selection(); 
                 //____Reset_Zoom
                     zoom = 1.0f;
                     offsetX = 0.0f;
                     offsetY = 0.0f;
             //___________________________
-                p_img->remove_changes();             // 3bSabour history Brush
-                p_img->to_texture(p_paint_layer);      // 3bSabour history Brush
+                if (p_img) {
+                    p_img->remove_changes();             // 3bSabour history Brush
+                    p_img->to_texture(p_paint_layer);      // 3bSabour history Brush
+                }
                 g_img->remove_changes();
                 g_img->to_texture(g_mask_tex, 1);   // 3bSabour
                 g_img->to_texture(g_tex);
@@ -685,7 +750,7 @@ static void apply_cmc_to_main(cme::ColorModel m)
     const int st = to_cmc_state(m);
     if (!g_img || st < 0) return;
 
-    p_img->store_state();
+    if (p_img) p_img->store_state();
     g_img->store_state();
 
     g_img->pix_from_state();          // pix لازم يطابق current_state قبل التحويل

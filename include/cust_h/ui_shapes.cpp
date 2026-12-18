@@ -64,6 +64,10 @@ void Draw_Rec() // We will use it in Draw_image_window for Select_the_shapion_Re
     {
         r = 255;g = 0;b = 0;a = 255; //Red  
     }
+    else if(select_the_shap==84||select_the_shap==85)
+    {
+        r = 0;g = 0;b = 255;a = 255; //Blue  
+    }
 
     
 
@@ -91,7 +95,8 @@ void Draw_circle()
         ImVec2 p2 = ImGui::GetMousePos(); // النقطة المتحركة مع الماوس
 
         int radius = std::hypot(p2.x - center.x, p2.y - center.y);
-        dl->AddCircle(center, radius, IM_COL32(0, 255, 0, 255), 0, 2.0f);
+        if(select_the_shap==83)dl->AddCircle(center, radius, IM_COL32(0,0, 255, 255), 0, 2.0f);
+        else{dl->AddCircle(center, radius, IM_COL32(0, 255, 0, 255), 0, 2.0f);}
     }
     else if (Num_clecked == 2)
     {

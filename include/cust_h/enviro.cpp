@@ -1,10 +1,13 @@
 #include "enviro.h"
-#include "ui.h" 
+#include "ui_state.h"
+#include "CME_GUI.h"
+#include "ui_buttons.h"
+#include "ui_shapes.h" 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include <iostream>
-
+#include "ui.h"
 
 #include "stb_image.h" 
 #include <GLFW/glfw3.h>

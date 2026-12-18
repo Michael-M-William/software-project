@@ -507,23 +507,23 @@ bool image::is_on_line(vector<point> line , point p)
     return false;
 }
 
-void image::remove_not_selected()
+void image::Transparency(int tolerance)
 {
     if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied\n"; return;}
-    store_state(Was_Filter);
-    conv_1d_3d();
+   // store_state(Was_Filter);
+   // conv_1d_3d();
     for(int i = 0 ; i < height ; i++)
      for(int j =0 ; j < width ; j++)
         if(!pixel_is_selected[i][j])
-        pix[i][j][3] = 0;        // not selected becomes totally Transparent
-    conv_to_1d();
+        pix[i][j][3] = tolerance;        // not selected becomes totally Transparent
+   //conv_to_1d();
 }
 
 void image::remove_selected()
 {
     if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied!\n"; return;}
     reverse_selection();
-    remove_not_selected(); 
+    Transparency(0); 
 }
 
 void image::hide_selection()
