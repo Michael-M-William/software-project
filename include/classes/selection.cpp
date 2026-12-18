@@ -570,8 +570,7 @@ void image::erase_rec(int x1 , int y1 , int x2 , int y2)
    }
    if( selected_pixels <= 0)
    {
-        selection_is_on = false;
-        wand_is_on = false;
+       set_selection();
    }
 }
 
