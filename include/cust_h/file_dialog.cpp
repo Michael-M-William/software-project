@@ -24,3 +24,31 @@ std::string open_file_dialog() {
 }
 #else
 #endif
+
+
+#ifdef _WIN32
+std::string save_file_dialog(int type) {
+    char file[MAX_PATH] = "";
+
+    snprintf(file, MAX_PATH, "%s", "from the koshk");
+
+    OPENFILENAMEA ofn = {};
+    ofn.lStructSize  = sizeof(ofn);
+    ofn.hwndOwner    = GetActiveWindow();
+    ofn.lpstrFilter  = "PNG Image (*.png)\0*.png\0JPEG Image (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0BMP Image (*.bmp)\0*.bmp\0";
+    ofn.nFilterIndex = 1;
+    ofn.lpstrFile    = file;
+    ofn.nMaxFile     = MAX_PATH;
+    if (type == 0) {
+        ofn.lpstrDefExt = "png";
+    } else if (type == 1) {
+        ofn.lpstrDefExt = "jpg";
+    } else if (type == 2) {
+        ofn.lpstrDefExt = "bmp";
+    }
+    ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+
+    if (GetSaveFileNameA(&ofn)) return std::string(file);
+    return "";
+}
+#endif

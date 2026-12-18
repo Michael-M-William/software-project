@@ -1,9 +1,15 @@
 #include "enviro.h"
-#include "ui.h" 
+#include "ui_state.h"
+#include "CME_GUI.h"
+#include "ui_buttons.h"
+#include "ui_shapes.h" 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include <iostream>
+#include "ui.h"
+
+#include "stb_image.h" 
 #include <GLFW/glfw3.h>
 
 using namespace std;
@@ -93,4 +99,27 @@ void cleanup(GLFWwindow* window) {
 
     glfwDestroyWindow(window);
     glfwTerminate();
+}
+
+
+
+// -- set window icon --
+void set_window_icon(GLFWwindow* window, const char* path) {
+    if (!window || !path) return;
+
+    int w = 0, h = 0, channels = 0;
+
+    unsigned char* pixels = stbi_load(path, &w, &h, &channels, 4);
+    if (!pixels) {
+        cerr << "Failed to load window icon from: " << path << "\n";
+        return;
+    }
+
+    GLFWimage icon;
+    icon.width = w;
+    icon.height = h;
+    icon.pixels = pixels;
+
+    glfwSetWindowIcon(window, 1, &icon);
+    stbi_image_free(pixels);
 }

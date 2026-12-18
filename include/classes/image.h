@@ -19,6 +19,8 @@ struct Lab
     double L, a, b;
 };
 
+
+
 class selection;
 class History;
 //class help;
@@ -47,7 +49,7 @@ class image{
         
 
         char* URL=NULL;   
-        unsigned char*** pix=NULL;//3d arr of rgb
+        
         unsigned char* img=NULL;//!!!!!!!!!!!!! only RGB  + its content always desplayed
         
 
@@ -56,13 +58,17 @@ class image{
         bool change_URL();//only chang URL
         ///////////////////////////////////////////////pixel handelling
         void construct_pix();
-        void conv_1d_3d();
+        
         void conv_1d_3d(int h , int w);
         void conv_to_1d();
         void conv_to_1d(int h , int w);
     public:
     //constructors
-    
+    unsigned char*** pix=NULL;//3d arr of rgb
+    void conv_1d_3d();
+    unsigned char *current_state ;    // the image currently displayed
+
+
     image(const char*);
     image();
     image(image*);
@@ -158,14 +164,20 @@ class image{
     void print3d();
 
     //////////////////////////// History /////////////////////////
+    
+
 
     unsigned char* paint_layer;       // don't use " new operator " except in constructor
     unsigned char *Slider;    // the image currently displayed
-    unsigned char *current_state ;    // the image currently displayed
+
     History* history;
     int edit_type;
     void store_state(int editType = 0);    // store Filter as default
    // void store_dummy();
+
+    bool can_undo();   // for GUI
+    bool can_redo();   // GUI
+
     bool undo();     // undo change
     bool redo();     // redo removed change
     void remove_changes();    //Resets the image
@@ -174,7 +186,7 @@ class image{
   //3bSabour 
 
     //History
-
+    unsigned char *current_state ;    // the image currently displayed
 private :
 
     struct image_state
@@ -183,6 +195,8 @@ private :
         int hgt;
         int wdth;
     };
+
+    unsigned char *Slider;    // the image currently displayed
     vector<image_state*> UndoFlow ;    //stores images forward sequence
     vector<image_state*> RedoFlow;   // stores  images backward sequence
     const int max_states = 25 ;
@@ -251,7 +265,7 @@ public :
     void fill_area(int x_min, int y_min,int x_max,int y_max);
     bool is_on_line(vector<point> line , point p);
     
-    void remove_not_selected();    // Only Selected Area Appears 
+    void Transparency(int tolerance);    // Only Selected Area Appears 
     void remove_selected();    // Not Selected Area Appears
     bool selection_is_applied();
     void show_selection();
