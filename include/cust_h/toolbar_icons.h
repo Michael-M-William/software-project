@@ -15,7 +15,8 @@ enum ToolIcon {
     TI_BRUSH,      // فرشة رسم
     TI_RESIZE,     // تغيير الحجم
     TI_SLIDERS ,   // ضبط الصورة (Sliders)
-    TI_COLOR_MODEL     // دوائر RGB متداخلة
+    TI_COLOR_MODEL,    // دوائر RGB متداخلة
+    TI_SAVE            // حفظ الصورة (Floppy Disk)
 };
 
 // =====================================================================
@@ -380,6 +381,39 @@ inline void ColorModelIcon(const Ctx& k)
     k.dl->AddCircleFilled(k.P(0.50f, 0.62f), r, IM_COL32( 70, 130, 240, 190), 24); // B
 }
 
+// أيقونة الحفظ: فلوبي ديسك بنفس أسلوب الخطوط النظيف
+inline void Save(const Ctx& k)
+{
+    // الجسم الخارجي مع الزاوية المشطوفة فوق يمين
+    ImVec2 body[5] = {
+        k.P(0.14f, 0.14f),
+        k.P(0.68f, 0.14f),
+        k.P(0.86f, 0.32f),
+        k.P(0.86f, 0.86f),
+        k.P(0.14f, 0.86f)
+    };
+    k.dl->AddPolyline(body, 5, k.col, ImDrawFlags_Closed, k.th);
+
+    // الجزء العلوي (الـ shutter)
+    ImVec2 shutter[4] = {
+        k.P(0.28f, 0.14f),
+        k.P(0.28f, 0.38f),
+        k.P(0.60f, 0.38f),
+        k.P(0.60f, 0.14f)
+    };
+    k.dl->AddPolyline(shutter, 4, k.col, 0, k.th);
+
+    // مساحة الليبل السفلية + خط داخلي بسيط
+    ImVec2 label[4] = {
+        k.P(0.26f, 0.86f),
+        k.P(0.26f, 0.54f),
+        k.P(0.74f, 0.54f),
+        k.P(0.74f, 0.86f)
+    };
+    k.dl->AddPolyline(label, 4, k.col, 0, k.th);
+    k.Line(0.36f, 0.70f, 0.64f, 0.70f);
+}
+
 } // namespace tbicons
 
 // ---------------------------------------------------------------------
@@ -408,6 +442,7 @@ inline void draw_tool_icon(ImDrawList* dl, ToolIcon icon, ImVec2 center, float s
         case TI_RESIZE:      tbicons::Resize(k);     break;
         case TI_SLIDERS:     tbicons::Sliders(k);    break;
         case TI_COLOR_MODEL: tbicons::ColorModelIcon(k); break;
+        case TI_SAVE:        tbicons::Save(k);       break;
     }
 }
 

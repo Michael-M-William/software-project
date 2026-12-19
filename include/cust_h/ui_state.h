@@ -50,3 +50,9 @@ extern  int  g_select_tool;
 extern float zoom ;
 extern float offsetX ;
 extern float offsetY ;
+
+
+enum ShapeType { NONE = -1, RECTANGLE, CIRCLE, POLYGON, SQUARE, ELLIPSE };
+//static int draw_shape = NONE;
+
+extern  bool theme_flag ;//true is dark theme , false is light theme

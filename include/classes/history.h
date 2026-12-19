@@ -22,12 +22,12 @@ private :
    // unsigned char *Slider;    // the image currently displayed
     vector<display_state*> UndoFlow ;    //stores images forward sequence
     vector<display_state*> RedoFlow;   // stores  images backward sequence
-    const int max_states = 10 ;
+    const int max_states = 25 ;
     
 public :
 
     History() : first_was_dummy(0) {}
-
+    ~History() { clear_history(); }
     bool isDuplicate();
     bool store_dummy();
     bool wasDummy();

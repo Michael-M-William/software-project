@@ -5,11 +5,14 @@
 #include "image.h"
 #include "brush.h"
 #include <string>
-
 #include <ui_state.h>
 
-using cme::COLOR_MODEL_COUNT;
 
+
+
+
+using cme::COLOR_MODEL_COUNT;
+static int red = 255, green = 0, blue = 0, alpha = 255, thickness = 9;
 int tolerance = 25;
 static float finalVal = -1;
 int indexToSlid = -1;
@@ -139,23 +142,19 @@ bool Draw_Buttoms_of_Resize()
             offsetX = 0.0f;
             offsetY = 0.0f;
         }
-         ImGui::Dummy(vertical_offset);
+         ImGui::Dummy(vertical_offset);        
 
-       
-        ImGui::Dummy(vertical_offset);
-        
-
-        if (ImGui::Button("Up")) offsetY += 30.0f;
+        if (ImGui::Button("Up")) offsetY -= 30.0f;
         ImGui::SameLine();
 
-        if (ImGui::Button("Down")) offsetY -= 30.0f;
+        if (ImGui::Button("Down")) offsetY += 30.0f;
 
         ImGui::Dummy(vertical_offset);
 
-        if (ImGui::Button("Left")) offsetX += 30.0f;
+        if (ImGui::Button("Left")) offsetX -= 30.0f;
         ImGui::SameLine();
 
-        if (ImGui::Button("Right")) offsetX -= 30.0f;
+        if (ImGui::Button("Right")) offsetX += 30.0f;
 
         // zooming sabour
         ImGui::Dummy(vertical_offset);
@@ -282,10 +281,11 @@ bool Draw_Buttoms_of_select()
     }
 
     ImGui::Dummy(vertical_offset);
-
+    static int transparency = 255;
+    ImGui::SliderInt("Transparency", &transparency, 0, 255);
     if (ImGui::Button("Remove not Selected", ImVec2(300, 50)))
     {
-        g_img->remove_not_selected();                  //3bSabour
+        g_img->Transparency(transparency);                  //3bSabour
         g_img->update_texture(g_tex);
         g_img->to_texture(g_mask_tex, 1);
     }
@@ -521,15 +521,43 @@ bool Draw_Sliders()
     return true;
 }
 
+
+
 bool Draw_paint()
 {
     if (!g_img) return false;
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(float(red)/255.0f, float(green)/255.0f, float(blue)/255.0f, float(alpha)/255.0f));  // color red
+    if (ImGui::Button("##Draw Circle", ImVec2(150, 50)) )
+    {
+        cout<<"hi"<<endl;
+    }
+    ImGui::PopStyleColor();
 
+
+    if (ImGui::SliderInt("red", &red, 0, 255)) { p_brush->change_color(red, green, blue, alpha); }
+    if (ImGui::SliderInt("green", &green, 0, 255)) { p_brush->change_color(red, green, blue, alpha); }
+    if (ImGui::SliderInt("blue", &blue, 0, 255)) { p_brush->change_color(red, green, blue, alpha); }
+    if (ImGui::SliderInt("alpha", &alpha, 0, 255)) { p_brush->change_color(red, green, blue, alpha); }
+    if (ImGui::Button("color_picker", ImVec2(150, 50))|| select_the_shap == 20)
+    {
+        select_the_shap = 20;
+        if (Take_One_pos())
+        {
+            int width = g_img->get_width();
+            int idx = (sel_y1 * width + sel_x1) * 4;
+        red = g_img->current_state[idx];
+        green = g_img->current_state[idx + 1];
+        blue = g_img->current_state[idx + 2];
+        p_brush->change_color(red, green, blue, alpha);
+        }
+
+    }
+      
     ImGui::Dummy(vertical_offset);
 
-    if (ImGui::Button("Draw Circle", ImVec2(150, 50)) || select_the_shap == 2)
+    if (ImGui::Button("Draw Circle", ImVec2(150, 50)) || select_the_shap == 80)
     {
-        select_the_shap = 2;
+        select_the_shap = 80;
         if (Take_Two_pos())
         {
             p_img->store_state();          // 3bSabour history Brush
@@ -538,7 +566,71 @@ bool Draw_paint()
             p_img->to_texture(p_paint_layer);
         }
     }
+    if (ImGui::Button("Draw Rectangle", ImVec2(150, 50)) || select_the_shap == 81)
+    {
+        select_the_shap = 81;
+        //draw_shape = RECTANGLE;
+        if (Take_Two_pos())
+        {
+            p_img->store_state();          // 3bSabour history Brush
+            g_img->store_state();          // 3bSabour history Brush
+            p_brush->Draw_Rectangle(sel_x1, sel_y1, sel_x2, sel_y2);
+            p_img->to_texture(p_paint_layer);
+        }
+    }
+    if (ImGui::Button("Draw square", ImVec2(150, 50)) || select_the_shap == 82)
+    {
+        select_the_shap = 82;
+        if (Take_Two_pos())
+        {
+            p_img->store_state();          // 3bSabour history Brush
+            g_img->store_state();          // 3bSabour history Brush
+            p_brush->Draw_Square(sel_x1, sel_y1, sel_x2, sel_y2);
+            p_img->to_texture(p_paint_layer);
+        }
+    }
     ImGui::Dummy(vertical_offset);
+
+    if (ImGui::SliderInt("thickness", &thickness, 1, 300)) { p_brush->change_thic(thickness); }
+    if (ImGui::Button("Draw ring", ImVec2(150, 50)) || select_the_shap == 83)
+    {
+        select_the_shap = 83;
+        if (Take_Two_pos())
+        {
+            p_img->store_state();              // 3bSabour history Brush
+            g_img->store_state();              // 3bSabour history Brush
+            p_brush->Draw_ring(sel_x1, sel_y1, sel_x2, sel_y2);
+            p_img->to_texture(p_paint_layer);
+        }
+    }
+
+    if (ImGui::Button("Draw rec edg", ImVec2(150, 50)) || select_the_shap == 84)
+    {
+        select_the_shap = 84;
+        if (Take_Two_pos())
+        {
+            p_img->store_state();              // 3bSabour history Brush
+            g_img->store_state();              // 3bSabour history Brush
+            p_brush->Draw_Rectangle_edg(sel_x1, sel_y1, sel_x2, sel_y2);
+            p_img->to_texture(p_paint_layer);
+        }
+    }
+
+    if (ImGui::Button("Draw sq edg", ImVec2(150, 50)) || select_the_shap == 85)
+    {
+        select_the_shap = 85;
+        if (Take_Two_pos())
+        {
+            p_img->store_state();              // 3bSabour history Brush
+            g_img->store_state();              // 3bSabour history Brush
+            p_brush->Draw_Square_edg(sel_x1, sel_y1, sel_x2, sel_y2);
+            p_img->to_texture(p_paint_layer);
+        }
+    }
+
+
+    
+
 
     if (ImGui::Button("Draw Line", ImVec2(150, 50)) || select_the_shap == 3)
     {
