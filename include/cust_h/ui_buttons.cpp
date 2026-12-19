@@ -144,20 +144,24 @@ bool Draw_Buttoms_of_Resize()
         }
          ImGui::Dummy(vertical_offset);        
 
-        if (ImGui::Button("Up")) offsetY -= 30.0f;
+         ImGui::Dummy(ImVec2(55,0));
+         ImGui::SameLine();
+        if (ImGui::Button("Up",ImVec2(100,70))) offsetY -= 30.0f;
+
+        ImGui::Dummy(ImVec2(0,10));
+
+        if (ImGui::Button("Left",ImVec2(100,70))) offsetX -= 30.0f;
         ImGui::SameLine();
-
-        if (ImGui::Button("Down")) offsetY += 30.0f;
-
-        ImGui::Dummy(vertical_offset);
-
-        if (ImGui::Button("Left")) offsetX -= 30.0f;
+        ImGui::Dummy(ImVec2(10,0));
         ImGui::SameLine();
-
-        if (ImGui::Button("Right")) offsetX += 30.0f;
+        if (ImGui::Button("Right",ImVec2(100,70))) offsetX += 30.0f;
 
         // zooming sabour
-        ImGui::Dummy(vertical_offset);
+        ImGui::Dummy(ImVec2(0,10));
+
+        ImGui::Dummy(ImVec2(50,10));
+        ImGui::SameLine();
+        if (ImGui::Button("Down",ImVec2(100,70))) offsetY += 30.0f;
 
     return true;
 }
@@ -211,6 +215,7 @@ bool Draw_Buttoms_of_select()
         select_the_shap = 1;
         if (Take_Two_pos())
         {
+            show_mask = false;
             g_img->rec_selection(sel_x1, sel_y1, sel_x2, sel_y2);
             g_img->to_texture(g_mask_tex, 1);
         }
@@ -223,6 +228,7 @@ bool Draw_Buttoms_of_select()
         select_the_shap = 2;
         if (Take_Two_pos())
         {
+            show_mask = false;
             g_img->circle_selection(sel_x1, sel_y1, sel_x2, sel_y2);
             g_img->to_texture(g_mask_tex, 1);
         }
@@ -236,6 +242,7 @@ bool Draw_Buttoms_of_select()
 
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
         {
+            show_mask = false;
             g_img->polygon_selection();
             poly.clear();       // Stop drawing the lines
             g_img->clear_polygon();
@@ -276,6 +283,7 @@ bool Draw_Buttoms_of_select()
 
     if (ImGui::Button("Reverse Selection", ImVec2(300, 50)))
     {
+        show_mask = false;
         g_img->reverse_selection();                  //3bSabour
         g_img->to_texture(g_mask_tex, 1);
     }
@@ -309,6 +317,7 @@ bool Draw_Buttoms_of_select()
 
         if (Take_One_pos())
         {
+            show_mask = false;
             g_img->narrow_magic_wand(sel_x1, sel_y1, tolerance);
             g_img->to_texture(g_tex);
             g_img->to_texture(g_mask_tex, 1);
@@ -322,6 +331,7 @@ bool Draw_Buttoms_of_select()
 
         if (Take_One_pos())
         {
+            show_mask = false;
             g_img->broad_magic_wand(sel_x1, sel_y1, tolerance);
             g_img->to_texture(g_tex);
             g_img->to_texture(g_mask_tex, 1);
