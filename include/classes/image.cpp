@@ -231,6 +231,7 @@ image::~image()
     delete[]img;
     delete[]current_state;
     delete[] Slider;
+    history->clear_history();
     delete history;
     hlp.delete_3d_arr(pix,height,width,channels);
     hlp.delete_2d_arr(pixel_is_selected,height,width);
