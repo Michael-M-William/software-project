@@ -151,7 +151,6 @@ void open_image()
 {
     std::string path = open_file_dialog();                                // 1) المستخدم يختار الملف
     if (path.empty()) { std::cout << "error in path" << std::endl; return; }   // المستخدم لغى
-
     image* fresh = new image(path.c_str());
 
     // 2) الكلاس يقرأ الملف ويطلّع البكسلات
@@ -173,6 +172,8 @@ void open_image()
     g_status = path;
     delete p_brush;
     p_brush = new brush(p_img);
+    g_img->remove_changes();           // Michael thoughts , date : 20/12/2026 1:51 AM
+    p_img->remove_changes();
 }
 
 /**************Intlization of toolbar******************/
