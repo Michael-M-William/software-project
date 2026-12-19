@@ -27,7 +27,7 @@ private :
 public :
 
     History() : first_was_dummy(0) {}
-
+    ~History() { clear_history(); }
     bool isDuplicate();
     bool store_dummy();
     bool wasDummy();

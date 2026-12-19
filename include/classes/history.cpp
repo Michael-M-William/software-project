@@ -136,7 +136,9 @@ void History::store_state(unsigned char* before_change, int h , int w, int c, in
         return;
 
     display_state* incoming_state = new display_state;
-    long long pixels_of_state = h*w*c;
+    long long pixels_of_state = h;
+    pixels_of_state *= w;
+    pixels_of_state *=c;
     incoming_state -> snapshot = new unsigned char[pixels_of_state];
     for(long long i = 0 ; i < pixels_of_state ; i++ )
     (incoming_state->snapshot)[i]  = before_change[i];
@@ -167,7 +169,10 @@ void History::store_state(unsigned char* before_change, int h , int w, int c, in
    // if(edit_type != Was_Dummy)
    // {
         for (auto state : RedoFlow)
-            delete[] state;
+        {
+            delete[] state->snapshot;
+            delete state;
+        }        
         RedoFlow.clear();
   //  }
 }  
@@ -195,8 +200,9 @@ bool History::undo(unsigned char*& present , int& h , int& w ,int& edit_type)
     w = UndoFlow.back() ->wdth;
     edit_type = UndoFlow.back() -> status;
    // construct_pix();           // after each call for undo , redo you must reconstruct the image
+    display_state* temp = UndoFlow.back();   // helps in deleting the popped state
     UndoFlow.pop_back();                    // last prev degraded once
-
+    delete temp;
     return true;
 }
 
@@ -222,8 +228,9 @@ bool History::redo(unsigned char*& past , int& h , int& w , int& edit_type)
     w = RedoFlow.back() -> wdth;
     edit_type = RedoFlow.back() -> status;
     // construct_pix();           // after each call for undo , redo you must reconstruct the image
+    display_state* temp = RedoFlow.back();
     RedoFlow.pop_back();
-
+    delete temp;
     return true;
 }
 
@@ -273,28 +280,18 @@ void History::clear_history()
 {     
    // set_selection();
     for(auto state : UndoFlow)
-        delete[] state;
+    {
+        delete[] state->snapshot;
+        delete state; 
+    }
     UndoFlow.clear();
 
     for(auto state : RedoFlow)
-        delete[] state;
-    RedoFlow.clear();
-
-    /*
-    delete[] current_state;
-    delete[] Slider;
-
-    height = original_height;
-    width = original_width;
-    current_state = new unsigned char[height*width*channels];
-    Slider = new unsigned char[height*width*channels];
-
-    for(int i = 0 ; i < height*width*channels ; i++)
-    { current_state[i] = img[i];
-        Slider[i]=img[i];
+    {
+        delete[] state->snapshot;
+        delete state;
     }
-    construct_pix();
-    */
+    RedoFlow.clear();
 }
 // void image::store_dummy()
 // {
@@ -321,9 +318,10 @@ bool image::undo()
   //  if( history -> isDuplicate() ) { history -> remove_dummy(); return false;}
 
     history -> undo(current_state,height,width,edit_type);
-    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    if(edit_type == Was_Resize ) {set_selection();}
    // set_selection(); 
     construct_pix();
+    conv_1d_3d();
     return true;
 }
 
@@ -335,9 +333,9 @@ bool image::redo()
      history -> redo(current_state,height,width,edit_type);
     
      //   set_selection();
-      construct_pix();   // a resize was restored 
-    
-    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    if(edit_type == Was_Resize ) {set_selection();}
+    construct_pix();   // a resize was restored 
+    conv_1d_3d();
     return true;
 }
 
