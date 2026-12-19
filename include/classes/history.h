@@ -22,7 +22,7 @@ private :
    // unsigned char *Slider;    // the image currently displayed
     vector<display_state*> UndoFlow ;    //stores images forward sequence
     vector<display_state*> RedoFlow;   // stores  images backward sequence
-    const int max_states = 10 ;
+    const int max_states = 25 ;
     
 public :
 

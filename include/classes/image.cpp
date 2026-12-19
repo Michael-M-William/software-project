@@ -218,7 +218,7 @@ void image::change_image()
     t=change_URL();
     if (t==0){cout<<"error loading image"<<endl;return ;}
 
-    //clear_history();
+    remove_changes();
     
     image(URL);                                         //not most effichent :it will copy itself to itself//prob2
     return;
@@ -230,8 +230,11 @@ image::~image()
     delete[]URL;
     delete[]img;
     delete[]current_state;
+    delete[] Slider;
+    delete history;
     hlp.delete_3d_arr(pix,height,width,channels);
     hlp.delete_2d_arr(pixel_is_selected,height,width);
+    delete[] mask;
 
 }
 
