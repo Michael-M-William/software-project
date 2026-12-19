@@ -156,6 +156,7 @@ void image::narrow_magic_wand(int x, int y , int tolerance )
 
 void image::broad_magic_wand(int x , int y , int tolerance)
 {
+    if( x >=width || x<0 || y>=height || y<0 ) { cout<<"Error bounds in Broad MagicWand\n"; return;}
     reset_selection();
     selection_is_on = true;
     conv_1d_3d();
