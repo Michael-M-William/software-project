@@ -154,7 +154,8 @@ void History::store_state(unsigned char* before_change, int h , int w, int c, in
         // }
         // else        // first stored state wasnot dummy so delete immediatally
         // {
-        delete[] UndoFlow.front();
+        delete[] UndoFlow.front()->snapshot;
+        delete UndoFlow.front();
         UndoFlow.erase(UndoFlow.begin());
        // }
     }
@@ -184,6 +185,7 @@ bool History::undo(unsigned char*& present , int& h , int& w ,int& edit_type)
     removed_state -> snapshot = present;
     removed_state -> hgt = h;
     removed_state -> wdth = w;
+    removed_state -> status = edit_type;
 
     RedoFlow.push_back(removed_state);        //saved in redo
          // present bacomes past
@@ -211,6 +213,7 @@ bool History::redo(unsigned char*& past , int& h , int& w , int& edit_type)
     restored_state -> snapshot = past;
     restored_state -> hgt = h;
     restored_state -> wdth = w;
+    restored_state -> status = edit_type;
 
     UndoFlow.push_back(restored_state);
         // past becomes present
@@ -318,8 +321,9 @@ bool image::undo()
   //  if( history -> isDuplicate() ) { history -> remove_dummy(); return false;}
 
     history -> undo(current_state,height,width,edit_type);
-    //if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
-    set_selection(); construct_pix();
+    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+   // set_selection(); 
+    construct_pix();
     return true;
 }
 
@@ -330,9 +334,10 @@ bool image::redo()
    // if(edit_type == Was_Resize ) { isResize = true;}
      history -> redo(current_state,height,width,edit_type);
     
-        set_selection(); construct_pix();   // a resize was restored 
+     //   set_selection();
+      construct_pix();   // a resize was restored 
     
-    //if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
+    if(edit_type == Was_Resize ) {set_selection(); construct_pix();}
     return true;
 }
 
