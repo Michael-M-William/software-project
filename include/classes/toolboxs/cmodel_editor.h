@@ -10,12 +10,18 @@
     cmodel_changer cmc;    
 //dara             
     image *og_img;                      //pointer for the real image && in the end:: if save og=tem ||esle dont chanf
-    image *temp_img;                    //image that is desplayed  all edits on it
-    unsigned char *ch0 ,*ch1,*ch2;      //desplay for every chanel
     unsigned char og_state;             //at the end og image should be in this state
     int pix_num;
+    
 //func
  public:
+    unsigned char *temp_img;                    //image that is desplayed  all edits on it
+    unsigned char *ch0 ,*ch1,*ch2; 
+        int width=0;
+        int height=0;
+        int channels=0;
+
+
     cmodel_editor(image&ii, unsigned char desired_state);
 
 
