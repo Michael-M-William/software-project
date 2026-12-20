@@ -313,7 +313,7 @@ void draw_toolbar()
     }
     ImGui::SameLine();
 
-    if (icon_button("##select", TI_SELECT_RECT, g_select_tool == TOOL_SELECT, "Select", wide, 30.0f))
+    if (icon_button("##select", TI_SELECT, g_select_tool == TOOL_SELECT, "Select", wide, 30.0f))
     {
         strcpy(Title_Left_window, "Selection");
         g_select_tool = TOOL_SELECT;
@@ -403,7 +403,7 @@ void draw_toolbar()
     }
 
        ImGui::SameLine();
-if (icon_button("##theme", TI_COLOR_MODEL, false,
+if (icon_button("##theme", TI_DROP, false,
                 theme_flag ? "Light Mode" : "Dark Mode", wide, 30.0f))
 {
     theme_flag = !theme_flag;
