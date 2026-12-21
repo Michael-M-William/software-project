@@ -363,7 +363,7 @@ bool Draw_Buttoms_of_Resize()
 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.25f, 0.25f, 1.0f));   // Arrows Color
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(PAD_PAINT, PAD_PAINT));
-
+    ImGui::PushButtonRepeat(true);
     ImGui::SetCursorPos(ImVec2(pad_x + step, pad_y));
     if (ImGui::ArrowButton("##up", ImGuiDir_Up))
     { select_the_shap = -1; offsetY += PAN_STEP; }
@@ -382,6 +382,7 @@ bool Draw_Buttoms_of_Resize()
 
     ImGui::PopStyleVar();
     ImGui::PopStyleColor();
+    ImGui::PopButtonRepeat();
 
     // Move the layout cursor below the whole View block
     ImGui::SetCursorPos(ImVec2(row_start.x, pad_y + pad_h));
@@ -792,10 +793,14 @@ bool Draw_Sliders()
                 g_img->apply_filter(&image::Pixel_Art, Pixel_Art);
                 finalVal = 0;
                 break;
+            case 8:
+                p_img->store_state();
+                g_img->apply_filter(&image::Transparency, transparency);
+                finalVal = 0;
             default:
                 break;
         }
-         
+      //  transparency = 255;
         Edge_det=0;
         Pixel_Art = 1;
         pixlate   = 2;
@@ -810,6 +815,17 @@ bool Draw_Sliders()
 
     ImGui::Dummy(vertical_offset);
     ImGui::PushItemWidth(172.0f);
+
+    if (ui_slider::Int_Slider("Transparency", &transparency, 0, 255))
+    {
+        indexToSlid = 8;
+        finalVal = transparency;
+        g_img->cpy_current_ForSlider(true);
+        g_img->apply_filter_without_saving(&image::Transparency, transparency);
+        g_img->to_texture(g_tex);
+    }
+
+    ImGui::Dummy(vertical_offset);
 
     if (ui_slider::Int_Slider("Brightness", &Bright, -255, 255))
     {

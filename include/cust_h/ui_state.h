@@ -33,6 +33,7 @@ extern float  sharpen;
 extern int    Edge_det;
 extern int Pixel_Art;
 extern int pixlate;
+extern int  transparency;
 extern ImVec2 vertical_offset;
 extern bool Reset_The_Shape;
 
