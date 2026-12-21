@@ -340,7 +340,7 @@ bool image::redo()
 }
 
 void image::remove_changes()
-{
+{            
     history -> clear_history();
     delete[] current_state;
     delete[] Slider;
