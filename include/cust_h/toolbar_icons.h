@@ -92,6 +92,20 @@ namespace ui_colors {
 
 // push sabour
 
+        // Applies a palette to every ImGui::Button / ArrowButton until PopButtonPalette().
+    inline void PushButtonPalette(const ButtonPalette& p)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button,        p.normal);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p.hovered);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  p.active);
+        ImGui::PushStyleColor(ImGuiCol_Text,          p.text);
+    }
+
+    inline void PopButtonPalette()
+    {
+        ImGui::PopStyleColor(4);   // must match the 4 pushes above
+    }
+
     inline ButtonPalette TransformPalette()     // used for resizing icons
     {
         return {

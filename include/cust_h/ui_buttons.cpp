@@ -62,6 +62,8 @@ bool Draw_Buttoms_of_Filters()
         }
         Save_Filter = -1;
     }
+    
+    ui_colors::PushButtonPalette(ui_colors::TransformPalette());
 
     ImGui::Dummy(vertical_offset);
     if (ImGui::Button("Grayscale", ImVec2(150, 50)))   { Save_Filter = 0; run_pipeline(false); }
@@ -84,6 +86,7 @@ bool Draw_Buttoms_of_Filters()
     ImGui::Dummy(vertical_offset);
     if (ImGui::Button("B_color_Iso", ImVec2(150, 50))) { Save_Filter = 7; run_pipeline(false); }
 
+    ui_colors::PopButtonPalette();
     return true;
 }
 
