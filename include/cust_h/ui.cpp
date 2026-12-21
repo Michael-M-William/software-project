@@ -123,12 +123,12 @@ static char Title_Left_window[20] = " ";
 static bool applay_polygon = 0;
 static bool ApplyFilter = false;
 
-enum ToolId {
-    //  Determine which buttom is pressed.
-    TOOL_RESET, TOOL_CROP,
-    TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL
-    ,TOOL_SAVE,TOOL_THEME // جديد
-};
+// enum ToolId {
+//     //  Determine which buttom is pressed.
+//     TOOL_RESET=0, TOOL_CROP,
+//     TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL
+//     ,TOOL_SAVE,TOOL_THEME // جديد
+//};
 
 // ---------- Initialization ----------
 void init_ui()
@@ -305,14 +305,6 @@ void draw_toolbar()
     }
     ImGui::SameLine();
 
-    if (icon_button("##crop", TI_CROP, g_select_tool == TOOL_CROP, "Crop", wide, 30.0f))
-    {
-        select_the_shap = 1;
-        g_select_tool = TOOL_CROP;
-        if (g_img) g_img->to_texture(g_mask_tex, 1);
-    }
-    ImGui::SameLine();
-
     if (icon_button("##select", TI_SELECT, g_select_tool == TOOL_SELECT, "Select", wide, 30.0f))
     {
         strcpy(Title_Left_window, "Selection");
@@ -473,11 +465,9 @@ void draw_layers_panel()
 
     else if (g_select_tool == TOOL_SLIDERS) Draw_Sliders();
 
-    else if (g_select_tool == TOOL_RESIZE) Draw_Buttoms_of_Resize();
+    else if (g_select_tool == TOOL_RESIZE || g_select_tool == TOOL_CROP) Draw_Buttoms_of_Resize();
 
     else if (g_select_tool == TOOL_SELECT) Draw_Buttoms_of_select();
-
-    else if (g_select_tool == TOOL_CROP) Draw_Buttons_Crop();
 
     else if (g_select_tool == TOOL_PAINT) Draw_paint();
 

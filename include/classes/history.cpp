@@ -320,6 +320,7 @@ bool image::undo()
     history -> undo(current_state,height,width,edit_type);
     if(edit_type == Was_Resize ) {set_selection();}
    // set_selection(); 
+  // if(pix != nullptr) { hlp.delete_3d_arr(pix,height,width,channels);}
     construct_pix();
     conv_1d_3d();
     return true;
@@ -334,6 +335,7 @@ bool image::redo()
     
      //   set_selection();
     if(edit_type == Was_Resize ) {set_selection();}
+   // if(pix != nullptr) { hlp.delete_3d_arr(pix,height,width,channels);}
     construct_pix();   // a resize was restored 
     conv_1d_3d();
     return true;
