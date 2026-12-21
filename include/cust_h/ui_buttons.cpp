@@ -363,7 +363,7 @@ bool Draw_Buttoms_of_Resize()
 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.25f, 0.25f, 1.0f));   // Arrows Color
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(PAD_PAINT, PAD_PAINT));
-
+    ImGui::PushButtonRepeat(true);
     ImGui::SetCursorPos(ImVec2(pad_x + step, pad_y));
     if (ImGui::ArrowButton("##up", ImGuiDir_Up))
     { select_the_shap = -1; offsetY += PAN_STEP; }
@@ -382,6 +382,7 @@ bool Draw_Buttoms_of_Resize()
 
     ImGui::PopStyleVar();
     ImGui::PopStyleColor();
+    ImGui::PopButtonRepeat();
 
     // Move the layout cursor below the whole View block
     ImGui::SetCursorPos(ImVec2(row_start.x, pad_y + pad_h));
