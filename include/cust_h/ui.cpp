@@ -64,11 +64,42 @@ void ApplyTheme(bool dark)
     }
 }
 
+void get_saved_image(unsigned char*& image_data)
+{
+    const int w = g_img->get_width();
+        const int h = g_img->get_height();
+        const int size = w * h * 4; // Assuming 4 channels (RGBA)
+        image_data = new unsigned char[size];
+        const bool has_paint = (p_img && p_img->current_state && p_img->get_width() == w && p_img->get_height() == h);
 
+        if (has_paint) {
+            for (int i = 0; i < size; i += 4) {
+                float a_up   = p_img->current_state[i + 3] / 255.0f;
+                float a_down = g_img->current_state[i + 3] / 255.0f;
+                float a_out  = a_up + a_down * (1.0f - a_up);
+
+                if (a_out > 0.0001f) {
+                    image_data[i]     = static_cast<unsigned char>((p_img->current_state[i]     * a_up + g_img->current_state[i]     * a_down * (1.0f - a_up)) / a_out);
+                    image_data[i + 1] = static_cast<unsigned char>((p_img->current_state[i + 1] * a_up + g_img->current_state[i + 1] * a_down * (1.0f - a_up)) / a_out);
+                    image_data[i + 2] = static_cast<unsigned char>((p_img->current_state[i + 2] * a_up + g_img->current_state[i + 2] * a_down * (1.0f - a_up)) / a_out);
+                    image_data[i + 3] = static_cast<unsigned char>(a_out * 255.0f);
+                } else {
+                    image_data[i]     = 0;
+                    image_data[i + 1] = 0;
+                    image_data[i + 2] = 0;
+                    image_data[i + 3] = 0;
+                }
+            }
+        } else {
+            std::copy(g_img->current_state, g_img->current_state + size, image_data);
+        }
+}
 
 
 
 // ---------- Globals المشتركة (معرّفة هنا، و extern في ui_state.h) ----------
+std::string save_path = "";             // مسار آخر حفظ للصورة (لو المستخدم ضغط Save)
+int save_type= png;
 image*  g_img = nullptr;               // الصورة المفتوحة حالياً (البكسلات + المسار)
 image*  p_img = nullptr;
 brush*  p_brush = nullptr;
@@ -264,8 +295,103 @@ void draw_toolbar()
     const ImVec2 wide(B + 20.0f, B);              // زرار الأدوات
 
     // ---------------- File / Undo / Redo ----------------
-    if (icon_button("##file", TI_IMAGE_ADD, false, "Open image", sq, 30.0f))
+if (icon_button("##file", TI_IMAGE_ADD, false, "image menu", sq, 30.0f))
+{
+    ImGui::OpenPopup("file_menu");
+}
+
+if (ImGui::BeginPopup("file_menu"))
+{
+    if (ImGui::MenuItem("Open Image"))
+    {
         open_image();
+    }
+
+    ImGui::Separator();
+
+    if (ImGui::MenuItem("Save"))
+    {
+        // Add function Save here
+    }
+
+    if (ImGui::MenuItem("Save as"))
+    {
+        if (g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
+        {
+            const int w = g_img->get_width();
+            const int h = g_img->get_height();
+            const int size = w * h * 4; // Assuming 4 channels (RGBA)
+            unsigned char* image_data = new unsigned char[size];
+            const bool has_paint = (p_img && p_img->current_state &&
+                                    p_img->get_width() == w && p_img->get_height() == h);
+
+            if (has_paint) {
+                for (int i = 0; i < size; i += 4) {
+                    float a_up   = p_img->current_state[i + 3] / 255.0f;
+                    float a_down = g_img->current_state[i + 3] / 255.0f;
+                    float a_out  = a_up + a_down * (1.0f - a_up);
+
+                    if (a_out > 0.0001f) {
+                        image_data[i]     = static_cast<unsigned char>((p_img->current_state[i]     * a_up + g_img->current_state[i]     * a_down * (1.0f - a_up)) / a_out);
+                        image_data[i + 1] = static_cast<unsigned char>((p_img->current_state[i + 1] * a_up + g_img->current_state[i + 1] * a_down * (1.0f - a_up)) / a_out);
+                        image_data[i + 2] = static_cast<unsigned char>((p_img->current_state[i + 2] * a_up + g_img->current_state[i + 2] * a_down * (1.0f - a_up)) / a_out);
+                        image_data[i + 3] = static_cast<unsigned char>(a_out * 255.0f);
+                    } else {
+                        image_data[i]     = 0;
+                        image_data[i + 1] = 0;
+                        image_data[i + 2] = 0;
+                        image_data[i + 3] = 0;
+                    }
+                }
+            } else {
+                std::copy(g_img->current_state, g_img->current_state + size, image_data);
+            }
+
+            std::string selected_path = save_file_dialog(0);
+            std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+            if (!selected_path.empty()) {
+                save_image_1d(selected_path.c_str(), w, h, 4, image_data);
+                g_status = "Saved: " + selected_path;
+            }
+
+            delete[] image_data;
+        }
+    }
+
+    if (ImGui::BeginMenu("Save As")) // اختياري لو عايز تضيف حاجه لو مش عايز احذفها
+    {
+        if (ImGui::MenuItem("PNG (.png)"))
+        {
+            // save_as_png();
+        }
+
+        if (ImGui::MenuItem("JPG (.jpg)"))
+        {
+            // save_as_jpg();
+        }
+
+        if (ImGui::MenuItem("BMP (.bmp)"))
+        {
+            // save_as_bmp();
+        }
+
+        if (ImGui::MenuItem("TGA (.tga)"))
+        {
+            // save_as_tga();
+        }
+
+        if (ImGui::MenuItem("WEBP (.webp)"))
+        {
+            // save_as_webp();
+        }
+
+        ImGui::EndMenu();
+    }
+
+    ImGui::EndPopup();
+}
+
+
     ImGui::SameLine();
 
     ImGui::BeginDisabled(!g_img || !g_img->can_undo());
@@ -346,56 +472,62 @@ void draw_toolbar()
     {
         strcpy(Title_Left_window, "Color Model");
         InvalidateCmcCache();
-        g_cmc_open = true;
-        g_select_tool = TOOL_COLOR_MODEL;
+        g_select_tool = TOOL_COLOR_MODEL;   // بيعرض قايمة الموديلات بس، النافذة بتفتح لما تختار موديل
     }
 
     ImGui::SameLine();
 
-    if (icon_button("##save", TI_SAVE, g_select_tool == TOOL_SAVE, "save", wide, 30.0f) &&
-        g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
+    if (icon_button("##save", TI_SAVE, g_select_tool == TOOL_SAVE, "Save", wide, 30.0f))
     {
-        const int w = g_img->get_width();
-        const int h = g_img->get_height();
-        const int size = w * h * 4; // Assuming 4 channels (RGBA)
-        unsigned char* image_data = new unsigned char[size];
-        const bool has_paint = (p_img && p_img->current_state &&
-                                p_img->get_width() == w && p_img->get_height() == h);
+        int w = g_img->get_width();
+        int h = g_img->get_height();
+        unsigned char* image_data = nullptr;
+        get_saved_image(image_data);
 
-        if (has_paint) {
-            for (int i = 0; i < size; i += 4) {
-                float a_up   = p_img->current_state[i + 3] / 255.0f;
-                float a_down = g_img->current_state[i + 3] / 255.0f;
-                float a_out  = a_up + a_down * (1.0f - a_up);
 
-                if (a_out > 0.0001f) {
-                    image_data[i]     = static_cast<unsigned char>((p_img->current_state[i]     * a_up + g_img->current_state[i]     * a_down * (1.0f - a_up)) / a_out);
-                    image_data[i + 1] = static_cast<unsigned char>((p_img->current_state[i + 1] * a_up + g_img->current_state[i + 1] * a_down * (1.0f - a_up)) / a_out);
-                    image_data[i + 2] = static_cast<unsigned char>((p_img->current_state[i + 2] * a_up + g_img->current_state[i + 2] * a_down * (1.0f - a_up)) / a_out);
-                    image_data[i + 3] = static_cast<unsigned char>(a_out * 255.0f);
-                } else {
-                    image_data[i]     = 0;
-                    image_data[i + 1] = 0;
-                    image_data[i + 2] = 0;
-                    image_data[i + 3] = 0;
-                }
+        if (save_path.empty()) {
+
+            std::string selected_path = save_file_dialog(0);
+            //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+            if (!selected_path.empty()) {
+                save_image_1d(selected_path.c_str(), w, h, 4, image_data,jpeg);
+                save_path = selected_path; // Update the last save path
             }
-        } else {
-            std::copy(g_img->current_state, g_img->current_state + size, image_data);
+            
         }
 
+        else 
+        {
+            save_image_1d(save_path.c_str(), w, h, 4, image_data);
+        }
+        
+        delete[] image_data;
+    }
+
+
+    ImGui::SameLine();
+    if (icon_button("##save_as", TI_SAVE_AS, g_select_tool == TOOL_SAVE, "save as", wide, 30.0f) &&
+        g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
+    {
+        save_type =png;
+        int w = g_img->get_width();
+        int h = g_img->get_height();
+        unsigned char* image_data = nullptr;
+        get_saved_image(image_data);
+
+
         std::string selected_path = save_file_dialog(0);
-        std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+        //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
         if (!selected_path.empty()) {
             save_image_1d(selected_path.c_str(), w, h, 4, image_data);
-            g_status = "Saved: " + selected_path;
+            save_path = selected_path; // Update the last save path
         }
 
         delete[] image_data;
     }
 
        ImGui::SameLine();
-if (icon_button("##theme", TI_DROP, false,
+if (icon_button("##theme", TI_COLOR_MODEL, false,
                 theme_flag ? "Light Mode" : "Dark Mode", wide, 30.0f))
 {
     theme_flag = !theme_flag;
@@ -660,8 +792,8 @@ void Draw_Warning_Popup() // Warning message
         {
             if (g_img)
             { 
-                if (p_img) p_img->set_selection();             // 3bSabour history Brush
-                g_img->set_selection(); 
+                 p_img->set_selection();             // 3bSabour history Brush
+                 g_img->set_selection(); 
                 //____Reset_Zoom
                     zoom = 1.0f;
                     offsetX = 0.0f;
@@ -733,6 +865,7 @@ void refresh_cmc_preview()
     g_cmc_src.label    = "ch";
 
     InvalidateCmcCache();
+    g_cmc_open = true;      // النافذة بتفتح هنا: أول ما تختار موديل
 }
 
 // Save: يحول الصورة الأصلية بنفس cmodel_changer ويكتب النتيجة في الـ undo
@@ -748,6 +881,12 @@ static void apply_cmc_to_main(cme::ColorModel m)
     g_cmc.convert_to_model(g_img, st);
     g_img->state_from_pix();
 
+    // قيم الـ sliders بتاعة الـ channels
+    if (CmcHasOffsets()) {
+        ApplyCmcOffsets(g_img->current_state, g_img->get_width() * g_img->get_height());
+        g_img->pix_from_state();   // نزامن pix مع current_state
+    }
+
     g_img->to_texture(g_tex);
     g_img->to_texture(g_mask_tex, 1);
     g_img->cpy_current_ForSlider(false);
@@ -757,17 +896,21 @@ static void apply_cmc_to_main(cme::ColorModel m)
     g_status = std::string("Color model: ") + ColorModelName(m);
 }
 
-// نافذة المعاينة: Cancel مش محتاج أي undo لأن الأصل ما اتغيرش
+// نافذة المعاينة (Modal): بتفريز الشاشة اللي وراها لحد Save / Cancel
+// Cancel مش محتاج أي undo لأن الأصل ما اتغيرش
 void draw_cmc_window()
 {
     if (!g_cmc_open) return;
 
-    ImGuiViewport* vp = ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x + PANEL_W + 40.0f,
-                                   vp->WorkPos.y + TOOLBAR_H + 40.0f), ImGuiCond_Appearing);
-    ImGui::SetNextWindowSize(ImVec2(920.0f, 560.0f), ImGuiCond_Appearing);
+    const char* popup_id = "CMC Preview";
+    if (!ImGui::IsPopupOpen(popup_id))
+        ImGui::OpenPopup(popup_id);
 
-    if (ImGui::Begin("CMC Preview", &g_cmc_open, ImGuiWindowFlags_NoCollapse))
+    ImGuiViewport* vp = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(vp->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(920.0f, 600.0f), ImGuiCond_Appearing);
+
+    if (ImGui::BeginPopupModal(popup_id, &g_cmc_open, ImGuiWindowFlags_NoCollapse))
     {
         const ImVec2 avail = ImGui::GetContentRegionAvail();
         const ImVec2 area(avail.x, avail.y - 45.0f);
@@ -786,14 +929,20 @@ void draw_cmc_window()
         if (ImGui::Button("Save", ImVec2(btnW, btnH))) {
             apply_cmc_to_main(g_cmc_model);
             g_cmc_open = false;
+            ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(btnW, btnH)))
+        if (ImGui::Button("Cancel", ImVec2(btnW, btnH))) {
             g_cmc_open = false;
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
     }
-    ImGui::End();
+    else
+    {
+        g_cmc_open = false;
+    }
 }
-  
 
 //_________Welcome Page____________
 static bool welcome=false;

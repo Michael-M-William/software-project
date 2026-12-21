@@ -51,6 +51,10 @@ extern float zoom ;
 extern float offsetX ;
 extern float offsetY ;
 
+enum save_tag{png=0,jpeg,jpg,bmp};
+
+
+
 
 enum ShapeType { NONE = -1, RECTANGLE, CIRCLE, POLYGON, SQUARE, ELLIPSE };
 //static int draw_shape = NONE;
