@@ -95,6 +95,7 @@ float sharpen = 0;
 int   Edge_det = 0;
 int   Pixel_Art = 1;
 int   pixlate   = 2;
+int   transparency = 255;
 bool Reset_The_Shape=false;
 
 // __For zoom___
@@ -179,7 +180,7 @@ void open_image()
 /**************Intlization of toolbar******************/
 static bool slider_preview_pending()
 {
-    return Bright != 0 || contrast != 1 || Satration != 1 || Blur != 0||pixlate!=2||Pixel_Art !=1||Edge_det!=0;
+    return Bright != 0 || contrast != 1 || Satration != 1 || Blur != 0||pixlate!=2||Pixel_Art !=1||Edge_det!=0 || transparency != 255;
 }
 
 void cancel_filter_preview()
@@ -189,12 +190,13 @@ void cancel_filter_preview()
      
     Edge_det=0;
     pixlate=2;
-     Pixel_Art=1;   
+    Pixel_Art=1;   
     Save_Filter = -1;
     Bright    = 0;
     contrast  = 1;
     Satration = 1;
     Blur      = 0;
+    transparency = 255;
     Store_last_state_img = false;
 }
 
@@ -660,8 +662,6 @@ void Draw_Warning_Popup() // Warning message
         {
             if (g_img)
             { 
-                if (p_img) p_img->set_selection();             // 3bSabour history Brush
-                g_img->set_selection(); 
                 //____Reset_Zoom
                     zoom = 1.0f;
                     offsetX = 0.0f;
@@ -669,9 +669,11 @@ void Draw_Warning_Popup() // Warning message
             //___________________________
                 if (p_img) {
                     p_img->remove_changes();             // 3bSabour history Brush
+                    p_img->set_selection();             // 3bSabour history Brush 
                     p_img->to_texture(p_paint_layer);      // 3bSabour history Brush
                 }
                 g_img->remove_changes();
+                g_img->set_selection();
                 g_img->to_texture(g_mask_tex, 1);   // 3bSabour
                 g_img->to_texture(g_tex);
                 g_img->cpy_current_ForSlider(false);
