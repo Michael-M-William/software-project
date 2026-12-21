@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <vector>
+#include <cstdio>
 
 using cme::ColorModel;
 using cme::COLOR_MODEL_COUNT;
@@ -58,6 +59,29 @@ static void UploadRGBA(PreviewTexture& tex, const unsigned char* px, int w, int 
     tex.height = h;
 }
 
+// ---------------- Channel offsets (sliders) ----------------
+
+int g_cmcOffset[3] = {0, 0, 0};
+
+static inline unsigned char ClampAdd(unsigned char v, int off)
+{
+    int r = (int)v + off;
+    return (unsigned char)(r < 0 ? 0 : (r > 255 ? 255 : r));
+}
+
+bool CmcHasOffsets()
+{
+    return g_cmcOffset[0] != 0 || g_cmcOffset[1] != 0 || g_cmcOffset[2] != 0;
+}
+
+void ApplyCmcOffsets(unsigned char* rgba, int pixelCount)
+{
+    if (!rgba || !CmcHasOffsets()) return;
+    for (int p = 0; p < pixelCount; ++p)
+        for (int c = 0; c < 3; ++c)
+            rgba[p * 4 + c] = ClampAdd(rgba[p * 4 + c], g_cmcOffset[c]);
+}
+
 // ---------------- Source buffer ----------------
 
 // الصورة جاية جاهزة من cmodel_changer، فبننسخها كما هي بدون أي حسابات
@@ -68,6 +92,7 @@ static bool BuildModelBuffer(const RawImageInput& src, std::vector<unsigned char
     const size_t n = (size_t)src.width * (size_t)src.height;
     out.resize(n * 4);
     std::copy(src.pixels, src.pixels + n * 4, out.begin());
+    ApplyCmcOffsets(out.data(), (int)n);   // قيم الـ sliders
     return true;
 }
 
@@ -158,17 +183,48 @@ static void DrawTextureFit(const PreviewTexture& t, ImVec2 box)
 
 // ---------------- Public API ----------------
 
-// 0 = الصورة كاملة بالموديل، 1..3 = القناة المختارة
-static int g_view      = 0;
+// الأربع صور ثابتين في أماكنهم: slot 0 = الكبيرة، slot 1..3 = اليمين
+// المحتوى: 0 = الصورة كاملة، 1..3 = القناة (0..2)
+// الضغط على صورة يمين بيبدّلها مع الكبيرة
+static int g_slot[4]   = {0, 1, 2, 3};
 static int g_viewModel = -1;
 
-// المعاينة: الصورة الكبيرة يسار (70%) + القنوات الثلاثة عمودياً يمين (قابلة للتمرير)
-// الضغط على قناة يعرضها في الصورة الكبيرة، والضغط عليها تاني يرجع للصورة الكاملة
+static void ResetViewState()
+{
+    for (int i = 0; i < 4; ++i) g_slot[i] = i;
+    g_cmcOffset[0] = g_cmcOffset[1] = g_cmcOffset[2] = 0;
+}
+
+static const PreviewTexture& TexOfContent(int content)
+{
+    return (content == 0) ? g_panel.main : g_panel.ch[content - 1];
+}
+
+// slider لقناة واحدة (بيعلّم الـ cache عشان الصور تتعاد)
+static void DrawChannelSlider(int c, ColorModel m, float width)
+{
+    ImGui::PushID(100 + c);
+    ImGui::SetNextItemWidth(width);
+    if (ImGui::SliderInt(kChannelNames[(int)m][c], &g_cmcOffset[c], -255, 255))
+        g_panelDirty = true;
+    ImGui::PopID();
+}
+
+// المعاينة: الصورة الكبيرة يسار (70%) + 3 صور يمين (قابلة للتمرير)
+// الضغط على صورة يمين بيبدّلها مع الكبيرة (والضغط تاني يرجّعها)
+// كل channel ليه slider بيغيّر قيمته
 void DrawCmcPreview(const RawImageInput& src, ColorModel m, ImVec2 area)
 {
     if (!src.pixels || src.width <= 0 || src.height <= 0) {
         ImGui::TextUnformatted("No image");
         return;
+    }
+
+    // لما يتغير الموديل نرجّع الأماكن والـ sliders للأصل
+    if (g_viewModel != (int)m) {
+        ResetViewState();
+        g_viewModel = (int)m;
+        g_panelDirty = true;
     }
 
     EnsurePanel(src, m);
@@ -177,49 +233,46 @@ void DrawCmcPreview(const RawImageInput& src, ColorModel m, ImVec2 area)
         return;
     }
 
-    // لما يتغير الموديل نرجع للصورة الكاملة
-    if (g_viewModel != (int)m) {
-        g_view      = 0;
-        g_viewModel = (int)m;
-    }
-
     const ImGuiStyle& st = ImGui::GetStyle();
     const float mainW = area.x * 0.70f;
     const float sideW = area.x - mainW - st.ItemSpacing.x;
+    const float sliderH = ImGui::GetFrameHeightWithSpacing();
 
-    // الصورة الكبيرة: الكاملة أو القناة المختارة
+    // الصورة الكبيرة (slot 0)
     ImGui::BeginChild("CmcMainPane", ImVec2(mainW, area.y), true);
     {
-        const PreviewTexture& shown = (g_view == 0) ? g_panel.main : g_panel.ch[g_view - 1];
-        DrawTextureFit(shown, ImGui::GetContentRegionAvail());
+        const int content = g_slot[0];
+        ImVec2 box = ImGui::GetContentRegionAvail();
+        if (content != 0) box.y -= sliderH;          // مكان الـ slider
+        DrawTextureFit(TexOfContent(content), box);
+        if (content != 0)
+            DrawChannelSlider(content - 1, m, box.x * 0.6f);
     }
     ImGui::EndChild();
 
     ImGui::SameLine();
 
-    // القنوات الثلاثة: كل واحدة زرار
+    // الصور التلاتة اليمين (slot 1..3)
     ImGui::BeginChild("CmcChannelsPane", ImVec2(sideW, area.y), true);
     {
         const float w = ImGui::GetContentRegionAvail().x;
 
-        for (int c = 0; c < 3; ++c) {
-            ImGui::PushID(c);
+        for (int s = 1; s <= 3; ++s) {
+            ImGui::PushID(s);
 
-            const PreviewTexture& t = g_panel.ch[c];
+            const int content = g_slot[s];
+            const PreviewTexture& t = TexOfContent(content);
             const float h = (t.width > 0) ? w * (float)t.height / (float)t.width : 100.0f;
 
-            if (ImGui::ImageButton("ch", (ImTextureID)(intptr_t)t.id, ImVec2(w, h))) {
-                g_view = (g_view == c + 1) ? 0 : c + 1;
+            if (ImGui::ImageButton("slot", (ImTextureID)(intptr_t)t.id, ImVec2(w, h))) {
+                std::swap(g_slot[0], g_slot[s]);     // تبديل مع الكبيرة
             }
 
-            // إطار أخضر حوالين القناة المختارة
-            if (g_view == c + 1) {
-                ImVec2 mn = ImGui::GetItemRectMin();
-                ImVec2 mx = ImGui::GetItemRectMax();
-                ImGui::GetWindowDrawList()->AddRect(mn, mx, IM_COL32(110, 210, 35, 255), 0.0f, 0, 3.0f);
-            }
+            if (content == 0)
+                ImGui::TextUnformatted("Full image");
+            else
+                DrawChannelSlider(content - 1, m, w * 0.6f);
 
-            ImGui::Text("%s (ch%d)", kChannelNames[(int)m][c], c);
             ImGui::Spacing();
             ImGui::PopID();
         }
@@ -236,5 +289,6 @@ const char* ColorModelName(ColorModel m)
 void InvalidateCmcCache()
 {
     ResetPanelCache();
+    ResetViewState();
     g_panelDirty = true;
 }
