@@ -138,8 +138,8 @@ void image::Crop(int x1 , int y1 , int x2 , int y2)
    int x_min = x1 < x2 ? x1 : x2 ;
        x_min = max(0,x_min); 
     
-    int dy = abs(y_max - y_min ) +1;
-    int dx = abs(x_max - x_min ) +1;
+    int dy = abs(y_max - y_min ) ;
+    int dx = abs(x_max - x_min ) ;
 
     // Crop size limitation
   //  if( dy < 50 || dx < 50) { cout<<"Minimum Size is 50x50\n"; return;}

@@ -16,7 +16,37 @@ enum ToolIcon {
     TI_RESIZE,     // تغيير الحجم
     TI_SLIDERS ,   // ضبط الصورة (Sliders)
     TI_COLOR_MODEL,    // دوائر RGB متداخلة
-    TI_SAVE            // حفظ الصورة (Floppy Disk)
+    TI_SAVE,            // حفظ الصورة (Floppy Disk)
+    // Rotation and flipping
+    // Push sabour
+    TI_ROTATE_CW,
+    TI_ROTATE_CCW,
+    TI_FLIP_H,
+    TI_FLIP_V,
+    TI_RESET_ZOOM,
+
+    // Painting tools
+    TI_PAINT_BUCKET,
+    TI_SPRAY,
+    TI_COLOR_PICKER,
+
+    // Selection tools
+    TI_SELECT_ELLIPSE,
+    TI_SELECT_POLYGON,
+    TI_LASSO,
+
+    // Filters
+    TI_GRAYSCALE,
+    TI_SEPIA,
+    TI_INVERT,
+    TI_THRESHOLD,
+    TI_BLUR,
+    TI_SHARPEN,
+    TI_BRIGHTNESS,
+    TI_SATURATION,
+    TI_EDGE,
+    TI_PIXELATE
+    // Pop Sabour
 };
 
 // =====================================================================
@@ -31,10 +61,35 @@ struct ButtonPalette {
     ImU32  icon_hover;    // لون الأيقونة لما الماوس عليها
     ImU32  underline;     // لون الخط اللي تحت الزرار (للأداة المختارة)
 };
+struct SliderPalette
+{
+    ImVec4 frame;
+    ImVec4 grab;
+    ImVec4 grab_active;
+    ImVec4 text;
+};
+
 
 namespace ui_colors {
 
 // الزرار العادي (الأدوات اللي مش مختارة)
+
+// push sabour
+
+    inline ButtonPalette TransformPalette()     // used for resizing icons
+    {
+        return {
+            ImVec4(0.25f, 0.25f, 0.25f, 1.0f), // Normal: slightly lighter
+            ImVec4(0.32f, 0.32f, 0.32f, 1.0f), // Hovered
+            ImVec4(0.25f, 0.40f, 0.16f, 1.0f), // Active
+            ImVec4(0.75f, 0.75f, 0.75f, 1.0f), // Text
+            IM_COL32(200, 200, 200, 255),
+            IM_COL32(255, 255, 255, 255),
+            IM_COL32(110, 210, 35, 255)
+        };
+    }
+
+//pop sabour
 inline ButtonPalette Normal()
 {
     return { ImVec4(0.11f, 0.11f, 0.11f, 1.0f), ImVec4(0.22f, 0.22f, 0.22f, 1.0f),
@@ -414,6 +469,227 @@ inline void Save(const Ctx& k)
     k.Line(0.36f, 0.70f, 0.64f, 0.70f);
 }
 
+// push sabour
+
+inline void RotateCCW(const Ctx& k)
+{
+    const float PI = 3.14159265f;
+    ImVec2 c = k.P(0.5f, 0.5f);
+    float r = k.R(0.30f);
+
+    k.dl->PathArcTo(c, r, -PI * 0.75f, PI * 0.85f);
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    ImVec2 tip = k.P(0.77f, 0.22f);
+    ArrowHead(k, tip, ImVec2(0.8f, -0.6f), k.R(0.17f));
+}
+
+inline void RotateCW(const Ctx& k)
+{
+    const float PI = 3.14159265f;
+    ImVec2 c = k.P(0.5f, 0.5f);
+    float r = k.R(0.30f);
+
+    k.dl->PathArcTo(c, r, PI * 0.15f, PI * 1.75f);
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    ImVec2 tip = k.P(0.23f, 0.22f);
+    ArrowHead(k, tip, ImVec2(-0.8f, -0.6f), k.R(0.17f));
+}
+
+inline void FlipV(const Ctx& k)
+{
+    k.Line(0.5f, 0.12f, 0.5f, 0.88f);
+
+    k.Line(0.12f, 0.25f, 0.40f, 0.25f);
+    k.Line(0.12f, 0.25f, 0.12f, 0.75f);
+    k.Line(0.12f, 0.75f, 0.40f, 0.75f);
+
+    k.Line(0.88f, 0.25f, 0.60f, 0.25f);
+    k.Line(0.88f, 0.25f, 0.88f, 0.75f);
+    k.Line(0.88f, 0.75f, 0.60f, 0.75f);
+}
+
+inline void FlipH(const Ctx& k)
+{
+    k.Line(0.12f, 0.5f, 0.88f, 0.5f);
+
+    k.Line(0.25f, 0.12f, 0.25f, 0.40f);
+    k.Line(0.25f, 0.12f, 0.75f, 0.12f);
+    k.Line(0.75f, 0.12f, 0.75f, 0.40f);
+
+    k.Line(0.25f, 0.88f, 0.25f, 0.60f);
+    k.Line(0.25f, 0.88f, 0.75f, 0.88f);
+    k.Line(0.75f, 0.88f, 0.75f, 0.60f);
+}
+
+    // selection icons
+
+    inline void SelectEllipse(const Ctx& k)
+{
+    ImVec2 p[32];
+
+    const float PI = 3.14159265f;
+
+    for (int i = 0; i < 32; i++)
+    {
+        float a = 2.0f * PI * i / 32.0f;
+
+        p[i] = k.P(
+            0.5f + 0.36f * std::cos(a),
+            0.5f + 0.28f * std::sin(a)
+        );
+    }
+
+    k.dl->AddPolyline(p, 32, k.col, ImDrawFlags_Closed, k.th);
+}
+
+inline void SelectPolygon(const Ctx& k)
+{
+    ImVec2 p[6] = {
+        k.P(0.20f, 0.30f),
+        k.P(0.55f, 0.12f),
+        k.P(0.85f, 0.38f),
+        k.P(0.75f, 0.80f),
+        k.P(0.35f, 0.88f),
+        k.P(0.12f, 0.55f)
+    };
+
+    k.dl->AddPolyline(p, 6, k.col, ImDrawFlags_Closed, k.th);
+
+    for (int i = 0; i < 6; i++)
+        k.dl->AddCircleFilled(p[i], k.R(0.035f), k.col);
+}
+
+inline void Lasso(const Ctx& k)
+{
+    const float PI = 3.14159265f;
+
+    ImVec2 c = k.P(0.48f, 0.42f);
+
+    k.dl->PathArcTo(c, k.R(0.32f), 0.0f, 2.0f * PI);
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    k.Line(0.68f, 0.65f, 0.85f, 0.85f);
+
+    k.dl->AddCircleFilled(
+        k.P(0.85f, 0.85f), k.R(0.04f), k.col
+    );
+}
+
+inline void ResetZoom(Ctx& x)
+{
+    constexpr float kD       = 0.70710678f; // cos(45°)
+    constexpr float kRadius  = 0.27f;       // lens radius
+    constexpr float kHandle  = 0.20f;       // handle length beyond the lens edge
+
+    // Icon extents along each axis, relative to the lens centre:
+    // from -kRadius (lens left/top) to kD*(kRadius + kHandle) (handle tip).
+    constexpr float kMin = -kRadius;
+    constexpr float kMax =  kD * (kRadius + kHandle);
+
+    // Place the lens centre so the icon's bounding box is centred
+    // on the button centre (0.5, 0.5) in top-left-origin coordinates.
+    constexpr float kCentre = 0.5f;
+    constexpr float kOffset = kCentre - (kMin + kMax) * 0.5f;
+
+    const float cx = kOffset;
+    const float cy = kOffset;
+
+    const ImVec2 lensC = x.P(cx, cy);
+    const float  lensR = x.s * kRadius;
+
+    // 1. Lens
+    x.dl->AddCircle(lensC, lensR, x.col, 32, x.th);
+
+    // 2. Handle: starts on the lens edge, runs along the 45° diagonal
+    x.dl->AddLine(
+        x.P(cx + kD * kRadius,             cy + kD * kRadius),
+        x.P(cx + kD * (kRadius + kHandle), cy + kD * (kRadius + kHandle)),
+        x.col, x.th);
+
+    // 3. Reset arrow: an arc concentric with the lens
+    const float arcR = x.s * 0.14f;
+    const float a0   = -1.5707963f + 0.55f;      // start near the top
+    const float a1   = a0 + 1.5f * 3.1415926f;   // ~270° sweep
+
+    x.dl->PathArcTo(lensC, arcR, a0, a1, 24);
+    x.dl->PathStroke(x.col, ImDrawFlags_None, x.th);
+
+    // 4. Arrow head at the end of the arc, aligned to the tangent
+    const ImVec2 radial  (cosf(a1), sinf(a1));
+    const ImVec2 tangent (-sinf(a1), cosf(a1));
+    const ImVec2 endPt   (lensC.x + radial.x * arcR, lensC.y + radial.y * arcR);
+
+    const float headLen = x.s * 0.09f;
+    const float headW   = x.s * 0.065f;
+
+    const ImVec2 tip  (endPt.x + tangent.x * headLen * 0.6f,
+                       endPt.y + tangent.y * headLen * 0.6f);
+    const ImVec2 baseC(endPt.x - tangent.x * headLen * 0.4f,
+                       endPt.y - tangent.y * headLen * 0.4f);
+    const ImVec2 b1(baseC.x + radial.x * headW, baseC.y + radial.y * headW);
+    const ImVec2 b2(baseC.x - radial.x * headW, baseC.y - radial.y * headW);
+
+    x.dl->AddTriangleFilled(tip, b1, b2, x.col);
+}
+
+inline void PaintBucket(const Ctx& k)
+{
+    ImVec2 p[5] = {
+        k.P(0.20f, 0.30f),
+        k.P(0.65f, 0.30f),
+        k.P(0.80f, 0.65f),
+        k.P(0.35f, 0.85f),
+        k.P(0.20f, 0.65f)
+    };
+
+    k.dl->AddPolyline(p, 5, k.col, ImDrawFlags_Closed, k.th);
+
+    k.Line(0.25f, 0.25f, 0.70f, 0.25f);
+    k.Line(0.35f, 0.30f, 0.50f, 0.12f);
+
+    k.dl->AddCircleFilled(
+        k.P(0.83f, 0.82f), k.R(0.06f), k.col
+    );
+}
+
+inline void Spray(const Ctx& k)
+{
+    k.dl->AddRect(
+        k.P(0.18f, 0.35f),
+        k.P(0.65f, 0.80f),
+        k.col, k.R(0.04f), 0, k.th
+    );
+
+    k.Line(0.30f, 0.35f, 0.30f, 0.20f);
+    k.Line(0.30f, 0.20f, 0.75f, 0.20f);
+    k.Line(0.75f, 0.20f, 0.85f, 0.28f);
+
+    k.dl->AddCircleFilled(k.P(0.78f, 0.40f), k.R(0.025f), k.col);
+    k.dl->AddCircleFilled(k.P(0.92f, 0.52f), k.R(0.025f), k.col);
+    k.dl->AddCircleFilled(k.P(0.72f, 0.58f), k.R(0.025f), k.col);
+}
+
+inline void ColorPicker(const Ctx& k)
+{
+    k.Line(0.20f, 0.80f, 0.72f, 0.28f);
+
+    ImVec2 p[4] = {
+        k.P(0.65f, 0.22f),
+        k.P(0.82f, 0.39f),
+        k.P(0.72f, 0.49f),
+        k.P(0.55f, 0.32f)
+    };
+
+    k.dl->AddPolyline(p, 4, k.col, ImDrawFlags_Closed, k.th);
+
+    k.dl->AddCircle(
+        k.P(0.18f, 0.82f), k.R(0.09f), k.col, 0, k.th
+    );
+}
+//pop sabour
+
 } // namespace tbicons
 
 // ---------------------------------------------------------------------
@@ -421,7 +697,7 @@ inline void Save(const Ctx& k)
 // ---------------------------------------------------------------------
 inline void draw_tool_icon(ImDrawList* dl, ToolIcon icon, ImVec2 center, float size, ImU32 col)
 {
-    tbicons::Ctx k{ dl, center, size, col, (size * 0.075f < 1.5f) ? 1.5f : size * 0.075f };
+    tbicons::Ctx k{ dl, center, size, col, (size * 0.09f < 2.0f) ? 2.0f : size * 0.09f };
     switch (icon) {
         case TI_UNDO:        tbicons::Undo(k);       break;
         case TI_REDO:        tbicons::Redo(k);       break;
@@ -443,6 +719,21 @@ inline void draw_tool_icon(ImDrawList* dl, ToolIcon icon, ImVec2 center, float s
         case TI_SLIDERS:     tbicons::Sliders(k);    break;
         case TI_COLOR_MODEL: tbicons::ColorModelIcon(k); break;
         case TI_SAVE:        tbicons::Save(k);       break;
+        //push sabour
+        case TI_ROTATE_CW:  tbicons::RotateCW(k);  break;
+        case TI_ROTATE_CCW: tbicons::RotateCCW(k); break;
+        case TI_FLIP_H:     tbicons::FlipH(k);     break;
+        case TI_FLIP_V:     tbicons::FlipV(k);     break;
+        case ToolIcon::TI_RESET_ZOOM:tbicons::ResetZoom(k); break;
+        // Selection
+        case TI_SELECT_ELLIPSE: tbicons::SelectEllipse(k); break;
+        case TI_SELECT_POLYGON: tbicons::SelectPolygon(k); break;
+        case TI_LASSO:          tbicons::Lasso(k);         break;
+        // Painting
+        case TI_PAINT_BUCKET: tbicons::PaintBucket(k); break;
+        case TI_SPRAY:        tbicons::Spray(k);       break;
+        case TI_COLOR_PICKER: tbicons::ColorPicker(k); break;
+        // pop sabour
     }
 }
 
@@ -475,3 +766,73 @@ inline bool icon_button(const char* id, ToolIcon icon, bool selected, const char
     return icon_button_pal(id, icon, selected ? ui_colors::Selected() : ui_colors::Normal(),
                            selected, tooltip, size, icon_size);
 }
+
+
+// push sabour
+namespace ui_slider
+{
+    inline void ApplySliderPalette(const SliderPalette& p)
+    {
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, p.frame);
+        ImGui::PushStyleColor(ImGuiCol_SliderGrab, p.grab);
+        ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, p.grab_active);
+        ImGui::PushStyleColor(ImGuiCol_Text, p.text);
+    }
+
+    inline SliderPalette NormalSlider()
+    {
+        return {
+            ImVec4(0.25f, 0.25f, 0.25f, 1.0f),     // normal
+            ImVec4(0.35f, 0.55f, 0.25f, 1.0f),     // grab
+            ImVec4(0.45f, 0.65f, 0.35f, 1.0f),     // grab active
+            ImVec4(0.75f, 0.75f, 0.75f, 1.0f),     // text color
+        };
+    }
+}
+
+inline bool Draw_Float_Slider(const char* label, float* value,float min_value, float max_value)
+{
+    auto palette = ui_slider::NormalSlider();
+
+    ui_slider::ApplySliderPalette(palette);
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 8.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
+
+    bool changed = ImGui::SliderFloat(
+        label,
+        value,
+        min_value,
+        max_value
+    );
+
+    ImGui::PopStyleVar(3);
+    ImGui::PopStyleColor(4);
+
+    return changed;
+}
+
+inline bool Draw_Int_Slider(const char* label, int* value,int min_value, int max_value)
+{
+    auto palette = ui_slider::NormalSlider();
+
+    ui_slider::ApplySliderPalette(palette);
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 8.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
+
+    bool changed = ImGui::SliderInt(
+        label,
+        value,
+        min_value,
+        max_value
+    );
+
+    ImGui::PopStyleVar(3);
+    ImGui::PopStyleColor(4);
+
+    return changed;
+}
+//pop sabour

@@ -91,9 +91,11 @@ bool Draw_Buttoms_of_Resize()
 {
     if (!g_img) return false;
 
+    auto transform = ui_colors::TransformPalette();  // sabour
+
     ImGui::Dummy(vertical_offset);// Vertical space
 
-    if (ImGui::Button("V mirror", ImVec2(150, 50)))
+    if (icon_button_pal("##Vertictal Mirror", ToolIcon::TI_FLIP_V, transform, false,"Vertical Mirror", ImVec2(60, 60), 35))
     {
         g_img->V_Mirror_gui();
         p_img->V_Mirror_gui();                      // 3bSabour history Brush
@@ -101,8 +103,10 @@ bool Draw_Buttoms_of_Resize()
         g_img->update_texture(g_tex);
         g_img->update_texture(g_mask_tex, 1);
     }
-    ImGui::Dummy(vertical_offset);
-    if (ImGui::Button("H mirror", ImVec2(150, 50)))
+    ImGui::SameLine();// Vertical space
+    ImGui::Dummy(ImVec2(7,0));
+    ImGui::SameLine();
+    if (icon_button_pal("##Horizontal Mirror", ToolIcon::TI_FLIP_H, transform, false,"Horizontal Mirror", ImVec2(60, 60), 35))
     {
         g_img->H_Mirror_gui();
         p_img->H_Mirror_gui();                      // 3bSabour history Brush
@@ -111,32 +115,38 @@ bool Draw_Buttoms_of_Resize()
         g_img->update_texture(g_mask_tex, 1);
     }
 
-    ImGui::Dummy(vertical_offset);// Vertical space
+    ImGui::SameLine();// Vertical space
+    ImGui::Dummy(ImVec2(7,0));
+    ImGui::SameLine();
 
-    if (ImGui::Button("Rotate 90 cw", ImVec2(200, 50)))
+  //  if (ImGui::Button("Rotate 90 cw", ImVec2(200, 50)))
+   // if (icon_button_pal("##rotate_ccw", TI_ROTATE_CW,false, "Rotate counterclockwise", ImVec2(100, 100), 40))
+    if (icon_button_pal("##Rotate CounterClockWise", ToolIcon::TI_ROTATE_CCW, transform, false,"Rotate CounterClockwise", ImVec2(60, 60), 35))
     {
-        p_img->Rotate(1);       // 3bSabour history Brush
-        g_img->Rotate(1);
+        p_img->Rotate(0);       // 3bSabour history Brush
+        g_img->Rotate(0);
         p_img->to_texture(p_paint_layer);       // 3bSabour history Brush
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex, 1);
     }
-    ImGui::Dummy(vertical_offset);// Vertical space
-
-    if (ImGui::Button("Rotate 90 ccw", ImVec2(200, 50)))
+    ImGui::SameLine();// Vertical space
+    ImGui::Dummy(ImVec2(7,0));
+    ImGui::SameLine();
+    if (icon_button_pal("##Rotate ClockWise", ToolIcon::TI_ROTATE_CW, transform, false,"Rotate Clockwise", ImVec2(60, 60), 35))
     {
-        p_img->Rotate(0);            // 3bSabour history Brush
-        g_img->Rotate(0);
+        p_img->Rotate(1);            // 3bSabour history Brush
+        g_img->Rotate(1);
         p_img->to_texture(p_paint_layer);       // 3bSabour history Brush
         g_img->to_texture(g_tex);
         g_img->to_texture(g_mask_tex, 1);
     }
 
     ImGui::Dummy(vertical_offset);
- ImGui::SliderFloat("Zoom", &zoom, 0.25f, 4.0f, "%.2fx");
- ImGui::Dummy(vertical_offset);
-
-        if (ImGui::Button("Reset Zoom"))
+    Draw_Float_Slider("Zoom", &zoom, 0.25f, 4.0f);
+    ImGui::Dummy(vertical_offset);
+    ImGui::Dummy(ImVec2(50,0));
+    ImGui::SameLine();
+        if (icon_button_pal("##Reset Zoom", ToolIcon::TI_RESET_ZOOM, transform, false,"Reset Zoom", ImVec2(80, 80), 50))
         {
             zoom = 1.0f;
             offsetX = 0.0f;
@@ -144,20 +154,33 @@ bool Draw_Buttoms_of_Resize()
         }
          ImGui::Dummy(vertical_offset);        
 
-        if (ImGui::Button("Up")) offsetY -= 30.0f;
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f,0.25f,0.25f,1.0f));   // Arrows Color
+
+         ImGui::Dummy(ImVec2(45,0));
+         ImGui::SameLine();
+        if (ImGui::ArrowButton("##up", ImGuiDir_Up))    offsetY -= 30.0f;
+         ImGui::Dummy(ImVec2(0,5));
+         ImGui::Dummy(ImVec2(13,0));
         ImGui::SameLine();
-
-        if (ImGui::Button("Down")) offsetY += 30.0f;
-
-        ImGui::Dummy(vertical_offset);
-
-        if (ImGui::Button("Left")) offsetX -= 30.0f;
-        ImGui::SameLine();
-
-        if (ImGui::Button("Right")) offsetX += 30.0f;
+        if (ImGui::ArrowButton("##left", ImGuiDir_Left))
+        {
+            offsetX -= 30.0f;
+        }
+         ImGui::SameLine();
+         ImGui::Dummy(ImVec2(1,0));
+         ImGui::SameLine();
+        if (ImGui::ArrowButton("##right", ImGuiDir_Right))
+        {
+            offsetX += 30.0f;
+        }
 
         // zooming sabour
-        ImGui::Dummy(vertical_offset);
+         ImGui::Dummy(ImVec2(0,5));
+         ImGui::Dummy(ImVec2(45,0));
+         ImGui::SameLine();
+        if (ImGui::ArrowButton("##down", ImGuiDir_Down)) offsetY += 30.0f;
+    
+    ImGui::PopStyleColor();
 
     return true;
 }
@@ -167,11 +190,95 @@ static bool show_mask = false;
 bool Draw_Buttoms_of_select()
 {
     if (!g_img) return false;
-
+    auto transform = ui_colors::TransformPalette();  // sabour
 //     if(!Reset_The_Shape)
 //  {select_the_shap=-1; Reset_The_Shape=true;}
 
         ImGui::Dummy(vertical_offset);// Vertical space
+
+    if ( icon_button_pal("##Rectangle Selection", ToolIcon::TI_SELECT_RECT, transform, false,"ٌRectangle Selection", ImVec2(80, 80), 50) || select_the_shap == 1)
+    {
+        select_the_shap = 1;
+        if (Take_Two_pos())
+        {
+            show_mask = false;
+            g_img->rec_selection(sel_x1, sel_y1, sel_x2, sel_y2);
+            g_img->to_texture(g_mask_tex, 1);
+        }
+    }
+
+        ImGui::SameLine();
+        ImGui::Dummy(ImVec2(1,0));
+        ImGui::SameLine();
+
+    if ( icon_button_pal("##Circle Selection", ToolIcon::TI_SELECT_ELLIPSE, transform, false,"ٌCircle Selection", ImVec2(80, 80), 50) || select_the_shap == 2)
+    {
+        select_the_shap = 2;
+        if (Take_Two_pos())
+        {
+            show_mask = false;
+            g_img->circle_selection(sel_x1, sel_y1, sel_x2, sel_y2);
+            g_img->to_texture(g_mask_tex, 1);
+        }
+    }
+
+    ImGui::SameLine();
+    ImGui::Dummy(ImVec2(1,0));
+    ImGui::SameLine();
+
+    if (icon_button_pal("##Polygon Selection", ToolIcon::TI_SELECT_POLYGON, transform, false,"ٌPolygon Selection", ImVec2(80, 80), 50) || select_the_shap == 3)
+    {
+        select_the_shap = 3;
+
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+        {
+            show_mask = false;
+            g_img->polygon_selection();
+            poly.clear();       // Stop drawing the lines
+            g_img->clear_polygon();
+            Num_clecked = 0;
+            g_img->to_texture(g_mask_tex, 1);
+        }
+
+        if (Take_One_pos())
+        {
+            poly.push_back(point(sel_x1, sel_y1));
+            g_img->add_point(sel_x1, sel_y1);
+        }
+    }
+
+    ImGui::Dummy(vertical_offset);
+
+    if (Draw_Int_Slider("Tolerance", &tolerance, 3, 80)) {}
+    ImGui::Dummy(vertical_offset);
+
+    if (icon_button_pal("##Magic Wand", ToolIcon::TI_WAND, transform, false,"ٌMagic Wand", ImVec2(80, 80), 50) || select_the_shap == 4)
+    {
+        select_the_shap = 4;
+
+        if (Take_One_pos())
+        {
+            show_mask = false;
+            g_img->narrow_magic_wand(sel_x1, sel_y1, tolerance);
+            g_img->to_texture(g_tex);
+            g_img->to_texture(g_mask_tex, 1);
+        }
+    }
+    ImGui::SameLine();
+    ImGui::Dummy(ImVec2(1,0));
+    ImGui::SameLine();
+    if (icon_button_pal("##Color Selection", ToolIcon::TI_SPRAY, transform, false,"ٌColor Selection", ImVec2(80, 80), 50) || select_the_shap == 6) //broad magic wand
+    {
+        select_the_shap = 6;
+
+        if (Take_One_pos())
+        {
+            show_mask = false;
+            g_img->broad_magic_wand(sel_x1, sel_y1, tolerance);
+            g_img->to_texture(g_tex);
+            g_img->to_texture(g_mask_tex, 1);
+        }
+    }
 
     ImGui::BeginDisabled( ! g_img->selection_is_applied() );
 
@@ -202,60 +309,8 @@ bool Draw_Buttoms_of_select()
     }
 
     ImGui::PopStyleColor();
-    ImGui::EndDisabled();
 
     ImGui::Dummy(vertical_offset);
-
-    if (ImGui::Button("Rectangle", ImVec2(150, 50)) || select_the_shap == 1)
-    {
-        select_the_shap = 1;
-        if (Take_Two_pos())
-        {
-            g_img->rec_selection(sel_x1, sel_y1, sel_x2, sel_y2);
-            g_img->to_texture(g_mask_tex, 1);
-        }
-    }
-
-    ImGui::Dummy(vertical_offset);
-
-    if (ImGui::Button("Circle", ImVec2(150, 50)) || select_the_shap == 2)
-    {
-        select_the_shap = 2;
-        if (Take_Two_pos())
-        {
-            g_img->circle_selection(sel_x1, sel_y1, sel_x2, sel_y2);
-            g_img->to_texture(g_mask_tex, 1);
-        }
-    }
-
-    ImGui::Dummy(vertical_offset);
-
-    if (ImGui::Button("Polygon", ImVec2(150, 50)) || select_the_shap == 3)
-    {
-        select_the_shap = 3;
-
-        if (ImGui::IsMouseClicked(ImGuiMouseButton_Right))
-        {
-            g_img->polygon_selection();
-            poly.clear();       // Stop drawing the lines
-            g_img->clear_polygon();
-            Num_clecked = 0;
-            g_img->to_texture(g_mask_tex, 1);
-        }
-
-        if (Take_One_pos())
-        {
-            poly.push_back(point(sel_x1, sel_y1));
-            g_img->add_point(sel_x1, sel_y1);
-        }
-    }
-
-    ImGui::Dummy(vertical_offset);
-
-    if ( ! g_img->selection_is_applied() )
-    {
-        ImGui::BeginDisabled();
-    }
 
     if (show_mask)
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.4f, 0.0f, 1.0f));  // color green
@@ -276,59 +331,17 @@ bool Draw_Buttoms_of_select()
 
     if (ImGui::Button("Reverse Selection", ImVec2(300, 50)))
     {
+        show_mask = false;
         g_img->reverse_selection();                  //3bSabour
         g_img->to_texture(g_mask_tex, 1);
     }
 
     ImGui::Dummy(vertical_offset);
-    static int transparency = 255;
-    ImGui::SliderInt("Transparency", &transparency, 0, 255);
-    if (ImGui::Button("Remove not Selected", ImVec2(300, 50)))
-    {
-        g_img->Transparency(transparency);                  //3bSabour
-        g_img->update_texture(g_tex);
-        g_img->to_texture(g_mask_tex, 1);
-    }
-
-    if ( !g_img->selection_is_applied() )
-    {
-        ImGui::EndDisabled();
-    }
-
-    ImGui::Dummy(vertical_offset);
-    ImGui::Dummy(vertical_offset);
-
-    if (ImGui::SliderInt("Tolerance", &tolerance, 3, 100))
-    {
-    }
-    ImGui::Dummy(vertical_offset);
-
-    if (ImGui::Button("Narrow Magic wand", ImVec2(300, 50)) || select_the_shap == 4)
-    {
-        select_the_shap = 4;
-
-        if (Take_One_pos())
-        {
-            g_img->narrow_magic_wand(sel_x1, sel_y1, tolerance);
-            g_img->to_texture(g_tex);
-            g_img->to_texture(g_mask_tex, 1);
-        }
-    }
-    ImGui::Dummy(vertical_offset);
-
-    if (ImGui::Button("Broad Magic wand", ImVec2(300, 50)) || select_the_shap == 6)
-    {
-        select_the_shap = 6;
-
-        if (Take_One_pos())
-        {
-            g_img->broad_magic_wand(sel_x1, sel_y1, tolerance);
-            g_img->to_texture(g_tex);
-            g_img->to_texture(g_mask_tex, 1);
-        }
-    }
 
 
+    ImGui::EndDisabled();
+
+    
     return true;
 }
 
