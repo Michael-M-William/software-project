@@ -182,7 +182,6 @@ void open_image()
 {
     std::string path = open_file_dialog();                                // 1) المستخدم يختار الملف
     if (path.empty()) { std::cout << "error in path" << std::endl; return; }   // المستخدم لغى
-
     image* fresh = new image(path.c_str());
 
     // 2) الكلاس يقرأ الملف ويطلّع البكسلات
@@ -204,6 +203,8 @@ void open_image()
     g_status = path;
     delete p_brush;
     p_brush = new brush(p_img);
+    g_img->remove_changes();           // Michael thoughts , date : 20/12/2026 1:51 AM
+    p_img->remove_changes();
 }
 
 /**************Intlization of toolbar******************/
@@ -294,8 +295,103 @@ void draw_toolbar()
     const ImVec2 wide(B + 20.0f, B);              // زرار الأدوات
 
     // ---------------- File / Undo / Redo ----------------
-    if (icon_button("##file", TI_IMAGE_ADD, false, "Open image", sq, 30.0f))
+if (icon_button("##file", TI_IMAGE_ADD, false, "image menu", sq, 30.0f))
+{
+    ImGui::OpenPopup("file_menu");
+}
+
+if (ImGui::BeginPopup("file_menu"))
+{
+    if (ImGui::MenuItem("Open Image"))
+    {
         open_image();
+    }
+
+    ImGui::Separator();
+
+    if (ImGui::MenuItem("Save"))
+    {
+        // Add function Save here
+    }
+
+    if (ImGui::MenuItem("Save as"))
+    {
+        if (g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
+        {
+            const int w = g_img->get_width();
+            const int h = g_img->get_height();
+            const int size = w * h * 4; // Assuming 4 channels (RGBA)
+            unsigned char* image_data = new unsigned char[size];
+            const bool has_paint = (p_img && p_img->current_state &&
+                                    p_img->get_width() == w && p_img->get_height() == h);
+
+            if (has_paint) {
+                for (int i = 0; i < size; i += 4) {
+                    float a_up   = p_img->current_state[i + 3] / 255.0f;
+                    float a_down = g_img->current_state[i + 3] / 255.0f;
+                    float a_out  = a_up + a_down * (1.0f - a_up);
+
+                    if (a_out > 0.0001f) {
+                        image_data[i]     = static_cast<unsigned char>((p_img->current_state[i]     * a_up + g_img->current_state[i]     * a_down * (1.0f - a_up)) / a_out);
+                        image_data[i + 1] = static_cast<unsigned char>((p_img->current_state[i + 1] * a_up + g_img->current_state[i + 1] * a_down * (1.0f - a_up)) / a_out);
+                        image_data[i + 2] = static_cast<unsigned char>((p_img->current_state[i + 2] * a_up + g_img->current_state[i + 2] * a_down * (1.0f - a_up)) / a_out);
+                        image_data[i + 3] = static_cast<unsigned char>(a_out * 255.0f);
+                    } else {
+                        image_data[i]     = 0;
+                        image_data[i + 1] = 0;
+                        image_data[i + 2] = 0;
+                        image_data[i + 3] = 0;
+                    }
+                }
+            } else {
+                std::copy(g_img->current_state, g_img->current_state + size, image_data);
+            }
+
+            std::string selected_path = save_file_dialog(0);
+            std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+            if (!selected_path.empty()) {
+                save_image_1d(selected_path.c_str(), w, h, 4, image_data);
+                g_status = "Saved: " + selected_path;
+            }
+
+            delete[] image_data;
+        }
+    }
+
+    if (ImGui::BeginMenu("Save As")) // اختياري لو عايز تضيف حاجه لو مش عايز احذفها
+    {
+        if (ImGui::MenuItem("PNG (.png)"))
+        {
+            // save_as_png();
+        }
+
+        if (ImGui::MenuItem("JPG (.jpg)"))
+        {
+            // save_as_jpg();
+        }
+
+        if (ImGui::MenuItem("BMP (.bmp)"))
+        {
+            // save_as_bmp();
+        }
+
+        if (ImGui::MenuItem("TGA (.tga)"))
+        {
+            // save_as_tga();
+        }
+
+        if (ImGui::MenuItem("WEBP (.webp)"))
+        {
+            // save_as_webp();
+        }
+
+        ImGui::EndMenu();
+    }
+
+    ImGui::EndPopup();
+}
+
+
     ImGui::SameLine();
 
     ImGui::BeginDisabled(!g_img || !g_img->can_undo());
@@ -343,7 +439,7 @@ void draw_toolbar()
     }
     ImGui::SameLine();
 
-    if (icon_button("##select", TI_SELECT_RECT, g_select_tool == TOOL_SELECT, "Select", wide, 30.0f))
+    if (icon_button("##select", TI_SELECT, g_select_tool == TOOL_SELECT, "Select", wide, 30.0f))
     {
         strcpy(Title_Left_window, "Selection");
         g_select_tool = TOOL_SELECT;
@@ -706,8 +802,8 @@ void Draw_Warning_Popup() // Warning message
         {
             if (g_img)
             { 
-                if (p_img) p_img->set_selection();             // 3bSabour history Brush
-                g_img->set_selection(); 
+                 p_img->set_selection();             // 3bSabour history Brush
+                 g_img->set_selection(); 
                 //____Reset_Zoom
                     zoom = 1.0f;
                     offsetX = 0.0f;
