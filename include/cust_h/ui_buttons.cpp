@@ -792,10 +792,14 @@ bool Draw_Sliders()
                 g_img->apply_filter(&image::Pixel_Art, Pixel_Art);
                 finalVal = 0;
                 break;
+            case 8:
+                p_img->store_state();
+                g_img->apply_filter(&image::Transparency, transparency);
+                finalVal = 0;
             default:
                 break;
         }
-         
+      //  transparency = 255;
         Edge_det=0;
         Pixel_Art = 1;
         pixlate   = 2;
@@ -810,6 +814,17 @@ bool Draw_Sliders()
 
     ImGui::Dummy(vertical_offset);
     ImGui::PushItemWidth(172.0f);
+
+    if (ui_slider::Int_Slider("Transparency", &transparency, 0, 255))
+    {
+        indexToSlid = 8;
+        finalVal = transparency;
+        g_img->cpy_current_ForSlider(true);
+        g_img->apply_filter_without_saving(&image::Transparency, transparency);
+        g_img->to_texture(g_tex);
+    }
+
+    ImGui::Dummy(vertical_offset);
 
     if (ui_slider::Int_Slider("Brightness", &Bright, -255, 255))
     {

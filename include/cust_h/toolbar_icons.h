@@ -17,6 +17,7 @@ enum ToolIcon {
     TI_SLIDERS ,   // ضبط الصورة (Sliders)
     TI_COLOR_MODEL,    // دوائر RGB متداخلة
     TI_SAVE,            // حفظ الصورة (Floppy Disk)
+    TI_SAVE_AS,
     // Rotation and flipping
     // Push sabour
     TI_ROTATE_CW,
@@ -103,7 +104,7 @@ namespace ui_colors {
             IM_COL32(110, 210, 35, 255)
         };
     }
-    
+
     inline ButtonPalette RedPallete()     // used for resizing icons
     {
         return {
