@@ -18,3 +18,10 @@ struct RawImageInput {
 void DrawCmcPreview(const RawImageInput& src, cme::ColorModel m, ImVec2 area);
 void InvalidateCmcCache();
 const char* ColorModelName(cme::ColorModel m);
+
+// قيمة الـ slider لكل channel (إزاحة -255..255، الافتراضي 0)
+extern int g_cmcOffset[3];
+
+// بتطبق الإزاحات على buffer بصيغة RGBA (بتستخدم وقت Save)
+void ApplyCmcOffsets(unsigned char* rgba, int pixelCount);
+bool CmcHasOffsets();

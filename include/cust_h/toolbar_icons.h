@@ -16,7 +16,8 @@ enum ToolIcon {
     TI_RESIZE,     // تغيير الحجم
     TI_SLIDERS ,   // ضبط الصورة (Sliders)
     TI_COLOR_MODEL,    // دوائر RGB متداخلة
-    TI_SAVE            // حفظ الصورة (Floppy Disk)
+    TI_SAVE,     
+    TI_SAVE_AS       // حفظ الصورة (Floppy Disk)
 };
 
 // =====================================================================
