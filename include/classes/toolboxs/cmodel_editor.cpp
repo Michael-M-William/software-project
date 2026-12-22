@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 #include "cmodel_editor.h"
 using namespace std;
 
@@ -77,6 +78,7 @@ using namespace std;
         delete[]temp_img;
         delete[](og_img->current_state);
         og_img->current_state=og_img_dsir_state;
+        og_img->color_state = desir_state;   // og_img_dsir_state is in the desired model
         //~this;
     }
 
@@ -98,67 +100,48 @@ using namespace std;
 
  void cmodel_editor::edit_ch0(int beta)
  {
-
     for(int i=0;i<pix_num;i+=4)
-    {
-        int NewValue =og_img_dsir_state [i] + beta;
-        if(NewValue<0) NewValue=0;
-        if(NewValue>255)NewValue=255;
-        og_img->current_state[i]= static_cast<unsigned char> (NewValue);
-        ch0[i]   = static_cast<unsigned char> (NewValue);
-    }
+        ch0[i] = static_cast<unsigned char>(std::clamp(og_img_dsir_state[i] + beta, 0, 255));
 
+    // build the image from the three stored channels (each ch has its channel, the rest are 0)
+    for(int i=0;i<pix_num;i++)
+        og_img->current_state[i] = (i%4==3) ? og_img_dsir_state[i] : ch0[i]+ch1[i]+ch2[i];
 
-    cmc.convert_to_model(og_img,og_state);
-    for(int i=0;i<pix_num;i+=4)
-    {
-    temp_img[i]=og_img->current_state[i];
-    }
-    cmc.convert_to_model(og_img,desir_state);
-    //update temp_img & ch0 desplay
-
+    og_img->color_state = desir_state;        // this data is in the desired model
+    cmc.convert_to_model(og_img,og_state);    // back to the original model
+    copy_to_temp();                           // all three channels
  }
 
-  void cmodel_editor::edit_ch1(int beta)
+ void cmodel_editor::edit_ch1(int beta)
  {
-
     for(int i=1;i<pix_num;i+=4)
-    {
-        int NewValue =og_img_dsir_state [i] + beta;
-        if(NewValue<0) NewValue=0;
-        if(NewValue>255)NewValue=255;
-        og_img->current_state[i]= static_cast<unsigned char> (NewValue);
-        ch1[i]=static_cast<unsigned char>(NewValue);
-    }
-    cmc.convert_to_model(og_img,og_state);
-    for(int i=1;i<pix_num;i+=4)
-    {
-    temp_img[i]=og_img->current_state[i];
-    }
-    cmc.convert_to_model(og_img,desir_state);
+        ch1[i] = static_cast<unsigned char>(std::clamp(og_img_dsir_state[i] + beta, 0, 255));
 
+    // build the image from the three stored channels (each ch has its channel, the rest are 0)
+    for(int i=0;i<pix_num;i++)
+        og_img->current_state[i] = (i%4==3) ? og_img_dsir_state[i] : ch0[i]+ch1[i]+ch2[i];
 
-    //update temp_img & ch1 desplay
+    og_img->color_state = desir_state;        // this data is in the desired model
+    cmc.convert_to_model(og_img,og_state);    // back to the original model
+    copy_to_temp();                           // all three channels
  }
 
-   void cmodel_editor::edit_ch2(int beta)
+ void cmodel_editor::edit_ch2(int beta)
  {
-
     for(int i=2;i<pix_num;i+=4)
-    {
-        int NewValue =og_img_dsir_state [i] + beta;
-        if(NewValue<0) NewValue=0;
-        if(NewValue>255)NewValue=255;
-        og_img->current_state[i]= static_cast<unsigned char> (NewValue);
-        ch2[i]=static_cast<unsigned char>(NewValue);
-    }
-    cmc.convert_to_model(og_img,og_state);
-    for(int i=2;i<pix_num;i+=4)
-    {
-    temp_img[i]=og_img->current_state[i];
-    }
-    cmc.convert_to_model(og_img,desir_state);
+        ch2[i] = static_cast<unsigned char>(std::clamp(og_img_dsir_state[i] + beta, 0, 255));
 
+    // build the image from the three stored channels (each ch has its channel, the rest are 0)
+    for(int i=0;i<pix_num;i++)
+        og_img->current_state[i] = (i%4==3) ? og_img_dsir_state[i] : ch0[i]+ch1[i]+ch2[i];
 
-    //update temp_img & ch1 desplay
+    og_img->color_state = desir_state;        // this data is in the desired model
+    cmc.convert_to_model(og_img,og_state);    // back to the original model
+    copy_to_temp();                           // all three channels
+ }
+
+ void cmodel_editor::copy_to_temp()
+ {
+    for(int i=0;i<pix_num;i++)
+        if(i%4!=3) temp_img[i]=og_img->current_state[i];
  }
