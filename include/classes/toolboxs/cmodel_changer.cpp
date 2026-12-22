@@ -52,7 +52,7 @@ void cmodel_changer::convert_to_model(image *i, int desired_state)
     //cout<<"1"<<endl;
     if (desired_state == i->color_state) return;
     //cout<<"2"<<endl;
-
+    i->conv_1d_3d();
     convert_to_RGB(i);                     // sets color_state = RGB
     
     //  cout<<"5"<<endl;
