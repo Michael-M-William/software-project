@@ -39,7 +39,6 @@ extern bool Reset_The_Shape;
 // ---------- Color Model ----------
 extern bool            g_cmc_open;
 extern cme::ColorModel g_cmc_model;
-int  to_cmc_state(cme::ColorModel m);
 void refresh_cmc_preview();
 
 
@@ -51,7 +50,7 @@ extern float zoom ;
 extern float offsetX ;
 extern float offsetY ;
 
-enum save_tag{png=0,jpeg,jpg,bmp};
+enum save_tag{png=1,jpg,bmp};
 
 
 

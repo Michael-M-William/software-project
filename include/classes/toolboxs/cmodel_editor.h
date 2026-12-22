@@ -8,12 +8,15 @@
  //tool boxs
     help h;
     cmodel_changer cmc;    
-//dara             
+
+//data 
+
     image *og_img;                      //pointer for the real image && in the end:: if save og=tem ||esle dont chanf
+    unsigned char *og_img_og_state;
+    unsigned char *og_img_dsir_state;
     unsigned char og_state;             //at the end og image should be in this state
+    unsigned char desir_state;
     int pix_num;
-    
-//func
  public:
     unsigned char *temp_img;                    //image that is desplayed  all edits on it
     unsigned char *ch0 ,*ch1,*ch2; 
