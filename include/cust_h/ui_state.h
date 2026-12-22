@@ -33,6 +33,7 @@ extern float  sharpen;
 extern int    Edge_det;
 extern int Pixel_Art;
 extern int pixlate;
+extern int  transparency;
 extern ImVec2 vertical_offset;
 extern bool Reset_The_Shape;
 
@@ -59,3 +60,10 @@ enum ShapeType { NONE = -1, RECTANGLE, CIRCLE, POLYGON, SQUARE, ELLIPSE };
 //static int draw_shape = NONE;
 
 extern  bool theme_flag ;//true is dark theme , false is light theme
+
+enum ToolId {
+    //  Determine which buttom is pressed.
+    TOOL_RESET=0, TOOL_CROP,
+    TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL
+    ,TOOL_SAVE,TOOL_THEME // جديد
+};

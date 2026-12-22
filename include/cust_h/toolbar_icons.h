@@ -17,6 +17,7 @@ enum ToolIcon {
     TI_SLIDERS ,   // ضبط الصورة (Sliders)
     TI_COLOR_MODEL,    // دوائر RGB متداخلة
     TI_SAVE,            // حفظ الصورة (Floppy Disk)
+    TI_SAVE_AS,
     // Rotation and flipping
     // Push sabour
     TI_ROTATE_CW,
@@ -45,10 +46,25 @@ enum ToolIcon {
     TI_BRIGHTNESS,
     TI_SATURATION,
     TI_EDGE,
-    TI_PIXELATE
+    TI_PIXELATE,
+    // shapes
+    TI_CIRCLE,
+    TI_RING,
+    TI_RECTACLE,
+    TI_FRAME,
+    TI_LINE,
+    TI_SELECT_COLOR,
+    TI_MASK_ON,
+    TI_MASK_OUT,
+    TI_LIGHT_MODE,
+    TI_DARK_MODE,
+    TI_REVERSE,
+    TI_CANCEL,
+    TI_REMOVE_SELECTION
     // Pop Sabour
 };
 
+enum {NORMAL=0,RED,GREEN,BLUE};
 // =====================================================================
 //  الألوان: كل ألوان الأزرار في مكان واحد. عدّل الأرقام هنا وهتتطبق على كل الأزرار.
 // =====================================================================
@@ -76,6 +92,20 @@ namespace ui_colors {
 
 // push sabour
 
+        // Applies a palette to every ImGui::Button / ArrowButton until PopButtonPalette().
+    inline void PushButtonPalette(const ButtonPalette& p)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Button,        p.normal);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p.hovered);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,  p.active);
+        ImGui::PushStyleColor(ImGuiCol_Text,          p.text);
+    }
+
+    inline void PopButtonPalette()
+    {
+        ImGui::PopStyleColor(4);   // must match the 4 pushes above
+    }
+
     inline ButtonPalette TransformPalette()     // used for resizing icons
     {
         return {
@@ -86,6 +116,34 @@ namespace ui_colors {
             IM_COL32(200, 200, 200, 255),
             IM_COL32(255, 255, 255, 255),
             IM_COL32(110, 210, 35, 255)
+        };
+    }
+
+    inline ButtonPalette RedPallete()     // used for resizing icons
+    {
+        return {
+            ImVec4(0.45f, 0.12f, 0.12f, 1.0f), // Normal: dark red
+            ImVec4(0.65f, 0.18f, 0.18f, 1.0f), // Hovered: brighter red
+            ImVec4(0.35f, 0.08f, 0.08f, 1.0f), // Active: deep red
+            ImVec4(1.0f, 0.85f, 0.85f, 1.0f),  // Text: light red/white
+
+            IM_COL32(220, 100, 100, 255), // Icon normal
+            IM_COL32(255, 150, 150, 255), // Icon hovered
+            IM_COL32(255,  65,  65, 255)  // Icon active
+        };
+    }
+
+    inline ButtonPalette GreenPallete()     // used for resizing icons
+    {
+        return {
+            ImVec4(0.12f, 0.38f, 0.20f, 1.0f), // Normal: dark green
+            ImVec4(0.18f, 0.55f, 0.28f, 1.0f), // Hovered: brighter green
+            ImVec4(0.08f, 0.28f, 0.13f, 1.0f), // Active: deep green
+            ImVec4(0.85f, 1.0f, 0.88f, 1.0f),  // Text: light green/white
+
+            IM_COL32(100, 210, 130, 255), // Icon normal
+            IM_COL32(150, 255, 175, 255), // Icon hovered
+            IM_COL32( 65, 220,  95, 255)  // Icon active
         };
     }
 
@@ -673,7 +731,13 @@ inline void Spray(const Ctx& k)
 
 inline void ColorPicker(const Ctx& k)
 {
-    k.Line(0.20f, 0.80f, 0.72f, 0.28f);
+    const ImU32 red = IM_COL32(210, 54, 51, 255);
+
+    k.dl->AddLine(
+        k.P(0.20f, 0.80f),
+        k.P(0.72f, 0.28f),
+        red, k.th
+    );
 
     ImVec2 p[4] = {
         k.P(0.65f, 0.22f),
@@ -682,10 +746,280 @@ inline void ColorPicker(const Ctx& k)
         k.P(0.55f, 0.32f)
     };
 
-    k.dl->AddPolyline(p, 4, k.col, ImDrawFlags_Closed, k.th);
+    k.dl->AddPolyline(
+        p, 4, red, ImDrawFlags_Closed, k.th
+    );
 
     k.dl->AddCircle(
-        k.P(0.18f, 0.82f), k.R(0.09f), k.col, 0, k.th
+        k.P(0.18f, 0.82f),
+        k.R(0.09f),
+        red, 0, k.th
+    );
+}
+
+inline void Circle(const Ctx& k)
+{
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.32f),
+        k.col, 0, k.th
+    );
+}
+
+inline void Ring(const Ctx& k)
+{
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.36f),
+        k.col, 0, k.th
+    );
+
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.20f),
+        k.col, 0, k.th
+    );
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.12f),
+        k.col, 0, k.th
+    );
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.07f),
+        k.col, 0, k.th
+    );
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.04f),
+        k.col, 0, k.th
+    );
+}
+
+inline void Line(const Ctx& k)
+{
+    k.Line(0.18f, 0.80f, 0.82f, 0.20f);
+
+    // Starting point
+    k.dl->AddCircleFilled(
+        k.P(0.18f, 0.80f),
+        k.R(0.055f),
+        k.col
+    );
+
+    // Ending point
+    k.dl->AddCircleFilled(
+        k.P(0.82f, 0.20f),
+        k.R(0.055f),
+        k.col
+    );
+}
+
+inline void Rectangle(const Ctx& k)
+{
+    k.dl->AddRect(
+        k.P(0.16f, 0.22f),
+        k.P(0.84f, 0.78f),
+        k.col, 0.0f, 0, k.th
+    );
+}
+
+inline void Frame(const Ctx& k)
+{
+    // Top-left
+    k.Line(0.18f, 0.38f, 0.18f, 0.18f);
+    k.Line(0.18f, 0.18f, 0.38f, 0.18f);
+
+    // Top-right
+    k.Line(0.62f, 0.18f, 0.82f, 0.18f);
+    k.Line(0.82f, 0.18f, 0.82f, 0.38f);
+
+    // Bottom-left
+    k.Line(0.18f, 0.62f, 0.18f, 0.82f);
+    k.Line(0.18f, 0.82f, 0.38f, 0.82f);
+
+    // Bottom-right
+    k.Line(0.62f, 0.82f, 0.82f, 0.82f);
+    k.Line(0.82f, 0.82f, 0.82f, 0.62f);
+}
+
+inline void Cancel(const Ctx& k)
+{
+    const ImU32 red = IM_COL32(255, 55, 55, 255);
+
+    k.dl->AddLine(k.P(0.25f, 0.25f), k.P(0.75f, 0.75f), red, k.th);
+    k.dl->AddLine(k.P(0.75f, 0.25f), k.P(0.25f, 0.75f), red, k.th);
+}
+
+inline void MaskOn(const Ctx& k)
+{
+    // Eye outline
+    k.dl->PathArcTo(
+        k.P(0.5f, 0.5f),
+        k.R(0.32f),
+        0.25f,
+        2.89f
+    );
+
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    k.dl->PathArcTo(
+        k.P(0.5f, 0.5f),
+        k.R(0.32f),
+        3.39f,
+        5.89f
+    );
+
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    // Pupil
+    k.dl->AddCircleFilled(
+        k.P(0.5f, 0.5f),
+        k.R(0.12f),
+        k.col
+    );
+}
+
+inline void MaskOut(const Ctx& k)
+{
+    // Eye outline
+    k.dl->PathArcTo(
+        k.P(0.5f, 0.5f),
+        k.R(0.32f),
+        0.25f,
+        2.89f
+    );
+
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    k.dl->PathArcTo(
+        k.P(0.5f, 0.5f),
+        k.R(0.32f),
+        3.39f,
+        5.89f
+    );
+
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    // Pupil
+    k.dl->AddCircle(
+        k.P(0.5f, 0.5f),
+        k.R(0.12f),
+        k.col, 0, k.th
+    );
+
+    // Cross
+    k.Line(0.18f, 0.82f, 0.82f, 0.18f);
+}
+
+inline void Reverse(const Ctx& k)
+{
+    // Upper arrow: right to left
+    k.Line(0.78f, 0.32f, 0.22f, 0.32f);
+    k.Line(0.22f, 0.32f, 0.38f, 0.17f);
+    k.Line(0.22f, 0.32f, 0.38f, 0.47f);
+
+    // Lower arrow: left to right
+    k.Line(0.22f, 0.68f, 0.78f, 0.68f);
+    k.Line(0.78f, 0.68f, 0.62f, 0.53f);
+    k.Line(0.78f, 0.68f, 0.62f, 0.83f);
+}
+
+inline void Sun(const Ctx& k)
+{
+    const float PI = 3.14159265f;
+    ImVec2 c = k.P(0.5f, 0.5f);
+
+    k.dl->AddCircle(c, k.R(0.17f), k.col, 0, k.th);
+
+    for (int i = 0; i < 8; i++)
+    {
+        float a = i * PI / 4.0f;
+
+        float x1 = 0.5f + 0.25f * cosf(a);
+        float y1 = 0.5f + 0.25f * sinf(a);
+
+        float x2 = 0.5f + 0.38f * cosf(a);
+        float y2 = 0.5f + 0.38f * sinf(a);
+
+        k.Line(x1, y1, x2, y2);
+    }
+}
+
+inline void Moon(const Ctx& k)
+{
+    const float PI = 3.14159265f;
+
+    k.dl->PathArcTo(
+        k.P(0.5f, 0.5f),
+        k.R(0.32f),
+        -PI * 0.35f,
+        PI * 1.35f
+    );
+
+    k.dl->PathStroke(k.col, 0, k.th);
+
+    k.dl->PathLineTo(k.P(0.72f, 0.18f));
+
+    k.dl->PathStroke(k.col, 0, k.th);
+}
+
+/*
+inline void ColorSelection(const Ctx& k)
+{
+    const ImU32 red = IM_COL32(230, 55, 55, 255);
+
+    // Palette outline
+    k.dl->AddCircle(
+        k.P(0.45f, 0.48f),
+        k.R(0.34f),
+        red, 0, k.th
+    );
+
+    // Red color spots
+    k.dl->AddCircleFilled(k.P(0.34f, 0.32f), k.R(0.055f), red);
+    k.dl->AddCircleFilled(k.P(0.58f, 0.30f), k.R(0.055f), red);
+    k.dl->AddCircleFilled(k.P(0.67f, 0.52f), k.R(0.055f), red);
+    k.dl->AddCircleFilled(k.P(0.36f, 0.63f), k.R(0.055f), red);
+
+    // Handle
+    k.dl->AddLine(
+        k.P(0.68f, 0.72f),
+        k.P(0.86f, 0.86f),
+        red, k.th
+    );
+} */
+inline void ColorSelection(const Ctx& k)
+{
+    const ImU32 red = IM_COL32(255, 0, 0, 255);
+
+    k.dl->AddCircle(
+        k.P(0.45f, 0.48f),
+        k.R(0.34f),
+        red, 0, 4.0f
+    );
+
+    k.dl->AddCircleFilled(
+        k.P(0.45f, 0.48f),
+        k.R(0.15f),
+        red
+    );
+}
+inline void RemoveSelection(const Ctx& k)
+{
+    // Selection rectangle
+    k.dl->AddRect(
+        k.P(0.18f, 0.22f),
+        k.P(0.82f, 0.78f),
+        k.col, 0.0f,
+        ImDrawFlags_None, k.th
+    );
+
+    // Minus sign
+    k.dl->AddLine(
+        k.P(0.52f, 0.50f),
+        k.P(0.78f, 0.50f),
+        k.col, k.th * 1.5f
     );
 }
 //pop sabour
@@ -733,6 +1067,20 @@ inline void draw_tool_icon(ImDrawList* dl, ToolIcon icon, ImVec2 center, float s
         case TI_PAINT_BUCKET: tbicons::PaintBucket(k); break;
         case TI_SPRAY:        tbicons::Spray(k);       break;
         case TI_COLOR_PICKER: tbicons::ColorPicker(k); break;
+        // SHAPES
+        case TI_CIRCLE:      tbicons::Circle(k);         break;
+        case TI_RING:        tbicons::Ring(k);           break;
+        case TI_RECTACLE:    tbicons::Rectangle(k);      break;
+        case TI_FRAME:       tbicons::Frame(k);          break;
+        case TI_LINE:        tbicons::Line(k);           break;
+        case TI_LIGHT_MODE:  tbicons::Sun(k);            break;
+        case TI_DARK_MODE:   tbicons::Moon(k);           break;
+        case TI_MASK_ON:     tbicons::MaskOn(k);         break;
+        case TI_MASK_OUT:    tbicons::MaskOut(k);        break;
+        case TI_CANCEL:      tbicons::Cancel(k);         break;
+        case TI_SELECT_COLOR:tbicons::ColorSelection(k); break;
+        case TI_REVERSE:     tbicons::Reverse(k);        break;
+        case TI_REMOVE_SELECTION:     tbicons::RemoveSelection(k);        break;
         // pop sabour
     }
 }
@@ -769,7 +1117,101 @@ inline bool icon_button(const char* id, ToolIcon icon, bool selected, const char
 
 
 // push sabour
+
 namespace ui_slider
+{
+        inline void ApplySliderPalette(const SliderPalette& p)
+        {
+            ImGui::PushStyleColor(ImGuiCol_FrameBg, p.frame);
+            ImGui::PushStyleColor(ImGuiCol_SliderGrab, p.grab);
+            ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, p.grab_active);
+            ImGui::PushStyleColor(ImGuiCol_Text, p.text);
+        }
+
+        inline SliderPalette NormalSlider()
+        {
+            return {
+                ImVec4(0.25f, 0.25f, 0.25f, 1.0f),     // normal
+                ImVec4(0.5f, 0.5f, 0.5f, 1.0f),     // grab
+                ImVec4(0.45f, 0.45f, 0.5f, 0.9f),     // grab active
+                ImVec4(0.75f, 0.75f, 0.75f, 1.0f),     // text color
+            };
+        }
+        inline SliderPalette RedSlider()
+        {
+            return {
+                ImVec4(0.18f, 0.13f, 0.13f, 1.0f), // Frame
+                ImVec4(0.85f, 0.29f, 0.29f, 1.0f), // Grab
+                ImVec4(0.95f, 0.38f, 0.38f, 1.0f), // Active
+                ImVec4(0.95f, 0.90f, 0.90f, 1.0f)  // Text
+            };
+        }
+
+        inline SliderPalette GreenSlider()
+        {
+            return {
+                ImVec4(0.13f, 0.17f, 0.14f, 1.0f),
+                ImVec4(0.26f, 0.65f, 0.42f, 1.0f),
+                ImVec4(0.35f, 0.76f, 0.51f, 1.0f),
+                ImVec4(0.90f, 0.95f, 0.91f, 1.0f)
+            };
+        }
+
+        inline SliderPalette BlueSlider()
+        {
+            return {
+                ImVec4(0.13f, 0.15f, 0.19f, 1.0f),
+                ImVec4(0.26f, 0.55f, 0.84f, 1.0f),
+                ImVec4(0.36f, 0.66f, 0.95f, 1.0f),
+                ImVec4(0.90f, 0.93f, 0.98f, 1.0f)
+            };
+        }
+
+    inline bool Float_Slider(const char* label, float* value,float min_value, float max_value)
+    {
+        auto palette = ui_slider::NormalSlider();
+
+        ui_slider::ApplySliderPalette(palette);
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 20.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.02f, 0.02f));
+
+        bool changed = ImGui::SliderFloat(label,value,min_value,max_value);
+
+        ImGui::PopStyleVar(4);
+        ImGui::PopStyleColor(4);
+
+        return changed;
+    }
+
+    inline bool Int_Slider(const char* label, int* value,int min_value, int max_value,int type = 0)
+    {
+        auto palette = ui_slider::NormalSlider();
+        if( type == RED ) { palette = ui_slider::RedSlider();}
+        if( type == GREEN ) { palette = ui_slider::GreenSlider();}
+        if( type == BLUE ) { palette = ui_slider::BlueSlider();}
+
+        ui_slider::ApplySliderPalette(palette);
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 20.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.02f, 0.02f));
+
+        bool changed = ImGui::SliderInt(label,value,min_value,max_value);
+
+        ImGui::PopStyleVar(4);
+        ImGui::PopStyleColor(4);
+
+        return changed;
+    }
+}
+
+//pop sabour
+//push sabour
+namespace slider
 {
     inline void ApplySliderPalette(const SliderPalette& p)
     {
@@ -779,60 +1221,87 @@ namespace ui_slider
         ImGui::PushStyleColor(ImGuiCol_Text, p.text);
     }
 
+    // Dark theme
     inline SliderPalette NormalSlider()
     {
         return {
-            ImVec4(0.25f, 0.25f, 0.25f, 1.0f),     // normal
-            ImVec4(0.35f, 0.55f, 0.25f, 1.0f),     // grab
-            ImVec4(0.45f, 0.65f, 0.35f, 1.0f),     // grab active
-            ImVec4(0.75f, 0.75f, 0.75f, 1.0f),     // text color
+            ImVec4(0.25f, 0.25f, 0.25f, 1.0f),  // Frame
+            ImVec4(0.40f, 0.72f, 0.45f, 1.0f),  // Grab
+            ImVec4(0.52f, 0.85f, 0.57f, 1.0f),  // Active grab
+            ImVec4(0.90f, 0.92f, 0.95f, 1.0f)   // Text
         };
     }
+
+    // Light theme
+    inline SliderPalette LightSlider()
+    {
+        return {
+            ImVec4(0.88f, 0.90f, 0.93f, 1.0f),  // Frame
+            ImVec4(0.20f, 0.55f, 0.30f, 1.0f),  // Grab
+            ImVec4(0.12f, 0.42f, 0.22f, 1.0f),  // Active grab
+            ImVec4(0.12f, 0.14f, 0.17f, 1.0f)   // Text
+        };
+    }
+
+    // Automatically detect the current theme
+    inline bool IsDarkMode()
+    {
+        ImVec4 bg = ImGui::GetStyle().Colors[ImGuiCol_WindowBg];
+
+        float brightness =0.299f * bg.x +0.587f * bg.y +0.114f * bg.z;
+
+        return brightness < 0.5f;
+    }
+
+    inline SliderPalette GetCurrentPalette()
+    {
+        return IsDarkMode() ? NormalSlider() : LightSlider();
+    }
+    inline bool Float_Slider(const char* label,float* value,float min_value,float max_value)
+    {
+        auto palette = slider::GetCurrentPalette();
+
+        // Apply palette
+        slider::ApplySliderPalette(palette);
+
+        // Frame hover and active colors
+       // ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,ImVec4(palette.frame.x * 1.12f,palette.frame.y * 1.12f,palette.frame.z * 1.12f,1.0f));
+       // ImGui::PushStyleColor(ImGuiCol_FrameBgActive,ImVec4(palette.frame.x * 1.20f,palette.frame.y * 1.20f,palette.frame.z * 1.20f,1.0f));
+
+        // Shape and dimensions
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 8.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 5.0f));
+
+        bool changed = ImGui::SliderFloat(label,value,min_value,max_value);
+
+        // Restore previous styles
+        ImGui::PopStyleVar(4);
+        ImGui::PopStyleColor(4);
+
+        return changed;
+    }
+    inline bool Int_Slider(const char* label,int* value,int min_value,int max_value)
+    {
+        auto palette = slider::GetCurrentPalette();
+
+        slider::ApplySliderPalette(palette);
+
+        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,ImVec4(palette.frame.x * 1.12f,palette.frame.y * 1.12f,palette.frame.z * 1.12f,1.0f));
+        ImGui::PushStyleColor(ImGuiCol_FrameBgActive,ImVec4(palette.frame.x * 1.20f,palette.frame.y * 1.20f,palette.frame.z * 1.20f,1.0f));
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
+
+        bool changed = ImGui::SliderInt(label,value,min_value,max_value);
+
+        ImGui::PopStyleVar(4);
+        ImGui::PopStyleColor(6);
+
+        return changed;
+    }
 }
-
-inline bool Draw_Float_Slider(const char* label, float* value,float min_value, float max_value)
-{
-    auto palette = ui_slider::NormalSlider();
-
-    ui_slider::ApplySliderPalette(palette);
-
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 8.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
-
-    bool changed = ImGui::SliderFloat(
-        label,
-        value,
-        min_value,
-        max_value
-    );
-
-    ImGui::PopStyleVar(3);
-    ImGui::PopStyleColor(4);
-
-    return changed;
-}
-
-inline bool Draw_Int_Slider(const char* label, int* value,int min_value, int max_value)
-{
-    auto palette = ui_slider::NormalSlider();
-
-    ui_slider::ApplySliderPalette(palette);
-
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 8.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 15.0f);
-
-    bool changed = ImGui::SliderInt(
-        label,
-        value,
-        min_value,
-        max_value
-    );
-
-    ImGui::PopStyleVar(3);
-    ImGui::PopStyleColor(4);
-
-    return changed;
-}
-//pop sabour
+// pop sabour

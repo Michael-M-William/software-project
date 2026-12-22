@@ -510,13 +510,13 @@ bool image::is_on_line(vector<point> line , point p)
 
 void image::Transparency(int tolerance)
 {
-    if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied\n"; return;}
+   // if( !selection_is_on && !wand_is_on ) { cout<<"No Selection Applied\n"; return;}
    // store_state(Was_Filter);
    // conv_1d_3d();
     for(int i = 0 ; i < height ; i++)
      for(int j =0 ; j < width ; j++)
-        if(!pixel_is_selected[i][j])
-        pix[i][j][3] = tolerance;        // not selected becomes totally Transparent
+        if(pixel_is_selected[i][j])
+            pix[i][j][3] = tolerance;        // not selected becomes totally Transparent
    //conv_to_1d();
 }
 

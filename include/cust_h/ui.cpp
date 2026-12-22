@@ -126,6 +126,7 @@ float sharpen = 0;
 int   Edge_det = 0;
 int   Pixel_Art = 1;
 int   pixlate   = 2;
+int   transparency = 255;
 bool Reset_The_Shape=false;
 
 // __For zoom___
@@ -162,12 +163,12 @@ static char Title_Left_window[20] = " ";
 static bool applay_polygon = 0;
 static bool ApplyFilter = false;
 
-enum ToolId {
-    //  Determine which buttom is pressed.
-    TOOL_RESET, TOOL_CROP,
-    TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL
-    ,TOOL_SAVE,TOOL_THEME // جديد
-};
+// enum ToolId {
+//     //  Determine which buttom is pressed.
+//     TOOL_RESET=0, TOOL_CROP,
+//     TOOL_SELECT, TOOL_FILTERS, TOOL_RESIZE, TOOL_SLIDERS, TOOL_PAINT, TOOL_TEXT, TOOL_COLOR_MODEL
+//     ,TOOL_SAVE,TOOL_THEME // جديد
+//};
 
 // ---------- Initialization ----------
 void init_ui()
@@ -218,7 +219,7 @@ void open_image()
 /**************Intlization of toolbar******************/
 static bool slider_preview_pending()
 {
-    return Bright != 0 || contrast != 1 || Satration != 1 || Blur != 0||pixlate!=2||Pixel_Art !=1||Edge_det!=0;
+    return Bright != 0 || contrast != 1 || Satration != 1 || Blur != 0||pixlate!=2||Pixel_Art !=1||Edge_det!=0 || transparency != 255;
 }
 
 void cancel_filter_preview()
@@ -228,12 +229,13 @@ void cancel_filter_preview()
      
     Edge_det=0;
     pixlate=2;
-     Pixel_Art=1;   
+    Pixel_Art=1;   
     Save_Filter = -1;
     Bright    = 0;
     contrast  = 1;
     Satration = 1;
     Blur      = 0;
+    transparency = 255;
     Store_last_state_img = false;
 }
 
@@ -450,14 +452,6 @@ if (ImGui::BeginPopup("file_menu"))
     }
     ImGui::SameLine();
 
-    if (icon_button("##crop", TI_CROP, g_select_tool == TOOL_CROP, "Crop", wide, 30.0f))
-    {
-        select_the_shap = 1;
-        g_select_tool = TOOL_CROP;
-        if (g_img) g_img->to_texture(g_mask_tex, 1);
-    }
-    ImGui::SameLine();
-
     if (icon_button("##select", TI_SELECT, g_select_tool == TOOL_SELECT, "Select", wide, 30.0f))
     {
         strcpy(Title_Left_window, "Selection");
@@ -576,11 +570,9 @@ void draw_layers_panel()
 
     else if (g_select_tool == TOOL_SLIDERS) Draw_Sliders();
 
-    else if (g_select_tool == TOOL_RESIZE) Draw_Buttoms_of_Resize();
+    else if (g_select_tool == TOOL_RESIZE || g_select_tool == TOOL_CROP) Draw_Buttoms_of_Resize();
 
     else if (g_select_tool == TOOL_SELECT) Draw_Buttoms_of_select();
-
-    else if (g_select_tool == TOOL_CROP) Draw_Buttons_Crop();
 
     else if (g_select_tool == TOOL_PAINT) Draw_paint();
 
@@ -773,8 +765,6 @@ void Draw_Warning_Popup() // Warning message
         {
             if (g_img)
             { 
-                 p_img->set_selection();             // 3bSabour history Brush
-                 g_img->set_selection(); 
                 //____Reset_Zoom
                     zoom = 1.0f;
                     offsetX = 0.0f;
@@ -782,9 +772,11 @@ void Draw_Warning_Popup() // Warning message
             //___________________________
                 if (p_img) {
                     p_img->remove_changes();             // 3bSabour history Brush
+                    p_img->set_selection();             // 3bSabour history Brush 
                     p_img->to_texture(p_paint_layer);      // 3bSabour history Brush
                 }
                 g_img->remove_changes();
+                g_img->set_selection();
                 g_img->to_texture(g_mask_tex, 1);   // 3bSabour
                 g_img->to_texture(g_tex);
                 g_img->cpy_current_ForSlider(false);
