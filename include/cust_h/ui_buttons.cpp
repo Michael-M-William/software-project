@@ -675,11 +675,7 @@ bool Draw_Buttoms_of_Color_Model()
                            selected ? ui_colors::Selected() : ui_colors::Normal()))
         {
             g_cmc_model = (cme::ColorModel)i;
-            if (to_cmc_state(g_cmc_model) >= 0)   // CMYK مش مدعوم لسه
-            {
-                refresh_cmc_preview();
-                g_cmc_open = true;
-            }
+            refresh_cmc_preview();   // also opens the preview window
         }
         ImGui::PopID();
     }
