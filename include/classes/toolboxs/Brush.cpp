@@ -90,8 +90,7 @@ using namespace std;
         }
         return;
     }
-
-    void brush::Draw_ring(int x0 , int y0 , int x1 , int y1)
+void brush::Draw_ring(int x0 , int y0 , int x1 , int y1)
     {
         int r_squared = (x0-x1)*(x0-x1) + (y0-y1)*(y0-y1) ;
         int rd = round(sqrt(r_squared));
@@ -100,12 +99,13 @@ using namespace std;
         int y_max = min(img->get_height(),y0+rd+1);
         int x_max = min(img->get_width(),x0+rd+1);
 
+        int r_inner = max(0, rd - thic); // زودنا ده بس
         for(int i = y_min ; i < y_max ; i++)    // moving around rows is on y-axis
         {
             for(int j = x_min ; j < x_max ; j++ ) //moving around coloms is on x-axis
             {
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
-                if( d <= r_squared && d >=abs(r_squared - thic*thic) )
+                if( d <= r_squared && d >= r_inner * r_inner ) // غيرنا الشرط ده بس
                     {   
                         if(i>=0 &&i<img->get_height())
                             if(j>=0 &&j<img->get_width())
