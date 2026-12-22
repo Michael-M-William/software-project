@@ -1,5 +1,5 @@
 #include "file_dialog.h"
-
+#include"ui_state.h"
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
@@ -36,14 +36,14 @@ std::string save_file_dialog(int type) {
     ofn.lStructSize  = sizeof(ofn);
     ofn.hwndOwner    = GetActiveWindow();
     ofn.lpstrFilter  = "PNG Image (*.png)\0*.png\0JPEG Image (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0BMP Image (*.bmp)\0*.bmp\0";
-    ofn.nFilterIndex = 1;
+    ofn.nFilterIndex = type;
     ofn.lpstrFile    = file;
     ofn.nMaxFile     = MAX_PATH;
-    if (type == 0) {
+    if (type == png) {
         ofn.lpstrDefExt = "png";
-    } else if (type == 1) {
+    } else if (type == jpg) {
         ofn.lpstrDefExt = "jpg";
-    } else if (type == 2) {
+    } else if (type == bmp) {
         ofn.lpstrDefExt = "bmp";
     }
     ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;

@@ -1,27 +1,17 @@
 // CME_GUI.h
 #pragma once
-#include <vector>
 #include "imgui.h"
+#include "cmodel_editor.h"
 
 namespace cme {
-enum ColorModel { RGB = 0, YUV, HSV, CMYK, OKLCH, LAB, COLOR_MODEL_COUNT };
+// Values must match the enum in cmodel_changer.h (checked in ui.cpp).
+enum ColorModel { RGB = 0, YUV, HSV, OKLCH, LAB, COLOR_MODEL_COUNT };
 }
 
-struct RawImageInput {
-    unsigned char* pixels = nullptr;
-    int width = 0;
-    int height = 0;
-    int channels = 4;
-    const char* label = nullptr;
-};
+// Draws the preview of the editor image; the sliders call editor.edit_ch0/1/2.
+void DrawCmcPreview(cmodel_editor& editor, cme::ColorModel m, ImVec2 area);
 
-void DrawCmcPreview(const RawImageInput& src, cme::ColorModel m, ImVec2 area);
+// Call when a new editor is created: resets the layout and reloads the texture.
 void InvalidateCmcCache();
+
 const char* ColorModelName(cme::ColorModel m);
-
-// قيمة الـ slider لكل channel (إزاحة -255..255، الافتراضي 0)
-extern int g_cmcOffset[3];
-
-// بتطبق الإزاحات على buffer بصيغة RGBA (بتستخدم وقت Save)
-void ApplyCmcOffsets(unsigned char* rgba, int pixelCount);
-bool CmcHasOffsets();
