@@ -396,15 +396,15 @@ if (ImGui::BeginPopup("file_menu"))
         delete[] image_data;
         }
 
-        if (ImGui::MenuItem("TGA (.tga)"))
-        {
-            // save_as_tga();
-        }
+        // if (ImGui::MenuItem("TGA (.tga)"))
+        // {
+        //     // save_as_tga();
+        // }
 
-        if (ImGui::MenuItem("WEBP (.webp)"))
-        {
-            // save_as_webp();
-        }
+        // if (ImGui::MenuItem("WEBP (.webp)"))
+        // {
+        //     // save_as_webp();
+        // }
 
         ImGui::EndMenu();
     }
@@ -498,7 +498,7 @@ if (ImGui::BeginPopup("file_menu"))
 
 
        ImGui::SameLine();
-        if (icon_button("##theme", TI_COLOR_MODEL, false,
+        if (icon_button("##theme",theme_flag ? TI_LIGHT_MODE : TI_DARK_MODE, false,
                         theme_flag ? "Light Mode" : "Dark Mode", wide, 30.0f))
         {
             theme_flag = !theme_flag;
