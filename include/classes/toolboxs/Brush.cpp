@@ -31,8 +31,9 @@ using namespace std;
     if( y2 == y1 ) { ydir = 0 ;}   // ydir is the direction of movement on the vertical axis ( i axis )
     
     int err = dx - dy ;      // error factor of Bresenham algorihtm
-
-    img->change_pix(y1,x1,r,g,b,T);  //starting pixel is always true , so i made it true before making any modifications in axes
+    if(y1>=0 &&y1<img->get_height())
+         if(x1>=0 &&x1<img->get_width())
+            img->change_pix(y1,x1,r,g,b,T);  //starting pixel is always true , so i made it true before making any modifications in axes
     while( x1 != x2 || y1 != y2)
     {
         int e = 2 * err ;
@@ -47,11 +48,13 @@ using namespace std;
             y1 += ydir ;
         }
                 
-        for(int i = 0 ; i < thic ; i++)
+        for(int i = -thic/2 ; i < thic/2 ; i++)
         {
-            for(int j = 0 ; j < thic ; j++)
+            for(int j = -thic/2 ; j < thic/2 ; j++)
             {
-                img->change_pix(y1+i,x1+j,r,g,b,T);
+                if(y1+i>=0 &&y1+i<img->get_height())
+                    if(x1+j>=0 &&x1+j<img->get_width())
+                        img->change_pix(y1+i,x1+j,r,g,b,T);
             }
         }
 
@@ -78,13 +81,16 @@ using namespace std;
             {
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
                 if( d <= r_squared )
-                    {img->change_pix(i,j,r,g,b,T);}
+                    {
+                        if(i>=0 &&i<img->get_height())
+                            if(j>=0 &&j<img->get_width())
+                                img->change_pix(i,j,r,g,b,T);
+                    }
             }
         }
         return;
     }
-
-    void brush::Draw_ring(int x0 , int y0 , int x1 , int y1)
+void brush::Draw_ring(int x0 , int y0 , int x1 , int y1)
     {
         int r_squared = (x0-x1)*(x0-x1) + (y0-y1)*(y0-y1) ;
         int rd = round(sqrt(r_squared));
@@ -93,13 +99,18 @@ using namespace std;
         int y_max = min(img->get_height(),y0+rd+1);
         int x_max = min(img->get_width(),x0+rd+1);
 
+        int r_inner = max(0, rd - thic); // زودنا ده بس
         for(int i = y_min ; i < y_max ; i++)    // moving around rows is on y-axis
         {
             for(int j = x_min ; j < x_max ; j++ ) //moving around coloms is on x-axis
             {
                 int d = (j-x0)*(j-x0) + (i-y0)*(i-y0) ; //point distance from center
-                if( d <= r_squared && d >=abs(r_squared - thic*thic) )
-                    {img->change_pix(i,j,r,g,b,T);}
+                if( d <= r_squared && d >= r_inner * r_inner ) // غيرنا الشرط ده بس
+                    {   
+                        if(i>=0 &&i<img->get_height())
+                            if(j>=0 &&j<img->get_width())
+                                img->change_pix(i,j,r,g,b,T);
+                    }
             }
         }
         return;
@@ -117,33 +128,47 @@ using namespace std;
         {
             for(int j = x_min ; j < x_max ; j++)
             {
-                img->change_pix(i,j,r,g,b,T);
+                if(i>=0 &&i<img->get_height())
+                    if(j>=0 &&j<img->get_width())
+                        img->change_pix(i,j,r,g,b,T);
             }
         }
     }
 
-    void brush::Draw_Rectangle_edg(int x0 , int y0 , int x1 , int y1)
+void brush::Draw_Rectangle_edg(int x0 , int y0 , int x1 , int y1)
     {
-        int x_min = min(x0,x1);
-        int y_min = min(y0,y1);
-        int x_max = max(x0,x1);
-        int y_max = max(y0,y1);
+        int x_min = min(x0,x1);     
+        int y_min = min(y0,y1);     
+        int x_max = max(x0,x1);     
+        int y_max = max(y0,y1);     
         y_max += thic/2;
         x_max += thic/2;
         y_min -= thic/2;
         x_min -= thic/2;
+        x_min = max(x_min,0);
+        y_min = max(y_min,0);
+        x_max = min(x_max,img->get_width()-1);
+        y_max = min(y_max,img->get_height()-1);
+
+        int h = img->get_height();
+        int w = img->get_width();
 
         for(int k = 0 ; k < thic ; k++)
         {
+            if (x_min >= x_max || y_min >= y_max) break;
         for(int i = y_min ; i < y_max ; i++)
         {
-            img->change_pix(i,x_min,r,g,b,T);
-            img->change_pix(i,x_max,r,g,b,T);
+            if(i >= 0 && i < h && x_min >= 0 && x_min < w)
+                img->change_pix(i,x_min,r,g,b,T);
+            if(i >= 0 && i < h && x_max >= 0 && x_max < w)
+                img->change_pix(i,x_max,r,g,b,T);
         }
         for(int j = x_min+1 ; j < x_max-1 ; j++)
         {
-            img->change_pix(y_min,j,r,g,b,T);
-            img->change_pix(y_max,j,r,g,b,T);
+            if(y_min >= 0 && y_min < h && j >= 0 && j < w)
+                img->change_pix(y_min,j,r,g,b,T);
+            if(y_max >= 0 && y_max < h && j >= 0 && j < w)
+                img->change_pix(y_max,j,r,g,b,T);
         }
         y_max -= 1;
         x_max -= 1;

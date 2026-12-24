@@ -62,6 +62,8 @@ bool Draw_Buttoms_of_Filters()
         }
         Save_Filter = -1;
     }
+    
+    ui_colors::PushButtonPalette(ui_colors::TransformPalette());
 
     ImGui::Dummy(vertical_offset);
     if (ImGui::Button("Grayscale", ImVec2(150, 50)))   { Save_Filter = 0; run_pipeline(false); }
@@ -84,6 +86,7 @@ bool Draw_Buttoms_of_Filters()
     ImGui::Dummy(vertical_offset);
     if (ImGui::Button("B_color_Iso", ImVec2(150, 50))) { Save_Filter = 7; run_pipeline(false); }
 
+    ui_colors::PopButtonPalette();
     return true;
 }
 
@@ -1206,11 +1209,7 @@ bool Draw_Buttoms_of_Color_Model()
                            selected ? ui_colors::Selected() : ui_colors::Normal()))
         {
             g_cmc_model = (cme::ColorModel)i;
-            if (to_cmc_state(g_cmc_model) >= 0)   // CMYK مش مدعوم لسه
-            {
-                refresh_cmc_preview();
-                g_cmc_open = true;
-            }
+            refresh_cmc_preview();   // also opens the preview window
         }
         ImGui::PopID();
     }

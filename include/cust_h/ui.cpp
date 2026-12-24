@@ -145,9 +145,17 @@ static const float TOOLBAR_H = 90.0f;
 static const ImGuiWindowFlags kFixedFlags =       // تحملخصائص البرنامج
     ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse;
 
-static cmodel_changer g_cmc;             // نفس الكلاس اللي بيحول فعلاً
-static image*         g_cmc_tmp = nullptr;   // نسخة للمعاينة بس، الأصل ما يتلمسش
-static RawImageInput  g_cmc_src;
+static cmodel_editor* g_editor = nullptr;
+static image*         g_work   = nullptr;   // the editor works on this copy, not on g_img
+
+static void close_cmc_editor()
+{
+    if (g_editor) g_editor->cancel_edit();   // hands the buffers to g_work, which frees them
+    delete g_editor;                         // uses g_work, so delete it first
+    delete g_work;
+    g_editor = nullptr;
+    g_work   = nullptr;
+}
 
  int g_select_tool = -1;          // Which tool is select_the_shaped by index.
 static bool show_warning = false;
@@ -278,16 +286,10 @@ void draw_toolbar()
 
     ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x, vp->WorkPos.y));
     ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x, TOOLBAR_H));
-    //if(theme_flag==true){
+
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 
-//}
-   // else{
-    //ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
-    //ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 1.0f);
-
-    //}
     ImGui::Begin("##Toolbar", nullptr,
         ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
@@ -313,79 +315,96 @@ if (ImGui::BeginPopup("file_menu"))
 
     if (ImGui::MenuItem("Save"))
     {
-        // Add function Save here
-    }
+        int w = g_img->get_width();
+        int h = g_img->get_height();
+        unsigned char* image_data = nullptr;
+        get_saved_image(image_data);
 
-    if (ImGui::MenuItem("Save as"))
-    {
-        if (g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
-        {
-            const int w = g_img->get_width();
-            const int h = g_img->get_height();
-            const int size = w * h * 4; // Assuming 4 channels (RGBA)
-            unsigned char* image_data = new unsigned char[size];
-            const bool has_paint = (p_img && p_img->current_state &&
-                                    p_img->get_width() == w && p_img->get_height() == h);
 
-            if (has_paint) {
-                for (int i = 0; i < size; i += 4) {
-                    float a_up   = p_img->current_state[i + 3] / 255.0f;
-                    float a_down = g_img->current_state[i + 3] / 255.0f;
-                    float a_out  = a_up + a_down * (1.0f - a_up);
+        if (save_path.empty()) {
 
-                    if (a_out > 0.0001f) {
-                        image_data[i]     = static_cast<unsigned char>((p_img->current_state[i]     * a_up + g_img->current_state[i]     * a_down * (1.0f - a_up)) / a_out);
-                        image_data[i + 1] = static_cast<unsigned char>((p_img->current_state[i + 1] * a_up + g_img->current_state[i + 1] * a_down * (1.0f - a_up)) / a_out);
-                        image_data[i + 2] = static_cast<unsigned char>((p_img->current_state[i + 2] * a_up + g_img->current_state[i + 2] * a_down * (1.0f - a_up)) / a_out);
-                        image_data[i + 3] = static_cast<unsigned char>(a_out * 255.0f);
-                    } else {
-                        image_data[i]     = 0;
-                        image_data[i + 1] = 0;
-                        image_data[i + 2] = 0;
-                        image_data[i + 3] = 0;
-                    }
-                }
-            } else {
-                std::copy(g_img->current_state, g_img->current_state + size, image_data);
-            }
-
-            std::string selected_path = save_file_dialog(0);
-            std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+            std::string selected_path = save_file_dialog(png);
+            //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
             if (!selected_path.empty()) {
-                save_image_1d(selected_path.c_str(), w, h, 4, image_data);
-                g_status = "Saved: " + selected_path;
+                save_image_1d(selected_path.c_str(), w, h, 4, image_data,save_type);
+                save_path = selected_path; // Update the last save path
             }
-
-            delete[] image_data;
+            
         }
+        else 
+            save_image_1d(save_path.c_str(), w, h, 4, image_data,save_type);
+        
+        delete[] image_data;
     }
 
     if (ImGui::BeginMenu("Save As")) // اختياري لو عايز تضيف حاجه لو مش عايز احذفها
     {
         if (ImGui::MenuItem("PNG (.png)"))
         {
-            // save_as_png();
+        save_type =png;
+        int w = g_img->get_width();
+        int h = g_img->get_height();
+        unsigned char* image_data = nullptr;
+        get_saved_image(image_data);
+
+
+        std::string selected_path = save_file_dialog(png);
+        //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+        if (!selected_path.empty()) {
+            save_image_1d(selected_path.c_str(), w, h, 4, image_data, save_type);
+            save_path = selected_path; // Update the last save path
+        }
+
+        delete[] image_data;
         }
 
         if (ImGui::MenuItem("JPG (.jpg)"))
         {
-            // save_as_jpg();
+        save_type =jpg;
+        int w = g_img->get_width();
+        int h = g_img->get_height();
+        unsigned char* image_data = nullptr;
+        get_saved_image(image_data);
+
+
+        std::string selected_path = save_file_dialog(jpg);
+        //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+        if (!selected_path.empty()) {
+            save_image_1d(selected_path.c_str(), w, h, 4, image_data,save_type);
+            save_path = selected_path; // Update the last save path
+        }
+
+        delete[] image_data;
         }
 
         if (ImGui::MenuItem("BMP (.bmp)"))
         {
-            // save_as_bmp();
+        save_type =bmp;
+        int w = g_img->get_width();
+        int h = g_img->get_height();
+        unsigned char* image_data = nullptr;
+        get_saved_image(image_data);
+
+
+        std::string selected_path = save_file_dialog(bmp);
+        //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
+        if (!selected_path.empty()) {
+            save_image_1d(selected_path.c_str(), w, h, 4, image_data,save_type);
+            save_path = selected_path; // Update the last save path
         }
 
-        if (ImGui::MenuItem("TGA (.tga)"))
-        {
-            // save_as_tga();
+        delete[] image_data;
         }
 
-        if (ImGui::MenuItem("WEBP (.webp)"))
-        {
-            // save_as_webp();
-        }
+        // if (ImGui::MenuItem("TGA (.tga)"))
+        // {
+        //     // save_as_tga();
+        // }
+
+        // if (ImGui::MenuItem("WEBP (.webp)"))
+        // {
+        //     // save_as_webp();
+        // }
 
         ImGui::EndMenu();
     }
@@ -477,68 +496,20 @@ if (ImGui::BeginPopup("file_menu"))
         g_select_tool = TOOL_COLOR_MODEL;   // بيعرض قايمة الموديلات بس، النافذة بتفتح لما تختار موديل
     }
 
-    ImGui::SameLine();
-
-    if (icon_button("##save", TI_SAVE, g_select_tool == TOOL_SAVE, "Save", wide, 30.0f))
-    {
-        int w = g_img->get_width();
-        int h = g_img->get_height();
-        unsigned char* image_data = nullptr;
-        get_saved_image(image_data);
-
-
-        if (save_path.empty()) {
-
-            std::string selected_path = save_file_dialog(0);
-            //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
-            if (!selected_path.empty()) {
-                save_image_1d(selected_path.c_str(), w, h, 4, image_data,jpeg);
-                save_path = selected_path; // Update the last save path
-            }
-            
-        }
-
-        else 
-        {
-            save_image_1d(save_path.c_str(), w, h, 4, image_data);
-        }
-        
-        delete[] image_data;
-    }
-
-
-    ImGui::SameLine();
-    if (icon_button("##save_as", TI_SAVE_AS, g_select_tool == TOOL_SAVE, "save as", wide, 30.0f) &&
-        g_img && g_img->current_state && g_img->get_width() > 0 && g_img->get_height() > 0)
-    {
-        save_type =png;
-        int w = g_img->get_width();
-        int h = g_img->get_height();
-        unsigned char* image_data = nullptr;
-        get_saved_image(image_data);
-
-
-        std::string selected_path = save_file_dialog(0);
-        //std::cout << "Selected path: " << (selected_path.empty() ? "null" : selected_path) << std::endl;
-        if (!selected_path.empty()) {
-            save_image_1d(selected_path.c_str(), w, h, 4, image_data);
-            save_path = selected_path; // Update the last save path
-        }
-
-        delete[] image_data;
-    }
 
        ImGui::SameLine();
-if (icon_button("##theme", TI_COLOR_MODEL, false,
-                theme_flag ? "Light Mode" : "Dark Mode", wide, 30.0f))
-{
-    theme_flag = !theme_flag;
-    ApplyTheme(theme_flag);
-}
+        if (icon_button("##theme",theme_flag ? TI_LIGHT_MODE : TI_DARK_MODE, false,
+                        theme_flag ? "Light Mode" : "Dark Mode", wide, 30.0f))
+        {
+            theme_flag = !theme_flag;
+            ApplyTheme(theme_flag);
+        }
 
-    ImGui::End();
+            ImGui::End();
 
-    ImGui::PopStyleVar(2);
+            ImGui::PopStyleVar(2);
+
+
 }
 
 void Draw_Warning_Popup(); // Warning message (تعريفها تحت)
@@ -834,37 +805,19 @@ void Draw_Warning_Popup() // Warning message
     
 }
 
-// يحول enum الـ UI لقيم cmodel_changer (CMYK مش مدعوم)
-int to_cmc_state(cme::ColorModel m)
-{
-    switch (m) {
-        case cme::RGB:   return ::RGB;
-        case cme::YUV:   return ::YUV;
-        case cme::HSV:   return ::HSV;
-        case cme::OKLCH: return ::OKLCH;
-        case cme::LAB:   return ::LAB;
-        default:         return -1;
-    }
-}
+// cme::ColorModel is passed straight to cmodel_changer, so the values must match.
+static_assert((int)cme::RGB == (int)::RGB && (int)cme::YUV == (int)::YUV &&
+              (int)cme::HSV == (int)::HSV && (int)cme::OKLCH == (int)::OKLCH &&
+              (int)cme::LAB == (int)::LAB, "color model enums differ");
 
 // يعمل نسخة من الصورة، يحولها بـ cmodel_changer، ويجهز مصدر المعاينة
 void refresh_cmc_preview()
 {
-    const int st = to_cmc_state(g_cmc_model);
-    if (!g_img || st < 0) return;
+    if (!g_img) return;
 
-    image* fresh = g_img->make_copy();
-    g_cmc.convert_to_model(fresh, st);   // التحويل الحقيقي
-    fresh->state_from_pix();
-
-    delete g_cmc_tmp;
-    g_cmc_tmp = fresh;
-
-    g_cmc_src.pixels   = g_cmc_tmp->get_pixels();
-    g_cmc_src.width    = g_cmc_tmp->get_width();
-    g_cmc_src.height   = g_cmc_tmp->get_height();
-    g_cmc_src.channels = 4;
-    g_cmc_src.label    = "ch";
+    close_cmc_editor();
+    g_work   = g_img->make_copy();
+    g_editor = new cmodel_editor(*g_work, g_cmc_model);
 
     InvalidateCmcCache();
     g_cmc_open = true;      // النافذة بتفتح هنا: أول ما تختار موديل
@@ -873,21 +826,12 @@ void refresh_cmc_preview()
 // Save: يحول الصورة الأصلية بنفس cmodel_changer ويكتب النتيجة في الـ undo
 static void apply_cmc_to_main(cme::ColorModel m)
 {
-    const int st = to_cmc_state(m);
-    if (!g_img || st < 0) return;
+    if (!g_img || !g_editor) return;
 
     if (p_img) p_img->store_state();
     g_img->store_state();
 
-    g_img->pix_from_state();          // pix لازم يطابق current_state قبل التحويل
-    g_cmc.convert_to_model(g_img, st);
-    g_img->state_from_pix();
-
-    // قيم الـ sliders بتاعة الـ channels
-    if (CmcHasOffsets()) {
-        ApplyCmcOffsets(g_img->current_state, g_img->get_width() * g_img->get_height());
-        g_img->pix_from_state();   // نزامن pix مع current_state
-    }
+    g_img->set_from_rgba(g_editor->temp_img);   // temp_img is in the image's own model
 
     g_img->to_texture(g_tex);
     g_img->to_texture(g_mask_tex, 1);
@@ -917,8 +861,8 @@ void draw_cmc_window()
         const ImVec2 avail = ImGui::GetContentRegionAvail();
         const ImVec2 area(avail.x, avail.y - 45.0f);
 
-        if (g_cmc_tmp)
-            DrawCmcPreview(g_cmc_src, g_cmc_model, area);
+        if (g_editor)
+            DrawCmcPreview(*g_editor, g_cmc_model, area);
         else
             ImGui::TextUnformatted("No image loaded");
 

@@ -10,7 +10,7 @@ void save_image_1d(const char* filename, int width, int height, int channels, co
     if (!filename || filename[0] == '\0' || !data || width <= 0 || height <= 0) return;
 
     int success = 0;
-    if (save_type == jpg || save_type == jpeg) {
+    if (save_type == jpg ) {
         success = stbi_write_jpg(filename, width, height, channels, data, 95);
     } else if (save_type == bmp) {
         success = stbi_write_bmp(filename, width, height, channels, data);
